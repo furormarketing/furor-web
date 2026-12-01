@@ -1347,3 +1347,27 @@ body.modal-open{overflow:hidden}
   .toolbar>.btn{flex:1 1 auto;justify-content:center}
 }
 @media (max-width:900px){ .tabs button{white-space:normal;text-align:center;line-height:1.2;min-height:38px} }
+.cb-nuevo{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;border-radius:10px;background:var(--brand-soft)} .cb-nuevo .f:first-child{grid-column:1/-1} @media(max-width:900px){.cb-nuevo{grid-template-columns:1fr}}
+/* Contenido: mover / agregar piezas puntuales */
+.pzc{position:relative;display:block}
+.pzc .chip{padding-right:26px}
+.pzc.extra .chip:not(.done){border-style:dashed}
+.pz-mv{position:absolute;right:3px;top:3px;width:22px;height:22px;border:0;border-radius:5px;background:transparent;color:var(--muted);font-size:13px;line-height:1;cursor:pointer;opacity:0;transition:opacity .12s}
+.week td:hover .pz-mv,.pz-mv:focus{opacity:1}
+.pz-mv:hover{background:var(--brand-soft);color:var(--brand)}
+.pzc.late .pz-mv{color:var(--danger)}
+.pz-add{display:block;width:100%;border:1px dashed transparent;background:transparent;color:var(--muted);border-radius:7px;font-size:15px;line-height:1;padding:3px 0;cursor:pointer;opacity:0;transition:opacity .12s}
+.week td:hover .pz-add,.pz-add:focus{opacity:1;border-color:var(--line)}
+.pz-add:hover{color:var(--brand);border-color:var(--brand)!important;background:var(--brand-soft)}
+.cday-chips .pzc{display:inline-flex}
+.cday-chips .pzc .chip{padding-right:34px;margin:0}
+.cday-chips .pz-mv{opacity:1;top:50%;transform:translateY(-50%);right:5px;width:26px;height:26px;font-size:15px}
+.cday-chips .pzc.done .chip{padding-right:14px}
+.cday-chips .pz-add{display:inline-flex;align-items:center;justify-content:center;width:42px;opacity:1;border-color:var(--line);font-size:18px}
+.pz-dias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pz-dia{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:10px 4px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pz-dia b{font-size:16px}
+.pz-dia:hover{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+@media (max-width:600px){ .pz-dias{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (hover:none){ .pz-mv,.pz-add{opacity:1} .week .pz-add{border-color:var(--line)} }
+.pz-act{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}

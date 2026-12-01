@@ -8,7 +8,7 @@
 const FT = ["fin_cuentas","fin_cobros","fin_gastos","fin_equipo","fin_campanas","fin_visitas"];
 const D = { loaded:false, loading:false, tab:"resumen", sub:"mes", mes:today().slice(0,7), anual:false,
   fin_cuentas:[], fin_cobros:[], fin_gastos:[], fin_equipo:[], fin_campanas:[], fin_visitas:[], q:"", nv:{cuenta:"",n:1} };
-const CAT_G = ["Publicidad","Software","Producción","Marketing","Oficina","Impuestos","Otros"];
+const CAT_G = ["Publicidad","Software","IA","Producción","Marketing","Oficina","Impuestos","Otros"];
 const CONC_E = ["Sueldo","Comisión","Pago por trabajo","Adelanto","Bono","Retiro"];
 const MES_L = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const money = n => (Number(n)||0).toLocaleString("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0});
@@ -37,6 +37,26 @@ async function cargar(){
   }));
   ch.subscribe();
   render();
+}
+
+/* Todo cliente cargado en Clientes existe también acá (cobros, visitas, registro).
+   Si lo das de baja o lo reactivás en Clientes, se refleja solo. */
+const _syncHecho=new Set();
+function syncCuentas(){
+  (S.clientes||[]).forEach(c=>{
+    if(!c.id || String(c.id).startsWith("tmp") || _syncHecho.has(c.id+c.estado)) return;
+    _syncHecho.add(c.id+c.estado);
+    const cu=D.fin_cuentas.find(x=>x.cliente_id===c.id);
+    if(!cu){
+      const row={cliente_id:c.id,negocio:c.nombre,titular:c.contacto||c.nombre,sede:c.sede||"Tucumán",alta:c.inicio||String(c.creado||today()).slice(0,10),activo:c.estado!=="Baja",pack:0,responsable:"MC"};
+      sb.from("fin_cuentas").insert(row).select().single().then(({data})=>{ if(data && !D.fin_cuentas.some(x=>x.id===data.id)){ D.fin_cuentas.push(data); renderSoon(); } });
+      return;
+    }
+    const upd={};
+    if(c.estado==="Baja" && cu.activo) upd.activo=false;
+    if((c.estado==="Activo"||c.estado==="Onboarding") && !cu.activo) upd.activo=true;
+    if(Object.keys(upd).length){ Object.assign(cu,upd); sb.from("fin_cuentas").update(upd).eq("id",cu.id).then(()=>{}); }
+  });
 }
 
 /* ---------- cálculos ---------- */
@@ -77,6 +97,7 @@ const mrr = () => D.fin_cuentas.filter(c=>c.activo && !c.cobro_con).reduce((a,c)
 function vista(){
   if(!isAdmin()) return `<div class="card">${emptyMsg("Esta sección es privada.","alert")}</div>`;
   if(!D.loaded){ cargar(); return `<div class="card">${emptyMsg("Cargando Dirección…","clock")}</div>`; }
+  syncCuentas();
   const tabs=[["resumen","Resumen"],["cobros","Cobros"],["visitas","Visitas"],["gastos","Gastos"],["equipo","Equipo"],["comercial","Comercial"]];
   const body={resumen:vResumen,cobros:vCobros,gastos:vGastos,equipo:vEquipo,comercial:vComercial,visitas:vVisitas}[D.tab]();
   return `<div class="dir">
@@ -496,23 +517,50 @@ function recordar(cid, fecha, monto){
 }
 function formCobro(id){
   const c=id?D.fin_cobros.find(x=>x.id===id)||{}:{fecha:today().slice(0,7)===D.mes?today():D.mes+"-01",estado:"Pagado"};
-  const act=D.fin_cuentas.filter(x=>x.activo||x.id===c.cuenta_id);
+  const ord=(a,b)=>a.negocio.localeCompare(b.negocio);
+  const act=D.fin_cuentas.filter(x=>x.activo||x.id===c.cuenta_id).sort(ord), bajas=D.fin_cuentas.filter(x=>!x.activo&&x.id!==c.cuenta_id).sort(ord);
   openModal(`<h2>${id?"Editar cobro":"Registrar cobro"}</h2><form class="form" onsubmit="DIR.saveCobro(event,'${id||""}')">
-    <label class="f full" for="cbC">Cliente<select id="cbC" required onchange="const k=DIR._c(this.value); if(k&&!$('#cbM').value) $('#cbM').value=montoVal(k)">${act.map(x=>`<option value="${x.id}" ${x.id===c.cuenta_id?"selected":""}>${esc(x.negocio)} · ${esc(x.titular||"")}</option>`).join("")}</select></label>
+    <label class="f full" for="cbC">Cliente<select id="cbC" required onchange="DIR._cbCli(this.value)">${id?"":`<option value="">Elegí el cliente…</option><option value="nuevo">+ Cliente nuevo (no está en la lista)</option>`}<optgroup label="Clientes activos">${act.map(x=>`<option value="${x.id}" ${x.id===c.cuenta_id?"selected":""}>${esc(x.negocio)}${x.titular&&x.titular!==x.negocio?" · "+esc(x.titular):""}</option>`).join("")}</optgroup>${bajas.length?`<optgroup label="Ex clientes (pagos atrasados)">${bajas.map(x=>`<option value="${x.id}">${esc(x.negocio)}</option>`).join("")}</optgroup>`:""}</select></label>
+    <div id="cbNuevo" class="full cb-nuevo" style="display:none">
+      <label class="f" for="cbNN">Negocio<input type="text" id="cbNN" placeholder="Ej: Pasaje del Sabor"></label>
+      <label class="f" for="cbNT">Nombre<input type="text" id="cbNT" placeholder="Nombre del cliente"></label>
+      <label class="f" for="cbNS">Sede<select id="cbNS">${opts(SEDES.slice(0,3),"Tucumán")}</select></label>
+      <p class="s full" style="margin:0">Se suma también a Clientes Furor, con esta fecha como fecha de pago.</p>
+    </div>
     <label class="f" for="cbF">Fecha<input type="date" id="cbF" required value="${esc(c.fecha)}"></label>
     <label class="f" for="cbM">Monto<input ${MONTO_IN} id="cbM" required value="${c.monto!=null?montoVal(c.monto):""}"></label>
     <label class="f" for="cbE">Estado<select id="cbE">${opts(["Pagado","Parcial","Pendiente"],c.estado)}</select></label>
     <label class="f" for="cbMd">Medio de pago<select id="cbMd"><option value="">—</option>${opts(["Transferencia","Efectivo","Mercado Pago","Otro"],c.medio)}</select></label>
     <label class="f full" for="cbO">Observaciones<input type="text" id="cbO" value="${esc(c.obs)}" placeholder="Ej: resta abonar $100.000"></label>
     <div class="actions"><div>${id?`<button type="button" class="btn danger" onclick="DIR.borrar('fin_cobros','${id}')">Borrar</button>`:""}</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></div></form>`);
-  if(!id){ const k=ultimoMonto($("#cbC").value)??cuenta($("#cbC").value)?.pack; if(k) $("#cbM").value=montoVal(k); }
+}
+function _cbCli(val){
+  const nv=$("#cbNuevo"); if(nv) nv.style.display = val==="nuevo" ? "" : "none";
+  if(val==="nuevo"){ setTimeout(()=>{ const i=$("#cbNN"); if(i&&!S.mobile) i.focus(); }); return; }
+  const k=val?(ultimoMonto(val)??cuenta(val)?.pack):null; if(k) $("#cbM").value=montoVal(k);
 }
 async function saveCobro(e,id){
   e.preventDefault();
-  const cu=cuenta(v("cbC"));
-  const data={cuenta_id:v("cbC"),titular:cu?.titular||"",fecha:v("cbF"),monto:parseMonto(v("cbM")),estado:v("cbE"),medio:v("cbMd"),obs:v("cbO")};
-  const ok= id? await run(sb.from("fin_cobros").update(data).eq("id",id),"Cobro actualizado") : await run(sb.from("fin_cobros").insert(data),"Cobro registrado");
-  if(ok) closeModal();
+  let cid=v("cbC");
+  if(!cid){ toast("Elegí el cliente"); return; }
+  if(cid==="nuevo"){
+    const negocio=v("cbNN").trim(); if(!negocio){ toast("Escribí el nombre del negocio"); return; }
+    const nueva={negocio,titular:v("cbNT").trim()||negocio,sede:v("cbNS"),pack:parseMonto(v("cbM")),alta:v("cbF"),activo:true,responsable:"MC"};
+    const { data:cl } = await sb.from("clientes").insert({nombre:negocio,contacto:nueva.titular,sede:nueva.sede,estado:"Activo",inicio:nueva.alta}).select().single();
+    if(cl){ nueva.cliente_id=cl.id; _syncHecho.add(cl.id+cl.estado); if(typeof applyChange==="function") applyChange("clientes",{eventType:"INSERT",new:cl}); }
+    const { data:row, error } = await sb.from("fin_cuentas").insert(nueva).select().single();
+    if(error){ toast("No se pudo crear el cliente: "+error.message); return; }
+    if(!D.fin_cuentas.some(x=>x.id===row.id)) D.fin_cuentas.push(row);
+    cid=row.id;
+  }
+  const cu=cuenta(cid);
+  const data={cuenta_id:cid,titular:cu?.titular||"",fecha:v("cbF"),monto:parseMonto(v("cbM")),estado:v("cbE"),medio:v("cbMd"),obs:v("cbO")};
+  let ok;
+  if(id){ ok=await run(sb.from("fin_cobros").update(data).eq("id",id),"Cobro actualizado"); if(ok){ const x=D.fin_cobros.find(c=>c.id===id); if(x) Object.assign(x,data); } }
+  else { const { data:row, error } = await sb.from("fin_cobros").insert(data).select().single();
+    if(error){ toast("No se pudo guardar: "+error.message); return; }
+    if(row && !D.fin_cobros.some(c=>c.id===row.id)) D.fin_cobros.push(row); toast("Cobro registrado"); ok=true; }
+  if(ok){ closeModal(); render(); }
 }
 function formCuenta(id){
   const c=id?cuenta(id)||{}:{activo:true,alta:today(),sede:"Tucumán",responsable:"MC"};
@@ -534,16 +582,19 @@ async function saveCuenta(e,id){
   const data={negocio:v("cuN"),titular:v("cuT"),pack:parseMonto(v("cuP")),alta:nz(v("cuA")),sede:v("cuS"),responsable:(v("cuR")||"MC").trim(),notas:v("cuNo"),activo:$("#cuAc").checked,cobro_con:nz(v("cuCon"))};
   if(id){ if(await run(sb.from("fin_cuentas").update(data).eq("id",id),"Cliente actualizado")) closeModal(); return; }
   if($("#cuEq")?.checked){
-    const { data:cl } = await sb.from("clientes").insert({nombre:data.negocio,contacto:data.titular,sede:data.sede,estado:"Onboarding",inicio:data.alta}).select().single();
-    if(cl) data.cliente_id=cl.id;
+    const { data:cl } = await sb.from("clientes").insert({nombre:data.negocio,contacto:data.titular,sede:data.sede,estado:"Activo",inicio:data.alta}).select().single();
+    if(cl){ data.cliente_id=cl.id; _syncHecho.add(cl.id+cl.estado); }
   }
-  if(await run(sb.from("fin_cuentas").insert(data),"Cliente creado")) closeModal();
+  const { data:row, error } = await sb.from("fin_cuentas").insert(data).select().single();
+  if(error){ toast("No se pudo guardar: "+error.message); return; }
+  if(row && !D.fin_cuentas.some(x=>x.id===row.id)) D.fin_cuentas.push(row);
+  toast("Cliente creado"); closeModal(); render();
 }
 function formGasto(id){
   const g=id?D.fin_gastos.find(x=>x.id===id)||{}:{fecha:today().slice(0,7)===D.mes?today():D.mes+"-01",categoria:"Publicidad"};
   const conceptos=[...new Set(D.fin_gastos.map(x=>x.concepto))].sort();
   openModal(`<h2>${id?"Editar gasto":"Cargar gasto"}</h2><form class="form" onsubmit="DIR.saveGasto(event,'${id||""}')">
-    <label class="f" for="gaC">Categoría<select id="gaC">${opts(CAT_G,g.categoria)}</select></label>
+    <label class="f" for="gaC">Categoría<input type="text" id="gaC" list="gaCats" required value="${esc(g.categoria||"")}" placeholder="Elegí o escribí una nueva" autocomplete="off"><datalist id="gaCats">${[...new Set([...CAT_G,...D.fin_gastos.map(x=>x.categoria).filter(Boolean)])].map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
     <label class="f" for="gaK">Concepto<input type="text" id="gaK" list="gaL" required value="${esc(g.concepto)}"><datalist id="gaL">${conceptos.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
     <label class="f" for="gaF">Fecha<input type="date" id="gaF" required value="${esc(g.fecha)}"></label>
     <label class="f" for="gaM">Monto<input ${MONTO_IN} id="gaM" required value="${g.monto!=null?montoVal(g.monto):""}"></label>
@@ -553,7 +604,7 @@ function formGasto(id){
 }
 async function saveGasto(e,id){
   e.preventDefault();
-  const data={categoria:v("gaC"),concepto:v("gaK"),fecha:v("gaF"),monto:parseMonto(v("gaM")),sede:v("gaS"),medio:v("gaMd")};
+  const data={categoria:v("gaC").trim()||"Otros",concepto:v("gaK"),fecha:v("gaF"),monto:parseMonto(v("gaM")),sede:v("gaS"),medio:v("gaMd")};
   const ok= id? await run(sb.from("fin_gastos").update(data).eq("id",id),"Gasto actualizado") : await run(sb.from("fin_gastos").insert(data),"Gasto cargado");
   if(ok) closeModal();
 }
@@ -615,7 +666,7 @@ window.DIR = {
   tab(k){ D.tab=k; render(); window.scrollTo(0,0); }, sub(k){ D.sub=k; render(); }, anual(b){ D.anual=b; render(); },
   mes(k){ D.mes=addMes(D.mes,k); render(); }, buscar(q){ D.q=q; render(); },
   cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, formGasto, saveGasto, copiarGastos,
-  formPago, savePago, copiarEquipo, formCampana, saveCampana, borrar, nuevaVisita, desdeAgenda, hecha, cantVis, deudaAcc, _deuda, _deudaMonto, formDeuda, saveDeuda,
+  formPago, savePago, _cbCli, copiarEquipo, formCampana, saveCampana, borrar, nuevaVisita, desdeAgenda, hecha, cantVis, deudaAcc, _deuda, _deudaMonto, formDeuda, saveDeuda,
   _camMes(m){ D.camMes=m; render(); },
   _cuAnio(y){ D.cuAnio=y; render(); },
   _deuAll(){ D.deuAll=!D.deuAll; render(); },

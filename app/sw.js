@@ -1,6 +1,6 @@
 // Service worker mínimo: permite instalar la app y abre el "cascarón" sin conexión.
 // Los datos siempre vienen en vivo de Supabase (no se cachean).
-const CACHE = "furor-shell-v11";
+const CACHE = "furor-shell-v12";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png", "img/logo-furor.png"];
 
 self.addEventListener("install", e => {
@@ -23,14 +23,20 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { titulo: "Furor", cuerpo: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.titulo || "Furor", {
-    body: d.cuerpo || "",
-    icon: "icons/icon-192.png",
-    badge: "icons/icon-192.png",
-    tag: d.url || "furor",
-    renotify: true,
-    data: { url: d.url || "#inicio" }
-  }));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.titulo || "Furor", {
+      body: d.cuerpo || "",
+      icon: "icons/icon-192.png",
+      badge: "icons/icon-192.png",
+      tag: (d.url || "furor") + "-" + Date.now(), // cada aviso se muestra aparte, no pisa al anterior
+      renotify: true,
+      vibrate: [120, 60, 120],
+      timestamp: Date.now(),
+      data: { url: d.url || "#inicio" }
+    }),
+    // puntito en el ícono de la app (iPhone y Android instalada)
+    (self.navigator && self.navigator.setAppBadge) ? self.navigator.setAppBadge().catch(() => {}) : Promise.resolve()
+  ]));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();

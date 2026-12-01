@@ -229,6 +229,9 @@ async function boot(){
   await afterAuth();
   route();
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  // al abrir la app se limpia el puntito del ícono
+  const limpiarBadge=()=>{ try{ if(navigator.clearAppBadge) navigator.clearAppBadge(); }catch(e){} };
+  limpiarBadge(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) limpiarBadge(); });
 }
 async function afterAuth(){
   if(!S.session){ S.me=null; S.loading=false; if(channel){ sb.removeChannel(channel); channel=null; } render(); return; }
@@ -299,7 +302,15 @@ const sortTasks = l => l.slice().sort((a,b)=>(vencida(b)-vencida(a)) || (prio[a.
 const evFrom = from => S.eventos.filter(e=>e.fecha>=from).sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")));
 const pubDone = (cid,fecha,f) => S.publicaciones.some(p=>p.cliente_id===cid&&p.fecha===fecha&&p.formato===f);
 const proxLunes = () => { const d=parseYmd(today()), w=d.getDay(); return addDays(today(), w===1?0:((8-w)%7||7)); };
-function expected(c, fecha){ if(c.pauta_desde && fecha<c.pauta_desde) return []; const p=c.pauta||{}; return Array.isArray(p[dayKey(fecha)]) ? p[dayKey(fecha)] : []; }
+/* Pauta semanal + ajustes puntuales (pauta.aj): piezas movidas/quitadas de un día y piezas extra agregadas. */
+function expected(c, fecha){
+  const p=c.pauta||{}, aj=p.aj||{};
+  let base=(c.pauta_desde && fecha<c.pauta_desde) ? [] : (Array.isArray(p[dayKey(fecha)]) ? p[dayKey(fecha)] : []);
+  base=base.filter(f=>!(aj.quita||[]).includes(fecha+"|"+f));
+  const ex=(aj.extra||{})[fecha]||[];
+  return base.concat(ex.filter(f=>!base.includes(f)));
+}
+const esExtra = (c,fecha,f) => (((c.pauta||{}).aj||{}).extra||{})[fecha]?.includes(f);
 const pautaClients = () => S.clientes.filter(c=>c.estado!=="Baja" && c.estado!=="En pausa" && DKEYS.some(k=>(c.pauta||{})[k]?.length));
 function pendingToday(onlyMine){
   const t=today(); const out=[];
@@ -655,12 +666,12 @@ function vCalendarioCont(){
   const late=lateThisWeek();
   const rows=list.map(c=>`<tr><td class="cli"><a href="#cliente-${c.id}" onclick="S.cliTab='pauta'"><b>${esc(c.nombre)}</b></a><div class="s">${esc(c.instagram||"")}${c.responsable?" · "+esc(memName(c.responsable)):""}</div></td>
     ${days.map(d=>{
-      const exp=expected(c,d).map(f=>{ const done=pubDone(c.id,d,f); const isLate=!done&&d<t; return `<button class="chip ${done?"done":isLate?"late":""}" onclick="togglePub('${c.id}','${d}','${f}')" title="${done?"Marcar como no publicado":"Marcar como publicado"}">${esc(f)}</button>`; }).join("");
+      const exp=expected(c,d).map(f=>pzChip(c,d,f,t)).join("");
       const ents=S.entregas.filter(e=>e.cliente_id===c.id&&e.fecha_pub===d).map(e=>`<button class="chip ent" onclick="formEntrega('${e.id}')" title="${esc(e.estado)}">${esc(e.titulo)}</button>`).join("");
-      return `<td class="${d===t?"today":""}">${exp}${ents}</td>`;
+      return `<td class="${d===t?"today":""}">${exp}${ents}<button class="pz-add" onclick="pzAgregar('${c.id}','${d}')" title="Agregar publicación este día" aria-label="Agregar publicación">+</button></td>`;
     }).join("")}</tr>`).join("");
   return `
-  <div class="head"><div><div class="eyebrow">Cuentas</div><h1>Contenido</h1><p>Qué se publica en cada cuenta, día por día. Tocá cada casilla para marcarla como publicada.</p></div>
+  <div class="head"><div><div class="eyebrow">Cuentas</div><h1>Contenido</h1><p>Tocá cada casilla para marcarla como publicada. Con ⇄ la pasás a otro día y con + agregás una extra.</p></div>
     <div class="acts"><button class="btn" onclick="S.weekOff--;render()" aria-label="Semana anterior">‹</button><h2 style="min-width:170px;text-align:center">${fmtDate(days[0])} – ${fmtDate(days[4])}</h2><button class="btn" onclick="S.weekOff++;render()" aria-label="Semana siguiente">›</button><button class="btn" onclick="S.weekOff=0;render()">Esta semana</button></div></div>
   ${ctTabs()}<div class="toolbar">
     ${late?`<span class="pill bad">${late} publicaciones atrasadas esta semana</span>`:`<span class="pill ok">Semana al día</span>`}
@@ -677,7 +688,7 @@ function ctMobile(list,days,t){
   const cards=list.map(c=>{ const exp=expected(c,d); const ents=S.entregas.filter(e=>e.cliente_id===c.id&&e.fecha_pub===d);
     if(!exp.length && !ents.length) return "";
     return `<div class="cday-card"><a href="#cliente-${c.id}" onclick="S.cliTab='pauta'"><b>${esc(c.nombre)}</b><span class="s">${esc(c.instagram||"")}${c.responsable?" · "+esc(memName(c.responsable)):""}</span></a>
-      <div class="cday-chips">${exp.map(f=>{ const done=pubDone(c.id,d,f), isLate=!done&&d<t; return `<button class="chip ${done?"done":isLate?"late":""}" onclick="togglePub('${c.id}','${d}','${f}')">${done?icon("ok"):""}${esc(f)}</button>`; }).join("")}${ents.map(e=>`<button class="chip ent" onclick="formEntrega('${e.id}')">${esc(e.titulo)}</button>`).join("")}</div></div>`; }).join("");
+      <div class="cday-chips">${exp.map(f=>pzChip(c,d,f,t,true)).join("")}${ents.map(e=>`<button class="chip ent" onclick="formEntrega('${e.id}')">${esc(e.titulo)}</button>`).join("")}<button class="pz-add" onclick="pzAgregar('${c.id}','${d}')" aria-label="Agregar publicación">+</button></div></div>`; }).join("");
   return `${strip}${fer.length?`<div class="note" style="margin-bottom:10px">${icon("cal")}<span><b>Feriado</b>${fer.some(f=>f.titulo&&f.titulo!=="Feriado")?": "+esc(fer.map(f=>f.titulo).join(" · ")):""}</span></div>`:""}
     ${cards||`<div class="card"><div class="empty">No hay publicaciones para este día.</div></div>`}`;
 }
@@ -685,6 +696,49 @@ async function togglePub(cid,fecha,formato){
   const ex=S.publicaciones.find(p=>p.cliente_id===cid&&p.fecha===fecha&&p.formato===formato);
   if(ex){ S.publicaciones=S.publicaciones.filter(p=>p!==ex); render(); await run(sb.from("publicaciones").delete().eq("id",ex.id)); }
   else { const row={cliente_id:cid,fecha,formato,hecho_por:S.me.id}; S.publicaciones.push(Object.assign({id:"tmp"},row)); render(); if(await run(sb.from("publicaciones").insert(row)) && formato!=="Historia") formPublicado(null,cid,fecha,formato,true); }
+}
+
+function pzChip(c,d,f,t,mob){
+  const done=pubDone(c.id,d,f), isLate=!done&&d<t, ex=esExtra(c,d,f);
+  return `<span class="pzc ${done?"done":isLate?"late":""} ${ex?"extra":""}"><button class="chip ${done?"done":isLate?"late":""}" onclick="togglePub('${c.id}','${d}','${f}')" title="${done?"Marcar como no publicado":"Marcar como publicado"}">${mob&&done?icon("ok"):""}${esc(f)}</button>${done?"":`<button class="pz-mv" onclick="pzMover('${c.id}','${d}','${f}')" title="Mover a otro día" aria-label="Mover ${esc(f)} a otro día">⇄</button>`}</span>`;
+}
+function pzDias(d){ // días hábiles desde hoy hasta 2 semanas
+  const out=[]; let x=today(); for(let i=0;out.length<10&&i<20;i++,x=addDays(x,1)){ const w=parseYmd(x).getDay(); if(w>0&&w<6&&x!==d) out.push(x); } return out;
+}
+const DIA_CORTO=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const pzBtnDia = (x,fn) => `<button type="button" class="pz-dia" onclick="${fn}">${DIA_CORTO[parseYmd(x).getDay()]} <b>${parseYmd(x).getDate()}</b></button>`;
+function pzMover(cid,d,f){
+  const c=cli(cid); if(!c) return;
+  openModal(`<h2>Mover ${esc(f)}</h2><p class="s" style="margin:-4px 0 12px">${esc(c.nombre)} · estaba para el ${DIA_CORTO[parseYmd(d).getDay()].toLowerCase()} ${parseYmd(d).getDate()}. ¿Para qué día la pasamos?</p>
+    <div class="pz-dias">${pzDias(d).map(x=>pzBtnDia(x,`pzAplicar('${cid}','${d}','${f}','${x}')`)).join("")}</div>
+    <label class="f full" style="margin-top:10px" for="pzOtra">Otra fecha<input type="date" id="pzOtra" onchange="if(this.value) pzAplicar('${cid}','${d}','${f}',this.value)"></label>
+    <div class="actions pz-act"><div><button type="button" class="btn danger" onclick="pzAplicar('${cid}','${d}','${f}',null)">No se hace esta vez</button></div><button type="button" class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function pzAgregar(cid,d){
+  const c=cli(cid); if(!c) return; const ya=expected(c,d);
+  openModal(`<h2>Agregar publicación</h2><p class="s" style="margin:-4px 0 12px">${esc(c.nombre)} · ${DIA_CORTO[parseYmd(d).getDay()].toLowerCase()} ${parseYmd(d).getDate()}. Solo para ese día, no cambia la pauta semanal.</p>
+    <div class="pz-dias">${FORMATOS.filter(f=>!ya.includes(f)).map(f=>`<button type="button" class="pz-dia" onclick="pzAplicar('${cid}',null,'${f}','${d}')"><b>${esc(f)}</b></button>`).join("")||`<span class="s">Ya tiene todos los formatos ese día.</span>`}</div>
+    <div class="actions pz-act"><div></div><button type="button" class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+/* desde: día original (null si es extra nueva) · hacia: día nuevo (null = se quita) */
+async function pzAplicar(cid,desde,f,hacia){
+  const c=cli(cid); if(!c) return;
+  const prev=c.pauta, p=JSON.parse(JSON.stringify(c.pauta||{})), aj=p.aj=p.aj||{};
+  aj.quita=aj.quita||[]; aj.extra=aj.extra||{};
+  if(desde){
+    if(aj.extra[desde]?.includes(f)){ aj.extra[desde]=aj.extra[desde].filter(x=>x!==f); if(!aj.extra[desde].length) delete aj.extra[desde]; }
+    else if(!aj.quita.includes(desde+"|"+f)) aj.quita.push(desde+"|"+f);
+  }
+  if(hacia){
+    const k=hacia+"|"+f;
+    if(aj.quita.includes(k)) aj.quita=aj.quita.filter(x=>x!==k); // vuelve a su día original
+    else { aj.extra[hacia]=aj.extra[hacia]||[]; if(!aj.extra[hacia].includes(f)) aj.extra[hacia].push(f); }
+  }
+  const lim=addDays(today(),-45); aj.quita=aj.quita.filter(x=>x.slice(0,10)>=lim); Object.keys(aj.extra).forEach(k=>{ if(k<lim) delete aj.extra[k]; });
+  c.pauta=p; closeModal(); render();
+  const { error } = await sb.from("clientes").update({pauta:p}).eq("id",cid);
+  if(error){ c.pauta=prev; render(); toast("No se pudo guardar."); return; }
+  toast(!desde?f+" agregado":!hacia?f+" quitado de ese día":f+" movido al "+DIA_CORTO[parseYmd(hacia).getDay()].toLowerCase()+" "+parseYmd(hacia).getDate());
 }
 
 /* ---------- Clientes ---------- */
@@ -742,21 +796,8 @@ function tabResumen(c){
       <div><dt>Responsable</dt><dd>${dd(c.responsable?memLabel(c.responsable):"—")}</dd></div>
       <div><dt>Contacto</dt><dd>${dd(c.contacto||"—")}</dd></div>
       <div><dt>WhatsApp</dt><dd>${dd(c.whatsapp||"—")}</dd></div>
-      <div><dt>Instagram</dt><dd>${ig?`<a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>`:dd("")}</dd></div>
-      <div><dt>Web</dt><dd>${safeUrl(c.web)?`<a href="${esc(safeUrl(c.web))}" target="_blank" rel="noopener">${esc(c.web)}</a>`:dd("")}</dd></div>
       <div><dt>Cliente desde</dt><dd>${dd(c.inicio?fmtDate(c.inicio)+" "+c.inicio.slice(0,4):"—")}</dd></div>
-      <div><dt>Inversión en ads</dt><dd>${dd(c.inversion||"—")}</dd></div></dl>
-      ${c.notas?`<h3 style="margin-top:12px">Notas</h3><p style="white-space:pre-wrap;margin:4px 0 0">${esc(c.notas)}</p>`:""}</section>
-    <section class="card"><h2>${icon("image")}Ficha de marca</h2><dl class="ficha">
-      <div><dt>Tono</dt><dd>${dd(mk.tono||"—")}</dd></div>
-      <div><dt>Colores</dt><dd>${dd(mk.colores||"—")}</dd></div>
-      <div><dt>Tipografías</dt><dd>${dd(mk.tipos||"—")}</dd></div>
-      <div><dt>Sí</dt><dd>${dd(mk.si||"—")}</dd></div>
-      <div><dt>No</dt><dd>${dd(mk.no||"—")}</dd></div>
-      <div><dt>Competencia / referencias</dt><dd>${dd(mk.refs||"—")}</dd></div></dl></section>
-    <section class="card"><h2>${icon("lock")}Accesos</h2>
-      <p class="s" style="margin:0 0 10px">Las contraseñas viven en el gestor de contraseñas. Acá queda el usuario y el link al ítem.</p>
-      ${acc.length?acc.map(a=>{const l=safeUrl(a.link);return `<div class="acc"><b>${esc(a.plataforma||"Cuenta")}</b><span style="overflow-wrap:anywhere">${esc(a.usuario||"—")} ${a.usuario?`<button class="btn sm ghost" data-v="${esc(a.usuario)}" onclick="copyText(this.dataset.v)">Copiar</button>`:""}</span>${l?`<a class="btn sm" href="${esc(l)}" target="_blank" rel="noopener">Ver contraseña</a>`:`<span class="pill warn">Sin link</span>`}</div>`;}).join(""):`<div class="empty">Sin accesos cargados.</div>`}</section>
+      <div><dt>Inversión en ads</dt><dd>${dd(c.inversion||"—")}</dd></div></dl></section>
   </div>`;
 }
 function tabEntregas(c){
@@ -797,11 +838,11 @@ async function guardarPautaCli(c, pauta, msg){
 }
 function togglePauta(id, d, f){
   const c=cli(id); if(!c) return;
-  const pauta={}; DKEYS.forEach(k=>pauta[k]=[...((c.pauta||{})[k]||[])]);
+  const pauta={}; DKEYS.forEach(k=>pauta[k]=[...((c.pauta||{})[k]||[])]); if((c.pauta||{}).aj) pauta.aj=c.pauta.aj;
   pauta[d] = pauta[d].includes(f) ? pauta[d].filter(x=>x!==f) : FORMATOS.filter(x=>x===f||pauta[d].includes(x));
   guardarPautaCli(c, pauta);
 }
-function limpiarPauta(id){ const c=cli(id); if(!c) return; const pauta={}; DKEYS.forEach(k=>pauta[k]=[]); guardarPautaCli(c,pauta,"Pauta borrada"); }
+function limpiarPauta(id){ const c=cli(id); if(!c) return; const pauta={}; DKEYS.forEach(k=>pauta[k]=[]); if((c.pauta||{}).aj) pauta.aj=c.pauta.aj; guardarPautaCli(c,pauta,"Pauta borrada"); }
 async function setPautaDesde(id, v){
   const c=cli(id); if(!c) return; const prev=c.pauta_desde; c.pauta_desde=v||null; render();
   const { error } = await sb.from("clientes").update({pauta_desde:v||null}).eq("id",id);
@@ -1130,9 +1171,9 @@ function vTareas(){
 }
 /* ---------- Mi semana (pizarra personal, solo admin) ---------- */
 const NS_DIAS=[["lun","Lun"],["mar","Mar"],["mie","Mié"],["jue","Jue"],["vie","Vie"]];
-function notasDe(sem,dia){ return S.notas_semana.filter(n=>n.semana===sem&&n.dia===dia&&n.miembro_id===S.me.id).sort((a,b)=>(a.orden-b.orden)||String(a.creado).localeCompare(String(b.creado))); }
+function notasDe(sem,dia){ return S.notas_semana.filter(n=>n.semana===sem&&n.dia===dia&&n.miembro_id===S.me.id&&!n.hecho).sort((a,b)=>(a.orden-b.orden)||String(a.creado).localeCompare(String(b.creado))); }
 function nsRow(n){
-  return `<div class="ns-row ${n.hecho?"done":""}"><button type="button" class="ns-ck" onclick="nsToggle('${n.id}')" aria-label="${n.hecho?"Desmarcar":"Tachar"}">${n.hecho?icon("ok"):""}</button>
+  return `<div class="ns-row">
     <input type="text" id="ns-${n.id}" class="ns-in" value="${esc(n.texto)}" oninput="nsEdit('${n.id}',this.value)" onchange="nsBlur('${n.id}',this.value)" onkeydown="nsKey(event,'${n.id}','${n.dia}')" aria-label="Nota"><button type="button" class="ns-x" onclick="nsBlur('${n.id}','')" title="Borrar" aria-label="Borrar nota">✕</button></div>`;
 }
 function nsCol(sem,dia,lbl,fecha){
@@ -1147,7 +1188,7 @@ function vMiSemana(){
   const sem=weekStart(S.nsOff), dias=NS_DIAS.map(([k,l],i)=>[k,l,addDays(sem,i)]);
   const pend=S.notas_semana.filter(n=>n.semana===sem&&!n.hecho&&n.texto.trim()).length;
   const head = S.mobile ? `<div class="m-head"><div><div class="eyebrow">Operación</div><h1>Tareas</h1></div></div><div class="m-filters">${tScopeSeg()}</div>`
-    : `<div class="head"><div><div class="eyebrow">Operación</div><h1>Tareas</h1><p>Tu pizarra de la semana. Escribí, tachá y pasá lo pendiente. Solo la ves vos.</p></div></div><div class="toolbar">${tScopeSeg()}</div>`;
+    : `<div class="head"><div><div class="eyebrow">Operación</div><h1>Tareas</h1><p>Tu pizarra de la semana. Escribí lo de cada día y borralo con ✕ cuando esté. Solo la ves vos.</p></div></div><div class="toolbar">${tScopeSeg()}</div>`;
   return `${head}
   <div class="ns-bar"><button class="btn" onclick="S.nsOff--;render()" aria-label="Semana anterior">‹</button><b>${fmtDate(sem)} – ${fmtDate(addDays(sem,4))}</b><button class="btn" onclick="S.nsOff++;render()" aria-label="Semana siguiente">›</button>
     ${S.nsOff?`<button class="btn" onclick="S.nsOff=0;render()">Esta semana</button>`:""}<span style="flex:1"></span>
@@ -1306,7 +1347,7 @@ function vDireccion(){
   if(window.DIR) return DIR.vista();
   if(!_dirCargando){
     _dirCargando=true;
-    const sc=document.createElement("script"); sc.src="direccion.js?v=32"; sc.onload=()=>render();
+    const sc=document.createElement("script"); sc.src="direccion.js?v=34"; sc.onload=()=>render();
     sc.onerror=()=>{ _dirCargando=false; toast("No se pudo abrir Dirección. Revisá la conexión."); };
     document.body.appendChild(sc);
   }
@@ -1868,7 +1909,7 @@ const ACC_F=[["plataforma","Plataforma (Meta, IG, Tiendanube…)"],["usuario","U
 const collect = cls => [...document.querySelectorAll("."+cls)].map(r=>{ const o={}; r.querySelectorAll("input").forEach(i=>o[i.dataset.k]=i.value.trim()); return o; }).filter(o=>Object.values(o).some(Boolean));
 function formCliente(id){
   const c=id?cli(id)||{}:{estado:"Onboarding",sede:S.me.sede||""};
-  const mk=c.marca||{}, rec=(c.recursos||[]).length?c.recursos:[{}], acc=(c.accesos||[]).length?c.accesos:[{}];
+  const mk=c.marca||{}, rec=(c.recursos||[]).length?c.recursos:[{}];
   openModal(`<h2>${id?"Editar ficha":"Nuevo cliente"}</h2><form class="form" onsubmit="saveCliente(event,'${id||""}')">
     <label class="f" for="cNom">Nombre del negocio<input type="text" id="cNom" required value="${esc(c.nombre)}"></label>
     <label class="f" for="cRub">Rubro<input type="text" id="cRub" value="${esc(c.rubro)}"></label>
@@ -1878,25 +1919,16 @@ function formCliente(id){
     <label class="f" for="cResp">Responsable<select id="cResp">${memOptions(c.responsable)}</select></label>
     <label class="f" for="cCont">Titular / dueño<input type="text" id="cCont" value="${esc(c.contacto)}" placeholder="Nombre de quien decide"></label>
     <label class="f" for="cWa">WhatsApp<input type="text" id="cWa" value="${esc(c.whatsapp)}"></label>
-    <label class="f" for="cIg">Instagram<input type="text" id="cIg" value="${esc(c.instagram)}" placeholder="@usuario"></label>
-    <label class="f" for="cWeb">Web<input type="text" id="cWeb" value="${esc(c.web)}"></label>
     <label class="f" for="cIni">Cliente desde<input type="date" id="cIni" value="${esc(c.inicio)}"></label>
     <label class="f" for="cInv">Inversión en ads<input type="text" id="cInv" value="${esc(c.inversion)}" placeholder="Ej: $25.000/día"></label>
     <div class="full"><div class="f" style="margin-bottom:6px">Recursos y carpetas</div><div id="recList">${rec.map(r=>dynRow("rec",REC_F,r)).join("")}</div><button type="button" class="btn sm" onclick="document.getElementById('recList').insertAdjacentHTML('beforeend',dynRow('rec',REC_F))">+ Link</button></div>
-    <div class="full"><div class="f" style="margin-bottom:6px">Accesos (sin contraseñas)</div><div id="accList">${acc.map(a=>dynRow("acc-r",ACC_F,a)).join("")}</div><button type="button" class="btn sm" onclick="document.getElementById('accList').insertAdjacentHTML('beforeend',dynRow('acc-r',ACC_F))">+ Acceso</button></div>
-    <label class="f" for="mTono">Tono de comunicación<input type="text" id="mTono" value="${esc(mk.tono)}" placeholder="Cercano, técnico, premium…"></label>
-    <label class="f" for="mCol">Colores<input type="text" id="mCol" value="${esc(mk.colores)}" placeholder="Negro, dorado, blanco"></label>
-    <label class="f" for="mTip">Tipografías<input type="text" id="mTip" value="${esc(mk.tipos)}"></label>
-    <label class="f" for="mRef">Competencia / referencias<input type="text" id="mRef" value="${esc(mk.refs)}"></label>
-    <label class="f" for="mSi">Qué sí<textarea id="mSi">${esc(mk.si)}</textarea></label>
-    <label class="f" for="mNo">Qué no<textarea id="mNo">${esc(mk.no)}</textarea></label>
-    <label class="f full" for="cNot">Notas<textarea id="cNot">${esc(c.notas)}</textarea></label>
     <div class="actions"><div>${id&&isAdmin()?`<button type="button" class="btn danger" onclick="askDel('clientes','${id}','la ficha de ${esc(c.nombre)} y todo su contenido')">Borrar</button>`:""}</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></div></form>`);
 }
 async function saveCliente(e,id){
   e.preventDefault();
-  const data={nombre:v("cNom"),rubro:v("cRub"),sede:v("cSede"),estado:v("cEst"),plan:v("cPlan"),responsable:nz(v("cResp")),contacto:v("cCont"),whatsapp:v("cWa"),instagram:v("cIg"),web:v("cWeb"),inicio:nz(v("cIni")),inversion:v("cInv"),notas:v("cNot"),
-    recursos:collect("rec"),accesos:collect("acc-r"),marca:{tono:v("mTono"),colores:v("mCol"),tipos:v("mTip"),refs:v("mRef"),si:v("mSi"),no:v("mNo")},actualizado:new Date().toISOString()};
+  // ficha simple: solo lo necesario (lo que ya estaba cargado en los campos que se sacaron queda guardado)
+  const data={nombre:v("cNom"),rubro:v("cRub"),sede:v("cSede"),estado:v("cEst"),plan:v("cPlan"),responsable:nz(v("cResp")),contacto:v("cCont"),whatsapp:v("cWa"),inicio:nz(v("cIni")),inversion:v("cInv"),
+    recursos:collect("rec"),actualizado:new Date().toISOString()};
   if(id){ if(await run(sb.from("clientes").update(data).eq("id",id),"Ficha actualizada")) closeModal(); }
   else {
     const { data:row, error } = await sb.from("clientes").insert(data).select().single();
