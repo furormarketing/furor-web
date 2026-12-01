@@ -1378,3 +1378,53 @@ body.modal-open{overflow:hidden}
 .pr3-pasar{white-space:nowrap;flex:none}
 @media (max-width:1180px){ .prow3 .pr3-end{grid-column:1/-1;justify-self:start;flex-wrap:wrap} }
 @media (max-width:900px){ .prow3 .pr3-end{grid-column:1/-1;justify-self:stretch;flex-direction:column;align-items:stretch} .prow3 .pr3-end .pr-steps{grid-column:auto} }
+/* Ads clientes en cuadrados */
+.atiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:start}
+.atile{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04);display:flex;flex-direction:column}
+.atile.poco{border-color:#f1b4ad}
+.atile-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--meta);color:#fff}
+.atile-h a{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;min-width:0}
+.atile-h a b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atile-h .adsc2-av{width:30px;height:30px;font-size:12px;flex:none}
+.atile-rep{display:inline-flex;align-items:center;gap:5px;flex:none;background:#fff;color:var(--meta);border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.atile-rep .ico{width:14px;height:14px}
+.atile-rep:disabled{opacity:.55;cursor:default}
+.atile-camps{padding:10px 12px 4px;display:flex;flex-direction:column;gap:6px}
+.atile-vacio{padding:4px 0}
+.atc{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 8px 7px 10px}
+.atc.on{background:var(--meta-bg);border-color:#c9d9f6}
+.atc.pau,.atc.fin{opacity:.75}
+.atc-m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.atc-m b{font-size:13.5px}
+.atc.on .atc-m b{color:var(--meta-ink)}
+.atc-m span{font-size:12px;color:var(--muted)}
+.atc-est{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px;flex:none}
+.atc-est button{border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:var(--muted);padding:4px 6px;border-radius:6px;cursor:pointer}
+.atc-est button.on.e-activa{background:var(--ok);color:#fff}
+.atc-est button.on.e-pausada{background:var(--warn,#c98a00);color:#fff}
+.atc-est button.on.e-terminada{background:var(--ink-2,#555);color:#fff}
+.atile-plata{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:6px 12px 0;padding:10px 12px;border-radius:10px;background:var(--bg,#f4f6f4)}
+.atp-big small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.atp-big b{font-size:19px;color:var(--meta)}
+.atp-big span{display:block;font-size:12px;color:var(--muted)}
+.atp-big span.bad,.atile.poco .atp-big b{color:var(--danger)}
+.atp-sm{grid-column:1/-1;font-size:12px;color:var(--muted);padding-top:4px}
+.atp-sm b{color:var(--ink);font-weight:600}
+.atile-acts{display:flex;gap:6px;padding:10px 12px}
+.atile-acts .btn{flex:1;justify-content:center}
+/* reportes plegables con flecha */
+.areps{border-top:1px solid var(--line)}
+.adsc2-body .areps{margin-top:12px;border:1px solid var(--line);border-radius:10px}
+.areps-h{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:none;padding:10px 12px;font:inherit;font-size:12.5px;color:var(--ink-2,#333);cursor:pointer;text-align:left}
+.areps-h:hover{background:var(--brand-soft)}
+.areps-h>span:first-child{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
+.areps-h .ico{width:14px;height:14px;color:var(--muted)}
+.areps-h i{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--danger-soft);color:var(--danger)}
+.areps-h i.ok{background:var(--brand-soft);color:var(--ok)}
+.areps-n{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;flex:none}
+.areps-ar{transition:transform .18s}
+.areps.open .areps-ar{transform:rotate(180deg)}
+.areps-l{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
+.areps-l .rep{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg,#f4f6f4);border-radius:8px;padding:8px 10px}
+.areps-l .rep b{display:block;font-size:13px}
+@media (max-width:600px){ .atiles{grid-template-columns:1fr} .atc-est button{padding:6px 7px;font-size:12px} }

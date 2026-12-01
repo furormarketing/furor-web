@@ -2031,7 +2031,7 @@ function vAds(){
   </div>
   <div class="toolbar"><div class="seg ads-fil"><button class="${fil==="activas"?"on":""}" onclick="S.adsFil='activas';render()">Activas</button><button class="${fil==="poco"?"on":""}" onclick="S.adsFil='poco';render()">Por agotarse${pocos.length?` (${pocos.length})`:""}</button><button class="${fil==="todos"?"on":""}" onclick="S.adsFil='todos';render()">Todos</button></div>
     <input type="search" id="adsQ" placeholder="Buscar cliente…" value="${esc(S.adsQ||"")}" oninput="S.adsQ=this.value;render()"></div>
-  ${cids.length?cids.map(c=>adsCard(c)).join(""):`<div class="card">${emptyMsg(fil==="poco"?"Ningún cliente está por quedarse sin saldo.":fil==="todos"?"Todavía no hay campañas cargadas.":"No hay campañas activas. Tocá “Nueva campaña” para cargar la primera.","mega")}</div>`}`;
+  ${cids.length?`<div class="atiles">${cids.map(adsTile).join("")}</div>`:`<div class="card">${emptyMsg(fil==="poco"?"Ningún cliente está por quedarse sin saldo.":fil==="todos"?"Todavía no hay campañas cargadas.":"No hay campañas activas. Tocá “Nueva campaña” para cargar la primera.","mega")}</div>`}`;
 }
 
 function adsCampRow(k){
@@ -2069,9 +2069,43 @@ function adsCard(c, enFicha){
           ${sal.length?`Cargas: ${sal.map(x=>`<button type="button" class="aplata-c" onclick="formSaldoAds('${c.id}','${x.id}')" title="Editar carga">${pesos(x.monto)}</button>`).join(" + ")}`:"Todavía no cargó inversión."}</div>`
         :`<div class="aplata-n">Todavía no cargó inversión. Tocá “Inversión” cuando te mande plata para la pauta.</div>`}
       </div>
-      ${reps.length?`<div class="adsc-reps"><button class="linkbtn" onclick="S.adsHist['${c.id}']=!S.adsHist['${c.id}'];render()">${icon("clock")}Último reporte: ${fmtDate(reps[0].desde)} – ${fmtDate(reps[0].hasta)}${reps[0].enviado_el?" · enviado":" · sin enviar"} · ${hist?"ocultar historial":`ver historial (${reps.length})`}</button>
-      ${hist?`<div class="rep-list">${reps.map(r=>`<div class="rep"><div><b>${fmtDate(r.desde)} – ${fmtDate(r.hasta)}</b><span class="s">${r.enviado_el?"Enviado "+fmtDate(String(r.enviado_el).slice(0,10)):"Guardado sin enviar"}</span></div><button class="btn sm" onclick="verReporte('${r.id}')">Ver mensaje</button></div>`).join("")}</div>`:""}</div>`:""}
+      ${repsBloque(c.id,reps)}
     </div>
+  </section>`;
+}
+
+function repsBloque(cid,reps){
+  if(!reps.length) return "";
+  const open=!!S.adsHist[cid], r0=reps[0];
+  return `<div class="areps ${open?"open":""}">
+    <button type="button" class="areps-h" onclick="S.adsHist['${cid}']=!S.adsHist['${cid}'];render()" aria-expanded="${open}">
+      <span>${icon("clock")}<b>Último reporte:</b>&nbsp;${fmtDate(r0.desde)} – ${fmtDate(r0.hasta)}<i class="${r0.enviado_el?"ok":""}">${r0.enviado_el?"Enviado":"Sin enviar"}</i></span>
+      <span class="areps-n">${reps.length>1?reps.length:""}<svg class="areps-ar" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    ${open?`<div class="areps-l">${reps.map(r=>`<div class="rep"><div><b>${fmtDate(r.desde)} – ${fmtDate(r.hasta)}</b><span class="s">${r.enviado_el?"Enviado "+fmtDate(String(r.enviado_el).slice(0,10)):"Guardado sin enviar"}</span></div><button class="btn sm" onclick="verReporte('${r.id}')">Ver mensaje</button></div>`).join("")}</div>`:""}
+  </div>`;
+}
+/* Ads clientes: un cuadrado por cliente, todo a simple vista */
+function adsTile(c){
+  const camps=campsDe(c.id).slice().sort((a,b)=>(a.estado!=="Activa")-(b.estado!=="Activa")), sal=saldosDe(c.id), reps=repsDe(c.id), p=plataCli(c.id);
+  const ini=String(c.nombre||"?").replace(/[^\p{L}\p{N} ]/gu,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+  const hayPlata=sal.length||p.consumido>0, sinSaldo=p.porDia>0&&p.queda<=0;
+  const estCls=k=>k.estado==="Activa"?"on":k.estado==="Pausada"?"pau":"fin";
+  return `<section class="atile ${p.poco||sinSaldo?"poco":""}">
+    <div class="atile-h"><a href="#cliente-${c.id}" onclick="S.cliTab='ads'"><span class="adsc2-av">${esc(ini)}</span><b>${esc(c.nombre)}</b></a>
+      <button class="atile-rep" onclick="abrirReporte('${c.id}')" ${camps.length?"":"disabled"} title="Armar reporte">${icon("send")}Reporte</button></div>
+    <div class="atile-camps">${camps.length?camps.map(k=>`<div class="atc ${estCls(k)}">
+        <button type="button" class="atc-m" onclick="formCampAds('${k.id}')" title="Editar campaña"><b>${esc(k.objetivo||k.nombre||"Campaña")}</b><span>${pesos(k.inversion_diaria)}/día${consumoCamp(k)>0?" · lleva "+pesos(consumoCamp(k)):""}</span></button>
+        <div class="atc-est" role="group" aria-label="Estado">${EST_ADS.map(([e])=>`<button type="button" class="${k.estado===e?"on":""} e-${e.toLowerCase()}" onclick="setCampAds('${k.id}','estado','${e}')" title="${e}">${e==="Pausada"?"Pausa":e==="Terminada"?"Fin":e}</button>`).join("")}</div>
+      </div>`).join(""):`<div class="s atile-vacio">Sin campañas.</div>`}</div>
+    <div class="atile-plata">
+      ${hayPlata?`<div class="atp-big"><small>Queda</small><b>${pesos(Math.max(0,p.queda))}</b></div>
+      <div class="atp-big"><small>Alcanza hasta</small><b>${p.porDia>0?(p.queda>0?fmtDate(p.hasta):"Sin saldo"):"—"}</b>${p.porDia>0&&p.queda>0&&p.dias!=null?`<span class="${p.poco?"bad":""}">${p.dias===0?"se termina hoy":p.dias+" día"+(p.dias===1?"":"s")}</span>`:""}</div>
+      <div class="atp-sm">Cargó <b title="${esc(sal.map(x=>pesos(x.monto)).join(" + "))}">${pesos(p.cargado)}</b> · consumido <b>${pesos(p.consumido)}</b></div>`
+      :`<div class="atp-sm">Todavía no cargó inversión.</div>`}
+    </div>
+    <div class="atile-acts"><button class="btn sm" onclick="formSaldoAds('${c.id}')">${icon("plus")}Inversión</button><button class="btn sm" onclick="formCampAds(null,'${c.id}')">${icon("plus")}Campaña</button></div>
+    ${repsBloque(c.id,reps)}
   </section>`;
 }
 
