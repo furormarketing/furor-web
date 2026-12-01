@@ -131,12 +131,6 @@ function vResumen(){
     <div class="kpi big gas"><div class="l">Gastos + equipo</div><div class="v">${money(t.gastos+t.equipo)}</div><div class="s">Operativos ${moneyK(t.gastos)} · Equipo ${moneyK(t.equipo)}</div></div>
     <div class="kpi big ${t.resultado>=0?"res":"bad"}"><div class="l">Sueldo Marcelo</div><div class="v">${money(t.resultado)}</div><div class="s">${t.retiro?`Retiraste ${moneyK(t.retiro)} · queda en caja ${moneyK(t.resultado-t.retiro)}`:`Lo que queda después de gastos y equipo · margen ${margen}%`}</div></div>
   </div>
-  <div class="rs-strip">
-    <div><b>${activas.length}</b><span>Clientes activos</span></div>
-    <div><b>${moneyK(mrr())}</b><span>Facturación mensual</span></div>
-    <div><b>${moneyK(activas.filter(c=>!c.cobro_con).length?mrr()/activas.filter(c=>!c.cobro_con).length:0)}</b><span>Ticket promedio</span></div>
-    <div><b>${D.fin_cuentas.filter(c=>c.alta&&ym(c.alta)===m).length}</b><span>Altas del mes</span></div>
-  </div>
   ${calPagos(m)}
   <div class="rs-grid">
     <div class="rs-col">
@@ -411,7 +405,7 @@ function vCobros(){
   return `<div class="toolbar">${seg}<span style="flex:1"></span>
     ${sinGen?`<button class="btn" onclick="DIR.generar()">${icon("plus")}Generar ${sinGen} cobro${sinGen>1?"s":""} pendiente${sinGen>1?"s":""}</button>`:""}
     <button class="btn pri" onclick="DIR.formCobro()">${icon("plus")}Registrar cobro</button></div>
-  <div class="kpis" style="margin-bottom:14px"><div class="kpi"><div class="v" style="color:var(--ok)">${money(t.cobrado)}</div><div class="l">Cobrado</div></div><div class="kpi"><div class="v" style="color:var(--warn)">${money(pc.reduce((a,x)=>a+x.monto,0))}</div><div class="l">Falta cobrar</div></div><div class="kpi"><div class="v">${list.filter(c=>c.estado!=="Pendiente").length} / ${list.length+pc.filter(x=>!x.cobro).length}</div><div class="l">Pagos recibidos</div></div></div>
+  <div class="kpis k2" style="margin-bottom:14px"><div class="kpi"><div class="v" style="color:var(--ok)">${money(t.cobrado)}</div><div class="l">Cobrado</div></div><div class="kpi"><div class="v">${list.filter(c=>c.estado!=="Pendiente").length} / ${list.length+pc.filter(x=>!x.cobro).length}</div><div class="l">Pagos realizados</div></div></div>
   <div class="table-wrap"><table class="rtable"><thead><tr><th>Fecha</th><th>Cliente</th><th>Monto</th><th>Estado</th><th>Observaciones</th><th></th></tr></thead><tbody>
   ${list.map(c=>{ const cu=cuenta(c.cuenta_id); const late=c.estado==="Pendiente"&&c.fecha<today(); return `<tr>
     <td class="rt-fecha">${fmtDate(c.fecha)}</td><td class="rt-cli"><b>${esc(cu?cu.negocio:c.titular)}</b><div class="s">${esc(c.titular||cu?.titular||"")}${cu&&incluyeTxt(cu)?" · "+esc(incluyeTxt(cu)):""}</div></td><td class="num" data-l="Monto">${inlMonto("fin_cobros",c.id,"monto",c.monto)}</td>
@@ -441,10 +435,9 @@ function vCuentas(seg){
     <span class="cu-sede"><span class="cu-dot" style="--sc:${sedeColor(c.sede||"Tucumán")}"></span>${esc(c.sede||"Tucumán")}</span>
   </button>`; };
   return `<div class="toolbar">${seg}<input type="search" id="dirQ" placeholder="Buscar cliente…" value="${esc(D.q)}" oninput="DIR.buscar(this.value)">${anios.length>1?`<select aria-label="Año" onchange="DIR._cuAnio(this.value)">${anios.map(a=>`<option ${a===y?"selected":""}>${a}</option>`).join("")}</select>`:""}<span style="flex:1"></span><button class="btn pri" onclick="DIR.formCuenta()">${icon("plus")}Nuevo cliente</button></div>
-  <div class="kpis" style="margin-bottom:14px">
+  <div class="kpis k2" style="margin-bottom:14px">
     <div class="kpi"><div class="v">${delAnio.length}</div><div class="l">Clientes que ingresaron en ${y}</div></div>
     <div class="kpi"><div class="v">${S.mobile?moneyK(totPack):money(totPack)}</div><div class="l">Suma de packs vendidos</div></div>
-    <div class="kpi"><div class="v">${delAnio.filter(c=>c.activo).length}</div><div class="l">Siguen activos hoy</div></div>
   </div>
   <div class="card cuentas2">
     <div class="cu-titulo"><h2>Clientes Furor ${y}</h2></div>
@@ -504,12 +497,6 @@ function vVisitas(){
   // visitas que el equipo agendó en la Agenda este mes y todavía no están acá
   const ag=(S.eventos||[]).filter(e=>e.tipo==="Visita"&&ym(e.fecha)===m&&!list.some(v=>v.evento_id===e.id||(v.fecha===e.fecha&&cuentaDeCliente(e.cliente_id)&&v.cuenta_id===cuentaDeCliente(e.cliente_id)?.id)));
   return `<div class="toolbar"><span class="s">Producciones con clientes: cuántas visitas, cuándo, y cuánto se le paga al filmaker. El pago a la modelo lo abona el cliente: queda solo como registro y no cuenta como gasto.</span></div>
-  <div class="kpis" style="margin-bottom:14px">
-    <div class="kpi"><div class="v">${hechas} / ${tot}</div><div class="l">Visitas hechas</div></div>
-    <div class="kpi"><div class="v">${money(film)}</div><div class="l">Pago filmaker</div></div>
-    <div class="kpi"><div class="v">${money(hook)}</div><div class="l">Pago modelo · lo abona el cliente</div></div>
-    <div class="kpi"><div class="v" style="color:${deuda?"var(--warn)":"var(--ok)"}">${money(deuda)}</div><div class="l">Falta pagar al filmaker</div></div>
-  </div>
   <form class="vadd card" onsubmit="DIR.nuevaVisita(event)">
     <b>Agregar visita</b>
     <select id="nvCu" aria-label="Cliente" onchange="DIR._nv('cuenta',this.value)"><option value="">Elegí el cliente…</option>${activos.map(c=>`<option value="${c.id}" ${D.nv.cuenta===c.id?"selected":""}>${esc(c.negocio)}</option>`).join("")}<option value="otro" ${D.nv.cuenta==="otro"?"selected":""}>Otro (escribir)…</option></select>

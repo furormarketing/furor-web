@@ -1493,3 +1493,4 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .cpg-tipo:hover{background:color-mix(in srgb,var(--c) 8%,#fff)}
 @media (max-width:600px){ .cpg-tipos{grid-template-columns:1fr} }
 .cpg-hr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.kpis.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
