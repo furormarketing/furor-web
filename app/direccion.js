@@ -270,7 +270,6 @@ function abrirPago(i){
       <div class="cpg-acc">
         <button type="button" class="btn pri" onclick="DIR.cobroPend(${i},'cobrado')">${icon("ok")}Marcar cobrado</button>
         <button type="button" class="btn" onclick="DIR.cobroPend(${i},'guardar')">Guardar cambios</button>
-        <button type="button" class="btn wa" onclick="closeModal();DIR.recordar('${c.id||""}','${x.fecha}',${x.monto})">${icon("wa")}Recordar</button>
         <button type="button" class="btn danger" onclick="DIR.cobroPend(${i},'quitar')">Quitar de este mes</button>
       </div>`);
     return;
