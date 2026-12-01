@@ -73,7 +73,7 @@ const esFer = e => e.tipo==="Feriado";
 const TIPO_COL = {Actividad:"#3f51b5",Reunión:"#4f9a2e",Llamada:"#039be5",Videollamada:"#8e24aa",Visita:"#e67c73",Tarea:"#ef8a00",Feriado:"#0b8043"};
 const tcol = t => TIPO_COL[t]||"#5b6770";
 const feriadosDe = (fecha, sede) => S.eventos.filter(e=>esFer(e)&&e.fecha===fecha&&(!sede||!e.sede||e.sede===sede));
-const FORMATOS = ["Feed","Reel","Carrusel","Historia"];
+const FORMATOS = ["Feed","Historia"];
 const EST_ENT = ["En edición","Para revisar","Aprobada","Programada","Publicada"];
 const DKEYS = ["lun","mar","mie","jue","vie","sab","dom"];
 const DIAS = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
