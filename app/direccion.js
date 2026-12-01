@@ -145,20 +145,15 @@ function vResumen(){
 
 /* ---------- Mini calendario de pagos (cobros de clientes, gastos, sueldos) ---------- */
 function itemsPagos(m){
-  const out=[];
-  porCobrar(m).forEach(x=>out.push({t:"cob",f:x.fecha,n:x.cuenta.negocio,mo:x.monto,hecho:false,late:x.fecha<today(),x}));
-  D.fin_cobros.filter(c=>ym(c.fecha)===m&&c.estado!=="Pendiente").forEach(c=>out.push({t:"cob",f:c.fecha,n:(cuenta(c.cuenta_id)||{}).negocio||c.titular,mo:Number(c.monto),hecho:true,id:c.id}));
-  D.fin_gastos.filter(g=>ym(g.fecha)===m).forEach(g=>out.push({t:"gas",f:g.fecha,n:g.concepto||"Gasto",mo:Number(g.monto),hecho:g.pagado!==false,id:g.id}));
-  D.fin_equipo.filter(e=>ym(e.fecha)===m&&e.concepto!=="Retiro").forEach(e=>out.push({t:"eq",f:e.fecha,n:(e.concepto==="Sueldo"?"Sueldo ":e.concepto+" · ")+e.persona,mo:Number(e.monto),hecho:!!e.pagado,id:e.id}));
-  (D.fin_notas||[]).filter(x=>ym(x.fecha)===m).forEach(x=>out.push({t:"nota",f:x.fecha,n:x.texto||"Nota",mo:0,hecho:!!x.hecho,id:x.id}));
-  const ord={nota:0,cob:1,gas:2,eq:3};
-  return out.sort((a,b)=>(ord[a.t]-ord[b.t])||a.n.localeCompare(b.n));
+  const ord={cob:0,gas:1,eq:2,nota:3};
+  return (D.fin_notas||[]).filter(x=>ym(x.fecha)===m).map(x=>({t:PAG_T[x.tipo]?x.tipo:"nota",f:x.fecha,n:x.texto||"Sin título",id:x.id}))
+    .sort((a,b)=>(ord[a.t]-ord[b.t])||a.n.localeCompare(b.n));
 }
 // fines de semana: sábado pasa al viernes, domingo al lunes (si el lunes es del mismo mes)
 function diaHabil(f,m){ const d=parseYmd(f), w=d.getDay(); if(w===6) return addDays(f,-1); if(w===0){ const l=addDays(f,1); return ym(l)===m?l:addDays(f,-2); } return f; }
-const PAG_T={cob:"Cobro",gas:"Gasto",eq:"Equipo",nota:"Nota"};
+const PAG_T={cob:"Cobro cliente",gas:"Pago / gasto",eq:"Sueldo",nota:"Nota"};
 function chipPago(it,i){
-  return `<button type="button" class="cpg ${it.t}" draggable="true" ondragstart="DIR._drag(event,${i})" onclick="DIR.abrirPago(${i})" title="${esc(PAG_T[it.t]+": "+it.n+(it.mo?" · "+money(it.mo):"")+" · arrastralo para cambiar de día")}"><span>${esc(it.n)}</span>${it.mo?`<em class="cpg-mo">${money(it.mo)}</em>`:""}</button>`;
+  return `<button type="button" class="cpg ${it.t}" draggable="true" ondragstart="DIR._drag(event,${i})" onclick="DIR.abrirPago(${i})" title="${esc(it.n)} · arrastralo para cambiar de día"><span>${esc(it.n)}</span></button>`;
 }
 function calPagos(m){
   const items=itemsPagos(m); D._pagos=items;
@@ -167,15 +162,13 @@ function calPagos(m){
   let d=first; while(parseYmd(d).getDay()!==1) d=addDays(d,-1);
   const hoy=today(), semanas=[];
   while(d<=`${m}-${pad(last)}`){ semanas.push([0,1,2,3,4].map(i=>addDays(d,i))); d=addDays(d,7); }
-  const pend=items.filter(x=>!x.hecho), aCob=pend.filter(x=>x.t==="cob").reduce((a,x)=>a+x.mo,0), aPag=pend.filter(x=>x.t!=="cob").reduce((a,x)=>a+x.mo,0);
-  const head=cardH(`Mi calendario · ${MES_L[mm-1].toLowerCase()}`,`<div class="cpg-hr"><span class="cpg-leg"><span class="nota">Nota</span><span class="cob">Cobro cliente</span><span class="gas">Gasto</span><span class="eq">Sueldo / equipo</span></span><button class="btn sm pri" onclick="DIR.agregarCal()">${icon("plus")}Agregar</button></div>`);
-  const resumen="";
+  const head=cardH(`Mi calendario · ${MES_L[mm-1].toLowerCase()}`,`<div class="cpg-hr"><span class="cpg-leg"><span class="cob">Cobro cliente</span><span class="gas">Pago / gasto</span><span class="eq">Sueldo</span><span class="nota">Nota</span></span><button class="btn sm pri" onclick="DIR.agregarCal()">${icon("plus")}Agregar</button></div>`);
   if(S.mobile){
     // en el celular: lista por día; los días ya pasados solo si quedó algo sin hacer
     const dias=Object.keys(porDia).sort();
-    return `<section class="card cpg-card">${head}${resumen}<div class="cpg-mlist">${dias.map(k=>`<div class="cpg-md ${k===hoy?"hoy":""}"><div class="cpg-mdh">${DIAS_L[parseYmd(k).getDay()]} ${parseYmd(k).getDate()}${k===hoy?" · hoy":""}</div>${porDia[k].map(i=>chipPago(items[i],i)).join("")}</div>`).join("")||emptyMsg("Sin pagos este mes.","cal")}</div></section>`;
+    return `<section class="card cpg-card">${head}<div class="cpg-mlist">${dias.map(k=>`<div class="cpg-md ${k===hoy?"hoy":""}"><div class="cpg-mdh">${DIAS_L[parseYmd(k).getDay()]} ${parseYmd(k).getDate()}${k===hoy?" · hoy":""}</div>${porDia[k].map(i=>chipPago(items[i],i)).join("")}</div>`).join("")||emptyMsg("Sin pagos este mes.","cal")}</div></section>`;
   }
-  return `<section class="card cpg-card">${head}${resumen}
+  return `<section class="card cpg-card">${head}
     <div class="cpg-cal"><div class="cpg-wk cpg-hd">${["Lun","Mar","Mié","Jue","Vie"].map(x=>`<div>${x}</div>`).join("")}</div>
     ${semanas.map(w=>`<div class="cpg-wk">${w.map(x=>{ const fuera=ym(x)!==m, l=porDia[x]||[], MAX=4;
       return `<div class="cpg-d ${fuera?"fuera":""} ${x===hoy?"hoy":""}" ${fuera?"":`ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="DIR._drop(event,'${x}')"`}><div class="cpg-n">${fuera?"":`<span>${parseYmd(x).getDate()}</span><button type="button" class="cpg-add" onclick="DIR.agregarCal('${x}')" title="Agregar en este día" aria-label="Agregar en este día">+</button>`}</div>${fuera?"":l.slice(0,MAX).map(i=>chipPago(items[i],i)).join("")+(l.length>MAX?`<button type="button" class="cpg-mas" onclick="DIR.diaPagos('${x}')">+${l.length-MAX} más</button>`:"")}</div>`; }).join("")}</div>`).join("")}
@@ -199,34 +192,12 @@ let _dragI=null;
 function _drag(e,i){ _dragI=i; try{ e.dataTransfer.setData("text/plain",String(i)); e.dataTransfer.effectAllowed="move"; }catch(_){} }
 function _drop(e,fecha){ e.preventDefault(); e.currentTarget.classList.remove("drop"); const i=_dragI; _dragI=null; if(i!=null) moverPago(i,fecha); }
 async function moverPago(i,fecha){
-  const it=(D._pagos||[])[i]; if(!it||!fecha) return;
-  if(diaHabil(it.f,D.mes)===fecha && it.f===fecha) return;
-  const tabla={gas:"fin_gastos",eq:"fin_equipo",nota:"fin_notas",cob:"fin_cobros"}[it.t];
-  if(it.t==="cob" && !it.hecho && !(it.x&&it.x.cobro)){ // todavía no hay registro: se crea el cobro pendiente con la fecha nueva
-    const c=it.x.cuenta; const row={cuenta_id:c.id,titular:c.titular||c.negocio,fecha,monto:it.mo,estado:"Pendiente",medio:"",obs:""};
-    const { data, error } = await sb.from("fin_cobros").insert(row).select().single();
-    if(error){ toast("No se pudo mover: "+error.message); return; }
-    if(data && !D.fin_cobros.some(x=>x.id===data.id)) D.fin_cobros.push(data);
-  } else {
-    const id=it.t==="cob"&&!it.hecho?it.x.cobro.id:it.id, arr=D[tabla], r=arr.find(x=>x.id===id); const prev=r?r.fecha:null;
-    if(r) r.fecha=fecha; render();
-    const { error } = await sb.from(tabla).update({fecha}).eq("id",id);
-    if(error){ if(r) r.fecha=prev; render(); toast("No se pudo mover."); return; }
-  }
-  render(); toast(it.n+" → "+fmtDate(fecha));
+  const it=(D._pagos||[])[i]; if(!it||!fecha||it.f===fecha) return;
+  const r=D.fin_notas.find(x=>x.id===it.id); if(!r) return; const prev=r.fecha; r.fecha=fecha; render();
+  const { error } = await sb.from("fin_notas").update({fecha}).eq("id",it.id);
+  if(error){ r.fecha=prev; render(); toast("No se pudo mover."); }
 }
-function agregarCal(fecha){
-  const f=fecha||(today().slice(0,7)===D.mes?today():D.mes+"-01");
-  openModal(`<h2>Agregar${fecha?" el "+DIAS_L[parseYmd(f).getDay()].toLowerCase()+" "+parseYmd(f).getDate():""}</h2>
-    ${fecha?"":`<label class="f full" for="acF">Fecha<input type="date" id="acF" value="${f}"></label>`}
-    <div class="cpg-tipos">
-      <button type="button" class="cpg-tipo nota" onclick="DIR._agregar('nota','${f}')"><b>Nota</b><span>Recordatorio, idea, algo para hacer</span></button>
-      <button type="button" class="cpg-tipo cob" onclick="DIR._agregar('cob','${f}')"><b>Cobro de cliente</b><span>Pago que entra</span></button>
-      <button type="button" class="cpg-tipo gas" onclick="DIR._agregar('gas','${f}')"><b>Gasto</b><span>Alquiler, software, compras</span></button>
-      <button type="button" class="cpg-tipo eq" onclick="DIR._agregar('eq','${f}')"><b>Sueldo / equipo</b><span>Pago a alguien del equipo</span></button>
-    </div>
-    <div class="actions pz-act"><div></div><button type="button" class="btn" onclick="closeModal()">Cancelar</button></div>`);
-}
+function agregarCal(fecha){ formNota(null, fecha||(today().slice(0,7)===D.mes?today():D.mes+"-01")); }
 function _agregar(t,f){
   const el=document.getElementById("acF"); if(el&&el.value) f=el.value;
   closeModal(); D._fpre=f;
@@ -236,49 +207,32 @@ function _agregar(t,f){
   return formPago();
 }
 function formNota(id,fecha){
-  D._fpre=null;
-  const n=id?(D.fin_notas.find(x=>x.id===id)||{}):{fecha:fecha||today(),texto:"",hecho:false};
-  openModal(`<h2>${id?"Nota":"Nueva nota"}</h2><form class="form" onsubmit="DIR.saveNota(event,'${id||""}')">
-    <label class="f full" for="noT">Qué es<input type="text" id="noT" required value="${esc(n.texto)}" placeholder="Ej: pagar monotributo, llamar al contador…"></label>
-    <label class="f" for="noF">Fecha<input type="date" id="noF" required value="${esc(n.fecha)}"></label>
-    <label class="check f" style="align-self:end"><input type="checkbox" id="noH" ${n.hecho?"checked":""}><span>Ya está hecho</span></label>
+  const n=id?(D.fin_notas.find(x=>x.id===id)||{}):{fecha:fecha||today(),texto:"",tipo:"cob"};
+  const tipo=PAG_T[n.tipo]?n.tipo:"nota";
+  openModal(`<h2>${id?"Editar":"Agendar"}</h2><form class="form" onsubmit="DIR.saveNota(event,'${id||""}')">
+    <div class="f full"><div class="cpg-tsel" role="group" aria-label="Tipo">${Object.entries(PAG_T).map(([k,l])=>`<button type="button" class="cpg-tb ${k} ${k===tipo?"on":""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on');document.getElementById('noTipo').value='${k}'">${l}</button>`).join("")}</div><input type="hidden" id="noTipo" value="${tipo}"></div>
+    <label class="f full" for="noT">Qué es<input type="text" id="noT" required value="${esc(n.texto)}" placeholder="Ej: Pago Miki Delivery, Sueldo Anabella, Claude…"></label>
+    <label class="f full" for="noF">Fecha<input type="date" id="noF" required value="${esc(n.fecha)}"></label>
     <div class="actions"><div>${id?`<button type="button" class="btn danger" onclick="DIR.borrar('fin_notas','${id}')">Borrar</button>`:""}</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></div></form>`);
-  if(!S.mobile) setTimeout(()=>{ const i=document.getElementById("noT"); if(i&&!id) i.focus(); });
+  if(!S.mobile && !id) setTimeout(()=>{ const i=document.getElementById("noT"); if(i) i.focus(); });
 }
+
 async function saveNota(e,id){
   e.preventDefault();
-  const data={texto:v("noT").trim(),fecha:v("noF"),hecho:document.getElementById("noH").checked};
+  const data={texto:v("noT").trim(),fecha:v("noF"),tipo:v("noTipo")||"nota"};
   if(id){ const r=D.fin_notas.find(x=>x.id===id); const prev=r?{...r}:null; if(r) Object.assign(r,data); closeModal(); render();
     const { error } = await sb.from("fin_notas").update(data).eq("id",id); if(error){ if(r&&prev) Object.assign(r,prev); render(); toast("No se pudo guardar."); } return; }
   const { data:row, error } = await sb.from("fin_notas").insert(data).select().single();
   if(error){ toast("No se pudo guardar: "+error.message); return; }
   if(row && !D.fin_notas.some(x=>x.id===row.id)) D.fin_notas.push(row);
-  closeModal(); render(); toast("Nota agregada");
+  closeModal(); render(); toast("Agendado");
 }
 const DIAS_L=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 function diaPagos(k){
   const items=D._pagos||[], m=D.mes, l=items.map((it,i)=>[it,i]).filter(([it])=>diaHabil(it.f,m)===k);
   openModal(`<h2>${DIAS_L[parseYmd(k).getDay()]} ${parseYmd(k).getDate()}</h2><div class="cpg-dlist">${l.map(([it,i])=>chipPago(it,i)).join("")}</div><div class="actions pz-act"><div></div><button type="button" class="btn" onclick="closeModal()">Cerrar</button></div>`);
 }
-function abrirPago(i){
-  const it=(D._pagos||[])[i]; if(!it) return;
-  if(it.t==="cob" && !it.hecho){
-    const x=it.x, c=x.cuenta;
-    openModal(`<h2>${esc(c.negocio)}</h2><p class="s" style="margin:-4px 0 12px">Cobro ${x.fecha<today()?"vencido":"pendiente"}${c.titular&&c.titular!==c.negocio?" · "+esc(c.titular):""}</p>
-      <div class="form"><label class="f" for="cpgM">Monto<input ${MONTO_IN} id="cpgM" value="${montoVal(x.monto)}"></label>
-      <label class="f" for="cpgF">Fecha<input type="date" id="cpgF" value="${x.fecha}"></label></div>
-      <div class="cpg-acc">
-        <button type="button" class="btn pri" onclick="DIR.cobroPend(${i},'cobrado')">${icon("ok")}Marcar cobrado</button>
-        <button type="button" class="btn" onclick="DIR.cobroPend(${i},'guardar')">Guardar cambios</button>
-        <button type="button" class="btn danger" onclick="DIR.cobroPend(${i},'quitar')">Quitar de este mes</button>
-      </div>`);
-    return;
-  }
-  if(it.t==="nota") return formNota(it.id);
-  if(it.t==="cob") return formCobro(it.id);
-  if(it.t==="gas") return formGasto(it.id);
-  return formPago(it.id);
-}
+function abrirPago(i){ const it=(D._pagos||[])[i]; if(it) formNota(it.id); }
 /* ---------- Deudas de meses anteriores ---------- */
 // Lo que quedó sin pagar antes de este mes (pendientes y lo que resta de los parciales), agrupado por cliente.
 function restaDe(x){
