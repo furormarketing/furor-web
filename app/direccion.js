@@ -152,13 +152,13 @@ function itemsPagos(m){
   D.fin_equipo.filter(e=>ym(e.fecha)===m&&e.concepto!=="Retiro").forEach(e=>out.push({t:"eq",f:e.fecha,n:(e.concepto==="Sueldo"?"Sueldo ":e.concepto+" · ")+e.persona,mo:Number(e.monto),hecho:!!e.pagado,id:e.id}));
   (D.fin_notas||[]).filter(x=>ym(x.fecha)===m).forEach(x=>out.push({t:"nota",f:x.fecha,n:x.texto||"Nota",mo:0,hecho:!!x.hecho,id:x.id}));
   const ord={nota:0,cob:1,gas:2,eq:3};
-  return out.sort((a,b)=>(a.hecho-b.hecho)||(ord[a.t]-ord[b.t])||a.n.localeCompare(b.n));
+  return out.sort((a,b)=>(ord[a.t]-ord[b.t])||a.n.localeCompare(b.n));
 }
 // fines de semana: sábado pasa al viernes, domingo al lunes (si el lunes es del mismo mes)
 function diaHabil(f,m){ const d=parseYmd(f), w=d.getDay(); if(w===6) return addDays(f,-1); if(w===0){ const l=addDays(f,1); return ym(l)===m?l:addDays(f,-2); } return f; }
 const PAG_T={cob:"Cobro",gas:"Gasto",eq:"Equipo",nota:"Nota"};
 function chipPago(it,i){
-  return `<button type="button" class="cpg ${it.t} ${it.hecho?"hecho":""} ${it.late&&!it.hecho?"late":""}" draggable="true" ondragstart="DIR._drag(event,${i})" onclick="DIR.abrirPago(${i})" title="${esc(PAG_T[it.t]+": "+it.n+(it.mo?" · "+money(it.mo):"")+" · arrastralo para cambiar de día")}">${it.hecho?icon("ok"):""}<span>${esc(it.n)}</span>${it.mo?`<em class="cpg-mo">${money(it.mo)}</em>`:""}</button>`;
+  return `<button type="button" class="cpg ${it.t}" draggable="true" ondragstart="DIR._drag(event,${i})" onclick="DIR.abrirPago(${i})" title="${esc(PAG_T[it.t]+": "+it.n+(it.mo?" · "+money(it.mo):"")+" · arrastralo para cambiar de día")}"><span>${esc(it.n)}</span>${it.mo?`<em class="cpg-mo">${money(it.mo)}</em>`:""}</button>`;
 }
 function calPagos(m){
   const items=itemsPagos(m); D._pagos=items;
@@ -172,7 +172,7 @@ function calPagos(m){
   const resumen="";
   if(S.mobile){
     // en el celular: lista por día; los días ya pasados solo si quedó algo sin hacer
-    const dias=Object.keys(porDia).sort().filter(k=>k>=hoy||porDia[k].some(i=>!items[i].hecho));
+    const dias=Object.keys(porDia).sort();
     return `<section class="card cpg-card">${head}${resumen}<div class="cpg-mlist">${dias.map(k=>`<div class="cpg-md ${k===hoy?"hoy":""}"><div class="cpg-mdh">${DIAS_L[parseYmd(k).getDay()]} ${parseYmd(k).getDate()}${k===hoy?" · hoy":""}</div>${porDia[k].map(i=>chipPago(items[i],i)).join("")}</div>`).join("")||emptyMsg("Sin pagos este mes.","cal")}</div></section>`;
   }
   return `<section class="card cpg-card">${head}${resumen}
