@@ -1428,3 +1428,11 @@ body.modal-open{overflow:hidden}
 .areps-l .rep{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg,#f4f6f4);border-radius:8px;padding:8px 10px}
 .areps-l .rep b{display:block;font-size:13px}
 @media (max-width:600px){ .atiles{grid-template-columns:1fr} .atc-est button{padding:6px 7px;font-size:12px} }
+/* Gastos: pagado / pendiente */
+.gpag{border:1px solid transparent;border-radius:99px;padding:4px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.gpag.ok{background:var(--brand-soft);color:var(--ok)}
+.gpag.pend{background:var(--danger-soft);color:var(--danger);border-color:#f1b4ad}
+.gpag:hover{filter:brightness(.96)}
+tr.g-pend td.rt-cli b{color:var(--ink)}
+.gseg{display:inline-flex;margin-top:4px}
+.gest{display:flex;flex-direction:column;align-items:flex-start;gap:4px}

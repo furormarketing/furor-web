@@ -345,12 +345,13 @@ function vGastos(){
     <tr class="tot"><td><b>Total</b></td>${meses.map(mm=>`<td class="num"><b>${moneyK(D.fin_gastos.filter(g=>ym(g.fecha)===mm).reduce((a,g)=>a+Number(g.monto),0))}</b></td>`).join("")}<td class="num"><b>${moneyK(D.fin_gastos.filter(g=>String(g.fecha).startsWith(y)).reduce((a,g)=>a+Number(g.monto),0))}</b></td></tr>
     </tbody></table></div>`;
   }
-  const list=D.fin_gastos.filter(g=>ym(g.fecha)===m).sort((a,b)=>Number(b.monto)-Number(a.monto));
+  const list=D.fin_gastos.filter(g=>ym(g.fecha)===m).sort((a,b)=>(a.pagado!==false)-(b.pagado!==false)||Number(b.monto)-Number(a.monto));
+  const pend=list.filter(g=>g.pagado===false), totPend=pend.reduce((a,g)=>a+Number(g.monto),0);
   const tot=list.reduce((a,g)=>a+Number(g.monto),0), prev=D.fin_gastos.filter(g=>ym(g.fecha)===addMes(m,-1)).reduce((a,g)=>a+Number(g.monto),0);
-  return `<div class="toolbar">${seg}<span style="flex:1"></span>${!list.length&&prev?`<button class="btn" onclick="DIR.copiarGastos()">Copiar fijos del mes anterior</button>`:""}<button class="btn pri" onclick="DIR.formGasto()">${icon("plus")}Cargar gasto</button></div>
-  <div class="split"><div class="table-wrap"><table class="rtable"><thead><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th class="num">Monto</th><th></th></tr></thead><tbody>
-    ${list.map(g=>`<tr><td class="rt-fecha">${fmtDate(g.fecha)}</td><td data-l="Categoría"><span class="pill">${esc(g.categoria)}</span></td><td class="rt-cli"><b>${esc(g.concepto)}</b>${g.sede?`<div class="s">${esc(g.sede)}</div>`:""}</td><td class="num" data-l="Monto"><b>${money(g.monto)}</b></td><td><button class="btn sm ghost" onclick="DIR.formGasto('${g.id}')">Editar</button></td></tr>`).join("")||`<tr><td colspan="5">${emptyMsg("Sin gastos en este mes.","file")}</td></tr>`}
-    ${list.length?`<tr class="tot"><td colspan="3"><b>Total</b></td><td class="num"><b>${money(tot)}</b></td><td></td></tr>`:""}
+  return `<div class="toolbar">${seg}<span style="flex:1"></span>${!list.length&&prev?`<button class="btn" onclick="DIR.copiarGastos()">Traer los gastos del mes anterior</button>`:""}<button class="btn pri" onclick="DIR.formGasto()">${icon("plus")}Cargar gasto</button></div>
+  <div class="split"><div class="table-wrap"><table class="rtable"><thead><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead><tbody>
+    ${list.map(g=>`<tr class="${g.pagado===false?"g-pend":""}"><td class="rt-fecha">${fmtDate(g.fecha)}</td><td data-l="Categoría"><span class="pill">${esc(g.categoria)}</span></td><td class="rt-cli"><b>${esc(g.concepto)}</b>${g.sede?`<div class="s">${esc(g.sede)}</div>`:""}</td><td class="num" data-l="Monto"><b>${money(g.monto)}</b></td><td data-l="Estado"><button type="button" class="gpag ${g.pagado===false?"pend":"ok"}" onclick="DIR.pagoGasto('${g.id}')" title="Tocá para cambiar">${g.pagado===false?"Pendiente":"Pagado"}</button></td><td><button class="btn sm ghost" onclick="DIR.formGasto('${g.id}')">Editar</button></td></tr>`).join("")||`<tr><td colspan="6">${emptyMsg("Sin gastos en este mes.","file")}</td></tr>`}
+    ${list.length?`<tr class="tot"><td colspan="3"><b>Total</b>${pend.length?`<div class="s">Pagado ${money(tot-totPend)} · <span style="color:var(--danger)">falta pagar ${money(totPend)}</span></div>`:""}</td><td class="num"><b>${money(tot)}</b></td><td colspan="2"></td></tr>`:""}
   </tbody></table></div>
   <section class="card">${cardH("Por categoría")}${barrasCat(m)}${prev?`<p class="s" style="margin:12px 0 0">Mes anterior: ${money(prev)} (${tot>=prev?"+":""}${Math.round((tot-prev)/prev*100)}%)</p>`:""}</section></div>`;
 }
@@ -608,18 +609,25 @@ function formGasto(id){
     <label class="f" for="gaM">Monto<input ${MONTO_IN} id="gaM" required value="${g.monto!=null?montoVal(g.monto):""}"></label>
     <label class="f" for="gaS">Sede<select id="gaS"><option value="">General</option>${opts(SEDES,g.sede)}</select></label>
     <label class="f" for="gaMd">Medio de pago<select id="gaMd"><option value="">—</option>${opts(["Transferencia","Efectivo","Tarjeta","Mercado Pago","Otro"],g.medio)}</select></label>
+    <div class="f full gest"><span>Estado</span><div class="seg gseg" role="group"><button type="button" class="${g.pagado!==false?"on":""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on');document.getElementById('gaP').value='1'">Pagado</button><button type="button" class="${g.pagado===false?"on":""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on');document.getElementById('gaP').value='0'">Pendiente</button></div><input type="hidden" id="gaP" value="${g.pagado===false?"0":"1"}"></div>
     <div class="actions"><div>${id?`<button type="button" class="btn danger" onclick="DIR.borrar('fin_gastos','${id}')">Borrar</button>`:""}</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></div></form>`);
 }
 async function saveGasto(e,id){
   e.preventDefault();
-  const data={categoria:v("gaC").trim()||"Otros",concepto:v("gaK"),fecha:v("gaF"),monto:parseMonto(v("gaM")),sede:v("gaS"),medio:v("gaMd")};
+  const data={categoria:v("gaC").trim()||"Otros",concepto:v("gaK"),fecha:v("gaF"),monto:parseMonto(v("gaM")),sede:v("gaS"),medio:v("gaMd"),pagado:v("gaP")!=="0"};
   const ok= id? await run(sb.from("fin_gastos").update(data).eq("id",id),"Gasto actualizado") : await run(sb.from("fin_gastos").insert(data),"Gasto cargado");
   if(ok) closeModal();
 }
 async function copiarGastos(){
-  const prev=D.fin_gastos.filter(g=>ym(g.fecha)===addMes(D.mes,-1)&&["Software","Oficina"].includes(g.categoria));
-  if(!prev.length){ toast("El mes anterior no tiene gastos fijos (Software u Oficina)."); return; }
-  await run(sb.from("fin_gastos").insert(prev.map(g=>({categoria:g.categoria,concepto:g.concepto,monto:g.monto,sede:g.sede,medio:g.medio,fecha:D.mes+"-01",notas:"Copiado del mes anterior"}))), prev.length+" gastos fijos copiados");
+  const prev=D.fin_gastos.filter(g=>ym(g.fecha)===addMes(D.mes,-1));
+  if(!prev.length){ toast("El mes anterior no tiene gastos."); return; }
+  await run(sb.from("fin_gastos").insert(prev.map(g=>({categoria:g.categoria,concepto:g.concepto,monto:g.monto,sede:g.sede,medio:g.medio,fecha:D.mes+String(g.fecha).slice(7,10),notas:"Copiado del mes anterior",pagado:false}))), prev.length+" gastos cargados como pendientes. Borrá los que no van y ajustá los montos.");
+}
+async function pagoGasto(id){
+  const g=D.fin_gastos.find(x=>x.id===id); if(!g) return;
+  const nuevo=g.pagado===false; g.pagado=nuevo; render();
+  const { error } = await sb.from("fin_gastos").update({pagado:nuevo}).eq("id",id);
+  if(error){ g.pagado=!nuevo; render(); toast("No se pudo guardar."); } else toast(nuevo?"Marcado como pagado":"Marcado como pendiente");
 }
 function formPago(id){
   const p=id?D.fin_equipo.find(x=>x.id===id)||{}:{fecha:today().slice(0,7)===D.mes?today():D.mes+"-01",concepto:"Sueldo",pagado:true};
@@ -673,7 +681,7 @@ window.DIR = {
   vista,
   tab(k){ D.tab=k; render(); window.scrollTo(0,0); }, sub(k){ D.sub=k; render(); }, anual(b){ D.anual=b; render(); },
   mes(k){ D.mes=addMes(D.mes,k); render(); }, buscar(q){ D.q=q; render(); },
-  cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, formGasto, saveGasto, copiarGastos,
+  cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, formGasto, saveGasto, copiarGastos, pagoGasto,
   formPago, savePago, _cbCli, copiarEquipo, formCampana, saveCampana, borrar, nuevaVisita, desdeAgenda, hecha, cantVis, deudaAcc, _deuda, _deudaMonto, formDeuda, saveDeuda,
   _camMes(m){ D.camMes=m; render(); },
   _cuAnio(y){ D.cuAnio=y; render(); },
