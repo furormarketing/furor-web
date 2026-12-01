@@ -53,12 +53,12 @@ function syncCuentas(){
       if(mismo){ const upd={cliente_id:c.id}; if(c.estado!=="Baja"&&c.estado!=="En pausa") upd.activo=true; Object.assign(mismo,upd); sb.from("fin_cuentas").update(upd).eq("id",mismo.id).then(()=>{}); renderSoon(); return; }
     }
     if(!cu){
-      const row={cliente_id:c.id,negocio:c.nombre,titular:c.contacto||c.nombre,sede:c.sede||"Tucumán",alta:c.inicio||String(c.creado||today()).slice(0,10),activo:c.estado!=="Baja",pack:0,responsable:"MC"};
+      const row={cliente_id:c.id,negocio:c.nombre,titular:c.contacto||c.nombre,sede:c.sede||"Tucumán",alta:c.inicio||String(c.creado||today()).slice(0,10),activo:c.estado!=="Baja"&&c.estado!=="En pausa",pack:0,responsable:"MC"};
       sb.from("fin_cuentas").insert(row).select().single().then(({data})=>{ if(data && !D.fin_cuentas.some(x=>x.id===data.id)){ D.fin_cuentas.push(data); renderSoon(); } });
       return;
     }
     const upd={};
-    if(c.estado==="Baja" && cu.activo) upd.activo=false;
+    if((c.estado==="Baja"||c.estado==="En pausa") && cu.activo) upd.activo=false; // en pausa o baja: no se cobra
     if((c.estado==="Activo"||c.estado==="Onboarding") && !cu.activo) upd.activo=true;
     if(Object.keys(upd).length){ Object.assign(cu,upd); sb.from("fin_cuentas").update(upd).eq("id",cu.id).then(()=>{}); }
   });
