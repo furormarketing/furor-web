@@ -137,19 +137,72 @@ function vResumen(){
     <div><b>${moneyK(activas.filter(c=>!c.cobro_con).length?mrr()/activas.filter(c=>!c.cobro_con).length:0)}</b><span>Ticket promedio</span></div>
     <div><b>${D.fin_cuentas.filter(c=>c.alta&&ym(c.alta)===m).length}</b><span>Altas del mes</span></div>
   </div>
+  ${calPagos(m)}
   <div class="rs-grid">
     <div class="rs-col">
-      <section class="card rs-o3">${cardH("Ingresos y egresos · últimos 12 meses", `<span class="legend"><span><span class="sede-dot" style="--sc:var(--ok)"></span>Cobrado</span><span><span class="sede-dot" style="--sc:var(--danger)"></span>Gastos + equipo</span></span>`)}${grafico(m)}</section>
       <section class="card rs-cobrar rs-o2">${cardH("Deudas de meses anteriores", `<button class="btn sm ghost" onclick="DIR.formDeuda()">${icon("plus")}Agregar deuda</button>`)}${bloqueDeudas()}</section>
     </div>
     <div class="rs-col">
-      <section class="card rs-cobrar rs-o1">${cardH(`${m<today().slice(0,7)?"Quedó sin cobrar en":"Por cobrar en"} ${MES_L[Number(m.slice(5))-1].toLowerCase()}`, `<a href="#direccion" onclick="DIR.tab('cobros');return false;">Cobros →</a>`)}
-        ${pc.length?`<div class="rs-sub"><b>${pc.length} cliente${pc.length>1?"s":""}</b><span>${money(totPC)}</span></div>`:""}
-        <div class="rs-list">${pc.length?pc.slice(0,6).map(filaCobrar).join("")+(pc.length>6?`<a class="rs-more" href="#direccion" onclick="DIR.tab('cobros');return false;">Ver los ${pc.length} en Cobros →</a>`:""):`<div class="rs-ok">${icon("ok")}Todo cobrado este mes</div>`}</div>
-      </section>
+      <section class="card rs-o3">${cardH("Últimos 12 meses", `<span class="legend"><span><span class="sede-dot" style="--sc:var(--ok)"></span>Cobrado</span><span><span class="sede-dot" style="--sc:var(--danger)"></span>Gastos + equipo</span></span>`)}${grafico(m)}</section>
       <section class="card rs-o4">${cardH("Gastos del mes", `<a href="#direccion" onclick="DIR.tab('gastos');return false;">Gastos →</a>`)}${listaGastos(m)}</section>
     </div>
   </div>`;
+}
+
+/* ---------- Mini calendario de pagos (cobros de clientes, gastos, sueldos) ---------- */
+function itemsPagos(m){
+  const out=[];
+  porCobrar(m).forEach(x=>out.push({t:"cob",f:x.fecha,n:x.cuenta.negocio,mo:x.monto,hecho:false,late:x.fecha<today(),x}));
+  D.fin_cobros.filter(c=>ym(c.fecha)===m&&c.estado!=="Pendiente").forEach(c=>out.push({t:"cob",f:c.fecha,n:(cuenta(c.cuenta_id)||{}).negocio||c.titular,mo:Number(c.monto),hecho:true,id:c.id}));
+  D.fin_gastos.filter(g=>ym(g.fecha)===m).forEach(g=>out.push({t:"gas",f:g.fecha,n:g.concepto||"Gasto",mo:Number(g.monto),hecho:g.pagado!==false,id:g.id}));
+  D.fin_equipo.filter(e=>ym(e.fecha)===m&&e.concepto!=="Retiro").forEach(e=>out.push({t:"eq",f:e.fecha,n:(e.concepto==="Sueldo"?"Sueldo ":e.concepto+" · ")+e.persona,mo:Number(e.monto),hecho:!!e.pagado,id:e.id}));
+  const ord={cob:0,gas:1,eq:2};
+  return out.sort((a,b)=>(a.hecho-b.hecho)||(ord[a.t]-ord[b.t])||a.n.localeCompare(b.n));
+}
+// fines de semana: sábado pasa al viernes, domingo al lunes (si el lunes es del mismo mes)
+function diaHabil(f,m){ const d=parseYmd(f), w=d.getDay(); if(w===6) return addDays(f,-1); if(w===0){ const l=addDays(f,1); return ym(l)===m?l:addDays(f,-2); } return f; }
+const PAG_T={cob:"Cobro",gas:"Gasto",eq:"Equipo"};
+function chipPago(it,i){
+  return `<button type="button" class="cpg ${it.t} ${it.hecho?"hecho":""} ${it.late&&!it.hecho?"late":""}" onclick="DIR.abrirPago(${i})" title="${esc(PAG_T[it.t]+": "+it.n+" · "+money(it.mo))}">${it.hecho?icon("ok"):""}<span>${esc(it.n)}</span><em class="cpg-mo">${money(it.mo)}</em></button>`;
+}
+function calPagos(m){
+  const items=itemsPagos(m); D._pagos=items;
+  const porDia={}; items.forEach((it,i)=>{ const k=diaHabil(it.f,m); (porDia[k]=porDia[k]||[]).push(i); });
+  const [y,mm]=m.split("-").map(Number), first=`${m}-01`, last=new Date(y,mm,0).getDate();
+  let d=first; while(parseYmd(d).getDay()!==1) d=addDays(d,-1);
+  const hoy=today(), semanas=[];
+  while(d<=`${m}-${pad(last)}`){ semanas.push([0,1,2,3,4].map(i=>addDays(d,i))); d=addDays(d,7); }
+  const pend=items.filter(x=>!x.hecho), aCob=pend.filter(x=>x.t==="cob").reduce((a,x)=>a+x.mo,0), aPag=pend.filter(x=>x.t!=="cob").reduce((a,x)=>a+x.mo,0);
+  const head=cardH(`Pagos de ${MES_L[mm-1].toLowerCase()}`,`<span class="cpg-leg"><span class="cob">Cobro cliente</span><span class="gas">Gasto</span><span class="eq">Sueldo / equipo</span></span>`);
+  const resumen=`<div class="cpg-res"><span>Falta cobrar <b class="c">${money(aCob)}</b></span><span>Falta pagar <b class="p">${money(aPag)}</b></span></div>`;
+  if(S.mobile){
+    // en el celular: lista por día; los días ya pasados solo si quedó algo sin hacer
+    const dias=Object.keys(porDia).sort().filter(k=>k>=hoy||porDia[k].some(i=>!items[i].hecho));
+    return `<section class="card cpg-card">${head}${resumen}<div class="cpg-mlist">${dias.map(k=>`<div class="cpg-md ${k===hoy?"hoy":""}"><div class="cpg-mdh">${DIAS_L[parseYmd(k).getDay()]} ${parseYmd(k).getDate()}${k===hoy?" · hoy":""}</div>${porDia[k].map(i=>chipPago(items[i],i)).join("")}</div>`).join("")||emptyMsg("Sin pagos este mes.","cal")}</div></section>`;
+  }
+  return `<section class="card cpg-card">${head}${resumen}
+    <div class="cpg-cal"><div class="cpg-wk cpg-hd">${["Lun","Mar","Mié","Jue","Vie"].map(x=>`<div>${x}</div>`).join("")}</div>
+    ${semanas.map(w=>`<div class="cpg-wk">${w.map(x=>{ const fuera=ym(x)!==m, l=porDia[x]||[], MAX=4;
+      return `<div class="cpg-d ${fuera?"fuera":""} ${x===hoy?"hoy":""}"><div class="cpg-n">${fuera?"":`<span>${parseYmd(x).getDate()}</span>`}</div>${fuera?"":l.slice(0,MAX).map(i=>chipPago(items[i],i)).join("")+(l.length>MAX?`<button type="button" class="cpg-mas" onclick="DIR.diaPagos('${x}')">+${l.length-MAX} más</button>`:"")}</div>`; }).join("")}</div>`).join("")}
+    </div></section>`;
+}
+const DIAS_L=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+function diaPagos(k){
+  const items=D._pagos||[], m=D.mes, l=items.map((it,i)=>[it,i]).filter(([it])=>diaHabil(it.f,m)===k);
+  openModal(`<h2>${DIAS_L[parseYmd(k).getDay()]} ${parseYmd(k).getDate()}</h2><div class="cpg-dlist">${l.map(([it,i])=>chipPago(it,i)).join("")}</div><div class="actions pz-act"><div></div><button type="button" class="btn" onclick="closeModal()">Cerrar</button></div>`);
+}
+function abrirPago(i){
+  const it=(D._pagos||[])[i]; if(!it) return;
+  if(it.t==="cob" && !it.hecho){
+    const x=it.x, c=x.cuenta;
+    openModal(`<h2>${esc(c.negocio)}</h2><p class="s" style="margin:-4px 0 14px">${x.fecha<today()?"Venció":"Vence"} el ${fmtDate(x.fecha)}${c.titular&&c.titular!==c.negocio?" · "+esc(c.titular):""}</p>
+      <div class="cpg-big">${money(x.monto)}</div>
+      <div class="actions pz-act"><button type="button" class="btn wa" onclick="closeModal();DIR.recordar('${c.id||""}','${x.fecha}',${x.monto})">${icon("wa")}Recordar</button><button type="button" class="btn pri" onclick="closeModal();DIR.cobrar('${c.id||""}','${x.cobro?x.cobro.id:""}',${x.monto})">${icon("ok")}Marcar cobrado</button></div>`);
+    return;
+  }
+  if(it.t==="cob") return formCobro(it.id);
+  if(it.t==="gas") return formGasto(it.id);
+  return formPago(it.id);
 }
 /* ---------- Deudas de meses anteriores ---------- */
 // Lo que quedó sin pagar antes de este mes (pendientes y lo que resta de los parciales), agrupado por cliente.
@@ -685,7 +738,7 @@ window.DIR = {
   vista,
   tab(k){ D.tab=k; render(); window.scrollTo(0,0); }, sub(k){ D.sub=k; render(); }, anual(b){ D.anual=b; render(); },
   mes(k){ D.mes=addMes(D.mes,k); render(); }, buscar(q){ D.q=q; render(); },
-  cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, formGasto, saveGasto, copiarGastos, pagoGasto,
+  cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, formGasto, saveGasto, copiarGastos, pagoGasto, abrirPago, diaPagos,
   formPago, savePago, _cbCli, copiarEquipo, formCampana, saveCampana, borrar, nuevaVisita, desdeAgenda, hecha, cantVis, deudaAcc, _deuda, _deudaMonto, formDeuda, saveDeuda,
   _camMes(m){ D.camMes=m; render(); },
   _cuAnio(y){ D.cuAnio=y; render(); },
