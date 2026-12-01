@@ -766,9 +766,9 @@ function vClientes(){
 }
 function cliAv(c){ const ini=String(c.nombre||"?").replace(/[^\p{L}\p{N} ]/gu,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?"; return `<span class="cav" style="--sc:${sedeColor(c.sede)}">${esc(ini)}</span>`; }
 function fichaCliente(c){
-  const tabs=[["resumen","Ficha"],["entregas","Entregas"],["publicados","Publicados"],["ads","Ads"],["chat","Chat"],["pauta","Pauta"],["agenda","Tareas y agenda"]];
+  const tabs=[["resumen","Ficha"],["publicados","Publicados"],["ads","Ads"],["chat","Chat"],["pauta","Pauta"],["agenda","Tareas y agenda"]];
   const un=unread(c.id);
-  const body={ads:c=>adsCard(c,true),resumen:tabResumen,entregas:tabEntregas,publicados:c=>`<div class="toolbar"><button class="btn pri" onclick="formPublicado(null,'${c.id}')">${icon("plus")}Cargar link</button></div>`+pubGroup(c,S.publicados.filter(p=>p.cliente_id===c.id)),chat:()=>chatBox(c.id,true),pauta:tabPauta,agenda:tabAgenda}[S.cliTab]||tabResumen;
+  const body={ads:c=>adsCard(c,true),resumen:tabResumen,publicados:c=>`<div class="toolbar"><button class="btn pri" onclick="formPublicado(null,'${c.id}')">${icon("plus")}Cargar link</button></div>`+pubGroup(c,S.publicados.filter(p=>p.cliente_id===c.id)),chat:()=>chatBox(c.id,true),pauta:tabPauta,agenda:tabAgenda}[S.cliTab]||tabResumen;
   return `
   <div class="eyebrow" style="margin-bottom:10px"><a href="#clientes" style="text-decoration:none">← Clientes</a></div>
   <div class="cli-hero" style="--sc:${sedeColor(c.sede)}"><div class="ch-main">${cliAv(c)}<div style="min-width:0"><h1>${esc(c.nombre)}</h1>
