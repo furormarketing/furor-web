@@ -88,12 +88,12 @@ function porCobrar(m){
   const out=[], actual=today().slice(0,7);
   if(m>=actual) D.fin_cuentas.filter(c=>c.activo && !c.cobro_con && inicioCuenta(c)<=m).forEach(c=>{
     const cob=D.fin_cobros.filter(x=>x.cuenta_id===c.id&&ym(x.fecha)===m);
-    if(cob.some(x=>x.estado!=="Pendiente")) return;
+    if(cob.some(x=>x.estado!=="Pendiente"||x.no_cobra)) return;
     const pend=cob.find(x=>x.estado==="Pendiente");
     const dia=Math.min(c.alta?parseYmd(c.alta).getDate():(c.dia_cobro||1), 28); // mismo día en que pagó por primera vez
     out.push({cuenta:c, cobro:pend||null, fecha:pend?pend.fecha:`${m}-${pad(dia)}`, monto:pend?Number(pend.monto):(ultimoMonto(c.id)??packTotal(c))});
   });
-  D.fin_cobros.filter(x=>ym(x.fecha)===m&&x.estado==="Pendiente"&&!out.some(o=>o.cobro&&o.cobro.id===x.id)).forEach(x=>out.push({cuenta:cuenta(x.cuenta_id)||{negocio:x.titular,titular:x.titular},cobro:x,fecha:x.fecha,monto:Number(x.monto)}));
+  D.fin_cobros.filter(x=>ym(x.fecha)===m&&x.estado==="Pendiente"&&!x.no_cobra&&!out.some(o=>o.cobro&&o.cobro.id===x.id)).forEach(x=>out.push({cuenta:cuenta(x.cuenta_id)||{negocio:x.titular,titular:x.titular},cobro:x,fecha:x.fecha,monto:Number(x.monto)}));
   return out.sort((a,b)=>a.fecha.localeCompare(b.fecha));
 }
 const mrr = () => D.fin_cuentas.filter(c=>c.activo && !c.cobro_con).reduce((a,c)=>a+(ultimoMonto(c.id)??packTotal(c)),0);
@@ -182,6 +182,19 @@ function calPagos(m){
     </div></section>`;
 }
 
+
+/* Cobro pendiente desde el calendario: guardar monto/fecha, marcar cobrado o quitarlo del mes */
+async function cobroPend(i,acc){
+  const it=(D._pagos||[])[i]; if(!it) return;
+  const x=it.x, c=x.cuenta, monto=parseMonto(v("cpgM"))||x.monto, fecha=v("cpgF")||x.fecha;
+  if(acc==="cobrado"){ closeModal(); if(x.cobro){ await sb.from("fin_cobros").update({monto,fecha}).eq("id",x.cobro.id); Object.assign(x.cobro,{monto,fecha}); } return cobrar(c.id||"",x.cobro?x.cobro.id:"",monto); }
+  const cambio = acc==="quitar" ? {no_cobra:true} : {monto,fecha};
+  let ok;
+  if(x.cobro){ ok=await run(sb.from("fin_cobros").update(cambio).eq("id",x.cobro.id)); if(ok) Object.assign(D.fin_cobros.find(y=>y.id===x.cobro.id)||{},cambio); }
+  else { const row=Object.assign({cuenta_id:c.id,titular:c.titular||c.negocio,fecha,monto,estado:"Pendiente",medio:"",obs:""},cambio);
+    const { data, error } = await sb.from("fin_cobros").insert(row).select().single(); ok=!error; if(error) toast("No se pudo guardar: "+error.message); else if(data&&!D.fin_cobros.some(y=>y.id===data.id)) D.fin_cobros.push(data); }
+  if(ok){ closeModal(); render(); toast(acc==="quitar"?c.negocio+" no se cobra este mes":"Cobro actualizado"); }
+}
 let _dragI=null;
 function _drag(e,i){ _dragI=i; try{ e.dataTransfer.setData("text/plain",String(i)); e.dataTransfer.effectAllowed="move"; }catch(_){} }
 function _drop(e,fecha){ e.preventDefault(); e.currentTarget.classList.remove("drop"); const i=_dragI; _dragI=null; if(i!=null) moverPago(i,fecha); }
@@ -251,10 +264,15 @@ function abrirPago(i){
   const it=(D._pagos||[])[i]; if(!it) return;
   if(it.t==="cob" && !it.hecho){
     const x=it.x, c=x.cuenta;
-    openModal(`<h2>${esc(c.negocio)}</h2><p class="s" style="margin:-4px 0 14px">${x.fecha<today()?"Venció":"Vence"} el ${fmtDate(x.fecha)}${c.titular&&c.titular!==c.negocio?" · "+esc(c.titular):""}</p>
-      <div class="cpg-big">${money(x.monto)}</div>
-      <label class="f" style="margin:8px 0 4px" for="cpgF">Pasar a otra fecha<input type="date" id="cpgF" value="${x.fecha}" onchange="if(this.value){ closeModal(); DIR.moverPago(${i},this.value); }"></label>
-      <div class="actions pz-act"><button type="button" class="btn wa" onclick="closeModal();DIR.recordar('${c.id||""}','${x.fecha}',${x.monto})">${icon("wa")}Recordar</button><button type="button" class="btn pri" onclick="closeModal();DIR.cobrar('${c.id||""}','${x.cobro?x.cobro.id:""}',${x.monto})">${icon("ok")}Marcar cobrado</button></div>`);
+    openModal(`<h2>${esc(c.negocio)}</h2><p class="s" style="margin:-4px 0 12px">Cobro ${x.fecha<today()?"vencido":"pendiente"}${c.titular&&c.titular!==c.negocio?" · "+esc(c.titular):""}</p>
+      <div class="form"><label class="f" for="cpgM">Monto<input ${MONTO_IN} id="cpgM" value="${montoVal(x.monto)}"></label>
+      <label class="f" for="cpgF">Fecha<input type="date" id="cpgF" value="${x.fecha}"></label></div>
+      <div class="cpg-acc">
+        <button type="button" class="btn pri" onclick="DIR.cobroPend(${i},'cobrado')">${icon("ok")}Marcar cobrado</button>
+        <button type="button" class="btn" onclick="DIR.cobroPend(${i},'guardar')">Guardar cambios</button>
+        <button type="button" class="btn wa" onclick="closeModal();DIR.recordar('${c.id||""}','${x.fecha}',${x.monto})">${icon("wa")}Recordar</button>
+        <button type="button" class="btn danger" onclick="DIR.cobroPend(${i},'quitar')">Quitar de este mes</button>
+      </div>`);
     return;
   }
   if(it.t==="nota") return formNota(it.id);
@@ -789,13 +807,13 @@ window.DIR = {
   vista,
   tab(k){ D.tab=k; render(); window.scrollTo(0,0); }, sub(k){ D.sub=k; render(); }, anual(b){ D.anual=b; render(); },
   mes(k){ D.mes=addMes(D.mes,k); render(); }, buscar(q){ D.q=q; render(); },
-  cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, formGasto, saveGasto, copiarGastos, pagoGasto, abrirPago, diaPagos, _drag, _drop, moverPago, agregarCal, _agregar, formNota, saveNota,
+  cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, formGasto, saveGasto, copiarGastos, pagoGasto, abrirPago, diaPagos, cobroPend, _drag, _drop, moverPago, agregarCal, _agregar, formNota, saveNota,
   formPago, savePago, _cbCli, copiarEquipo, formCampana, saveCampana, borrar, nuevaVisita, desdeAgenda, hecha, cantVis, deudaAcc, _deuda, _deudaMonto, formDeuda, saveDeuda,
   _camMes(m){ D.camMes=m; render(); },
   _cuAnio(y){ D.cuAnio=y; render(); },
   _deuAll(){ D.deuAll=!D.deuAll; render(); },
   _nv(k,v){ D.nv[k]=v; if(k==="cuenta") render(); },
-  async _del(t,id){ if(await run(sb.from(t).delete().eq("id",id),"Borrado")) closeModal(); },
+  async _del(t,id){ if(await run(sb.from(t).delete().eq("id",id),"Borrado")){ if(D[t]) D[t]=D[t].filter(r=>r.id!==id); closeModal(); render(); } },
   _c(id){ return ultimoMonto(id)??cuenta(id)?.pack; }
 };
 render();

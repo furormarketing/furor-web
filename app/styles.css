@@ -1494,3 +1494,4 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 @media (max-width:600px){ .cpg-tipos{grid-template-columns:1fr} }
 .cpg-hr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
 .kpis.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cpg-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.cpg-acc .btn{justify-content:center}
