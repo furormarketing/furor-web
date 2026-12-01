@@ -175,7 +175,7 @@ function calPagos(m){
   while(d<=`${m}-${pad(last)}`){ semanas.push([0,1,2,3,4].map(i=>addDays(d,i))); d=addDays(d,7); }
   const pend=items.filter(x=>!x.hecho), aCob=pend.filter(x=>x.t==="cob").reduce((a,x)=>a+x.mo,0), aPag=pend.filter(x=>x.t!=="cob").reduce((a,x)=>a+x.mo,0);
   const head=cardH(`Mi calendario · ${MES_L[mm-1].toLowerCase()}`,`<div class="cpg-hr"><span class="cpg-leg"><span class="nota">Nota</span><span class="cob">Cobro cliente</span><span class="gas">Gasto</span><span class="eq">Sueldo / equipo</span></span><button class="btn sm pri" onclick="DIR.agregarCal()">${icon("plus")}Agregar</button></div>`);
-  const resumen=`<div class="cpg-res"><span>Falta cobrar <b class="c">${money(aCob)}</b></span><span>Falta pagar <b class="p">${money(aPag)}</b></span></div>`;
+  const resumen="";
   if(S.mobile){
     // en el celular: lista por día; los días ya pasados solo si quedó algo sin hacer
     const dias=Object.keys(porDia).sort().filter(k=>k>=hoy||porDia[k].some(i=>!items[i].hecho));
