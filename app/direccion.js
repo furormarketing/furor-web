@@ -346,14 +346,12 @@ function vGastos(){
     </tbody></table></div>`;
   }
   const list=D.fin_gastos.filter(g=>ym(g.fecha)===m).sort((a,b)=>(a.pagado!==false)-(b.pagado!==false)||Number(b.monto)-Number(a.monto));
-  const pend=list.filter(g=>g.pagado===false), totPend=pend.reduce((a,g)=>a+Number(g.monto),0);
   const tot=list.reduce((a,g)=>a+Number(g.monto),0), prev=D.fin_gastos.filter(g=>ym(g.fecha)===addMes(m,-1)).reduce((a,g)=>a+Number(g.monto),0);
   return `<div class="toolbar">${seg}<span style="flex:1"></span>${!list.length&&prev?`<button class="btn" onclick="DIR.copiarGastos()">Traer los gastos del mes anterior</button>`:""}<button class="btn pri" onclick="DIR.formGasto()">${icon("plus")}Cargar gasto</button></div>
-  <div class="split"><div class="table-wrap"><table class="rtable"><thead><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead><tbody>
+  <div class="table-wrap"><table class="rtable"><thead><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead><tbody>
     ${list.map(g=>`<tr class="${g.pagado===false?"g-pend":""}"><td class="rt-fecha">${fmtDate(g.fecha)}</td><td data-l="Categoría"><span class="pill">${esc(g.categoria)}</span></td><td class="rt-cli"><b>${esc(g.concepto)}</b>${g.sede?`<div class="s">${esc(g.sede)}</div>`:""}</td><td class="num" data-l="Monto"><b>${money(g.monto)}</b></td><td data-l="Estado"><button type="button" class="gpag ${g.pagado===false?"pend":"ok"}" onclick="DIR.pagoGasto('${g.id}')" title="Tocá para cambiar">${g.pagado===false?"Pendiente":"Pagado"}</button></td><td><button class="btn sm ghost" onclick="DIR.formGasto('${g.id}')">Editar</button></td></tr>`).join("")||`<tr><td colspan="6">${emptyMsg("Sin gastos en este mes.","file")}</td></tr>`}
-    ${list.length?`<tr class="tot"><td colspan="3"><b>Total</b>${pend.length?`<div class="s">Pagado ${money(tot-totPend)} · <span style="color:var(--danger)">falta pagar ${money(totPend)}</span></div>`:""}</td><td class="num"><b>${money(tot)}</b></td><td colspan="2"></td></tr>`:""}
-  </tbody></table></div>
-  <section class="card">${cardH("Por categoría")}${barrasCat(m)}${prev?`<p class="s" style="margin:12px 0 0">Mes anterior: ${money(prev)} (${tot>=prev?"+":""}${Math.round((tot-prev)/prev*100)}%)</p>`:""}</section></div>`;
+    ${list.length?`<tr class="tot"><td colspan="3"><b>Total</b></td><td class="num"><b>${money(tot)}</b></td><td colspan="2"></td></tr>`:""}
+  </tbody></table></div>`;
 }
 
 /* ---------- Equipo ---------- */
