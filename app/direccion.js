@@ -42,11 +42,16 @@ async function cargar(){
 /* Todo cliente cargado en Clientes existe también acá (cobros, visitas, registro).
    Si lo das de baja o lo reactivás en Clientes, se refleja solo. */
 const _syncHecho=new Set();
+const normN = x => String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
 function syncCuentas(){
   (S.clientes||[]).forEach(c=>{
     if(!c.id || String(c.id).startsWith("tmp") || _syncHecho.has(c.id+c.estado)) return;
     _syncHecho.add(c.id+c.estado);
-    const cu=D.fin_cuentas.find(x=>x.cliente_id===c.id);
+    let cu=D.fin_cuentas.find(x=>x.cliente_id===c.id);
+    if(!cu){ // ¿ya estaba cargado en Dirección con el mismo nombre pero sin vincular? Lo vinculo en vez de duplicarlo.
+      const nn=normN(c.nombre), mismo=D.fin_cuentas.find(x=>!x.cliente_id && normN(x.negocio)===nn);
+      if(mismo){ const upd={cliente_id:c.id}; if(c.estado!=="Baja"&&c.estado!=="En pausa") upd.activo=true; Object.assign(mismo,upd); sb.from("fin_cuentas").update(upd).eq("id",mismo.id).then(()=>{}); renderSoon(); return; }
+    }
     if(!cu){
       const row={cliente_id:c.id,negocio:c.nombre,titular:c.contacto||c.nombre,sede:c.sede||"Tucumán",alta:c.inicio||String(c.creado||today()).slice(0,10),activo:c.estado!=="Baja",pack:0,responsable:"MC"};
       sb.from("fin_cuentas").insert(row).select().single().then(({data})=>{ if(data && !D.fin_cuentas.some(x=>x.id===data.id)){ D.fin_cuentas.push(data); renderSoon(); } });
@@ -114,11 +119,14 @@ function vResumen(){
   const hoy=today(), semana=addDays(hoy,7);
   const venc=pc.filter(x=>x.fecha<hoy), prox=pc.filter(x=>x.fecha>=hoy&&x.fecha<=semana);
   const margen=t.cobrado?Math.round(t.resultado/t.cobrado*100):0;
-  const delta=(a,b)=>b?`<span class="delta ${a>=b?"up":"down"}">${a>=b?"▲":"▼"} ${Math.abs(Math.round((a-b)/b*100))}% vs mes anterior</span>`:"";
+  // Mes en curso: se compara contra el mes anterior hasta el mismo día (si no, el día 1 siempre da -100%).
+  const enCurso=m===hoy.slice(0,7), diaHoy=hoy.slice(8,10), pm=addMes(m,-1);
+  const prevCob=enCurso ? D.fin_cobros.filter(c=>ym(c.fecha)===pm&&c.estado!=="Pendiente"&&String(c.fecha).slice(8,10)<=diaHoy).reduce((a,c)=>a+Number(c.monto),0) : prev.cobrado;
+  const delta=(a,b)=>(b&&(a||!enCurso))?`<span class="delta ${a>=b?"up":"down"}">${a>=b?"▲":"▼"} ${Math.abs(Math.round((a-b)/b*100))}% ${enCurso?"vs mismo día del mes anterior":"vs mes anterior"}</span>`:"";
   const activas=D.fin_cuentas.filter(c=>c.activo);
   return `
   <div class="kpis dir-kpis">
-    <div class="kpi big ok"><div class="l">Cobrado</div><div class="v">${money(t.cobrado)}</div>${delta(t.cobrado,prev.cobrado)}</div>
+    <div class="kpi big ok"><div class="l">Cobrado</div><div class="v">${money(t.cobrado)}</div>${delta(t.cobrado,prevCob)}</div>
     <div class="kpi big warn"><div class="l">${m<today().slice(0,7)?"Quedó sin cobrar":"Por cobrar"}</div><div class="v">${money(totPC)}</div><div class="s">${pc.length} cliente${pc.length!==1?"s":""}${venc.length?` · <b style="color:var(--danger)">${venc.length} vencido${venc.length>1?"s":""}</b>`:""}</div></div>
     <div class="kpi big gas"><div class="l">Gastos + equipo</div><div class="v">${money(t.gastos+t.equipo)}</div><div class="s">Operativos ${moneyK(t.gastos)} · Equipo ${moneyK(t.equipo)}</div></div>
     <div class="kpi big ${t.resultado>=0?"res":"bad"}"><div class="l">Sueldo Marcelo</div><div class="v">${money(t.resultado)}</div><div class="s">${t.retiro?`Retiraste ${moneyK(t.retiro)} · queda en caja ${moneyK(t.resultado-t.retiro)}`:`Lo que queda después de gastos y equipo · margen ${margen}%`}</div></div>

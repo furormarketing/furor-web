@@ -1371,3 +1371,10 @@ body.modal-open{overflow:hidden}
 @media (max-width:600px){ .pz-dias{grid-template-columns:repeat(4,minmax(0,1fr))} }
 @media (hover:none){ .pz-mv,.pz-add{opacity:1} .week .pz-add{border-color:var(--line)} }
 .pz-act{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
+
+/* Prospectos: botón "Pasar a cliente" al lado de las etapas, sin cortar la provincia */
+.prow3 .pr3-end{display:flex;align-items:center;gap:8px;justify-self:end;min-width:0}
+.prow3 .pr3-end .pr-steps{justify-self:auto}
+.pr3-pasar{white-space:nowrap;flex:none}
+@media (max-width:1180px){ .prow3 .pr3-end{grid-column:1/-1;justify-self:start;flex-wrap:wrap} }
+@media (max-width:900px){ .prow3 .pr3-end{grid-column:1/-1;justify-self:stretch;flex-direction:column;align-items:stretch} .prow3 .pr3-end .pr-steps{grid-column:auto} }

@@ -1347,7 +1347,7 @@ function vDireccion(){
   if(window.DIR) return DIR.vista();
   if(!_dirCargando){
     _dirCargando=true;
-    const sc=document.createElement("script"); sc.src="direccion.js?v=34"; sc.onload=()=>render();
+    const sc=document.createElement("script"); sc.src="direccion.js?v=35"; sc.onload=()=>render();
     sc.onerror=()=>{ _dirCargando=false; toast("No se pudo abrir Dirección. Revisá la conexión."); };
     document.body.appendChild(sc);
   }
@@ -1382,7 +1382,7 @@ async function pinNov(id){ const n=S.novedades.find(x=>x.id===id); if(n) await r
 function vEquipo(){
   const list=S.miembros.slice().sort((a,b)=>(b.activo-a.activo)||String(a.nombre).localeCompare(String(b.nombre)));
   return `<div class="head"><div><div class="eyebrow">Equipo</div><h1>Equipo</h1><p>Quién es quién y qué tiene cada uno en curso</p></div>${isAdmin()?`<button class="btn pri" onclick="formMiembro()">${icon("plus")}Sumar integrante</button>`:""}</div>
-  <section class="card" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">${icon("bell")}<div style="flex:1;min-width:200px"><b>Tus notificaciones en este dispositivo</b><div class="s">${S.push==="on"?"Activadas. Te llegan avisos de tareas, mensajes, prospectos y el resumen de la mañana.":S.push==="nosoporta"?"Este navegador no permite notificaciones. Probá con Chrome o con la app instalada.":S.push==="ios"?"En iPhone, primero agregá la app a la pantalla de inicio.":S.push==="bloqueada"?"Están bloqueadas en este navegador.":"Desactivadas."}</div></div>${S.push==="on"?`<button class="btn sm" onclick="sb.rpc('probar_notificacion');toast('Notificación de prueba enviada')">Probar</button><button class="btn sm ghost" onclick="desactivarNotis()">Desactivar</button>`:S.push!=="nosoporta"?`<button class="btn sm pri" onclick="activarNotis()">Activar</button>`:""}</section>
+  <section class="card" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">${icon("bell")}<div style="flex:1;min-width:200px"><b>Tus notificaciones en este dispositivo</b><div class="s">${S.push==="on"?"Activadas. Te llegan avisos de agenda, tareas, mensajes y el resumen de la mañana.":S.push==="nosoporta"?"Este navegador no permite notificaciones. Probá con Chrome o con la app instalada.":S.push==="ios"?"En iPhone, primero agregá la app a la pantalla de inicio.":S.push==="bloqueada"?"Están bloqueadas en este navegador.":"Desactivadas."}</div></div>${S.push==="on"?`<button class="btn sm" onclick="sb.rpc('probar_notificacion');toast('Notificación de prueba enviada')">Probar</button><button class="btn sm ghost" onclick="desactivarNotis()">Desactivar</button>`:S.push!=="nosoporta"?`<button class="btn sm pri" onclick="activarNotis()">Activar</button>`:""}</section>
   ${isAdmin()?`<div class="note">${icon("users")}<span>Al sumar a alguien, avisale que entre al link del panel, toque <b>"Crear mi acceso"</b> con ese mismo mail y elija su contraseña. Si lo desactivás, pierde el acceso al instante.</span></div>`:""}
   <div class="people">${list.map(m=>{ const ab=openTasks().filter(t=>t.asignado===m.id), v=overdue(ab).length, cuentas=S.clientes.filter(c=>c.responsable===m.id&&c.estado!=="Baja").length;
     return `<div class="card" style="display:flex;gap:12px;${m.activo?"":"opacity:.55"}"><div class="avatar">${esc(initials(m.nombre||m.email))}</div><div style="min-width:0;flex:1">
@@ -1436,19 +1436,13 @@ function vProspectos(){
   const act=list.filter(activeProsp), cargMes=list.filter(p=>String(p.creado||p.actualizado||"").slice(0,7)===t.slice(0,7)).length;
   const mes=t.slice(0,7), ganMes=list.filter(p=>p.etapa==="Ganado"&&String(p.actualizado).slice(0,7)===mes).length;
   const cerrados=list.filter(p=>!activeProsp(p)).length, ganTot=list.filter(p=>p.etapa==="Ganado").length;
-  const et=S.f.pEt||"";
-  let rows = et==="" ? act : et==="todos" ? list : list.filter(p=>p.etapa===et);
-  // como en el Excel: dentro de cada mes, del primero que se anotó al último (el nuevo va abajo)
-  rows = rows.sort((a,b)=> String(a.creado||"").localeCompare(String(b.creado||"")));
-  const cells=`<div class="etcells">
-    <button class="${et===""?"on":""}" style="--c:var(--brand)" onclick="S.f.pEt='';render()">En seguimiento<b>${act.length}</b></button>
-    ${ETAPAS.map(e=>`<button class="${et===e?"on":""}" style="--c:${ETAPA_C[e]}" onclick="S.f.pEt='${e}';render()"><span class="dot"></span>${ETAPA_CORTA[e]}<b>${list.filter(p=>p.etapa===e).length}</b></button>`).join("")}
-    <button class="${et==="todos"?"on":""}" style="--c:var(--ink-2)" onclick="S.f.pEt='todos';render()">Todos<b>${list.length}</b></button></div>`;
+  // como en el Excel: todos los prospectos, dentro de cada mes del primero que se anotó al último (el nuevo va abajo)
+  const rows = list.slice().sort((a,b)=> String(a.creado||"").localeCompare(String(b.creado||"")));
   const mesNom = m => { const [y,mm]=m.split("-"), n=MESES[+mm-1]||mm; return `${n[0].toUpperCase()+n.slice(1)} ${y}`; };
   const grupos = meses.filter(m=>rows.some(p=>mesDe(p)===m)).map(m=>{ const all=list.filter(p=>mesDe(p)===m), r=rows.filter(p=>mesDe(p)===m), g=all.filter(p=>p.etapa==="Ganado").length;
     return `<div class="pmes"><div class="pmes-h"><h2>${mesNom(m)}</h2><span class="pill">${all.length} prospecto${all.length!==1?"s":""}</span>${g?`<span class="pill ok">${g} cliente${g>1?"s":""} nuevo${g>1?"s":""} · ${Math.round(g/all.length*100)}%</span>`:""}${r.length!==all.length?`<span class="s">Mostrando ${r.length}</span>`:""}</div><div class="plist">${r.map(pRow).join("")}</div></div>`; }).join("");
   const mesSel = `<select id="pMes" aria-label="Mes" onchange="S.f.pMes=this.value;render()"><option value="">Todos los meses</option>${meses.map(m=>`<option value="${m}" ${S.f.pMes===m?"selected":""}>${mesNom(m)}</option>`).join("")}</select>`;
-  const body = rows.length ? grupos : `<div class="card">${emptyMsg(et===""?"No hay prospectos en seguimiento. Cargá el primero con “Nuevo prospecto”.":"No hay prospectos en esta etapa.","target")}</div>`;
+  const body = rows.length ? grupos : `<div class="card">${emptyMsg(q||S.f.pSede||S.f.pMes?"No hay prospectos con ese filtro.":"Todavía no hay prospectos. Cargá el primero con “Nuevo prospecto”.","target")}</div>`;
   if(S.mobile){
     return `<div class="m-head"><div><div class="eyebrow">Ventas</div><h1>Prospectos</h1></div><a class="btn sm" href="#plantillas">${icon("message")}Plantillas</a></div>
     <div class="m-kpis"><div><b>${cargMes}</b><span>Total prospectos del mes</span></div><div><b>${act.length}</b><span>En seguimiento</span></div><div class="ok"><b>${ganMes}</b><span>Clientes nuevos</span></div></div>
@@ -1456,7 +1450,7 @@ function vProspectos(){
       <select id="pSedeM" aria-label="Sede" onchange="S.f.pSede=this.value;render()"><option value="">Todas las sedes</option>${SEDES.slice(0,3).map(x=>`<option ${S.f.pSede===x?"selected":""}>${x}</option>`).join("")}</select></div>
     <div style="margin-bottom:8px">${mesSel}</div>
     <input type="search" id="pQ" placeholder="Buscar por nombre, negocio o número…" value="${esc(S.f.pQ)}" oninput="S.f.pQ=this.value;render()" style="margin-bottom:10px">
-    ${cells}${body}`;
+    ${body}`;
   }
   return `${pageHead("Ventas","Prospectos","Los datos que ingresan de cada sede y en qué etapa está cada uno. Tocá la etapa para moverlo.",`<a class="btn" href="#plantillas">${icon("message")}Plantillas</a><button class="btn pri" onclick="formProspecto()">${icon("plus")}Nuevo prospecto</button>`)}
   <div class="kpis pk" style="margin-bottom:14px">
@@ -1471,7 +1465,7 @@ function vProspectos(){
     ${mesSel}
     <input type="search" id="pQ" placeholder="Buscar por nombre, negocio o número…" value="${esc(S.f.pQ)}" oninput="S.f.pQ=this.value;render()">
   </div>
-  ${cells}${body}`;
+  ${body}`;
 }
 const ETAPA_CORTA = {"Contactado":"Contactado","Honorarios enviados":"Honorarios","Llamada":"Llamada","Reunión":"Reunión","Pendiente avanzar":"Pend. avanzar","Ganado":"Cliente nuevo","Perdido":"Perdido"};
 function pRow(p){
@@ -1481,8 +1475,8 @@ function pRow(p){
     <div class="pr3-id"><button type="button" class="pr3-nom" onclick="formProspecto('${p.id}')" title="Ver / editar">${esc(p.nombre)}</button>
     <span class="pr3-neg" title="${esc([p.negocio,p.rubro].filter(Boolean).join(" · "))}">${p.negocio?esc(p.negocio):`<span class="nodata">Sin negocio</span>`}</span></div>
     <span class="pr3-tel">${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener" title="Abrir WhatsApp">${icon("wa")}${esc(p.whatsapp)}</a>`:`<span class="nodata">Sin número</span>`}</span>
-    <span class="pr3-sede">${p.sede?`<span class="sede-dot" style="--sc:${sedeColor(p.sede)}"></span><span title="${esc(p.sede)}">${esc(p.sede==="Santiago del Estero"?"Sgo. del Estero":p.sede)}</span>`:`<span class="nodata">Sin provincia</span>`}${p.etapa==="Ganado"&&!p.cliente_id?` <button class="btn sm pri" onclick="pasarACliente('${p.id}')">Pasar a cliente</button>`:""}</span>
-    <div class="pr-steps">${steps}</div>
+    <span class="pr3-sede">${p.sede?`<span class="sede-dot" style="--sc:${sedeColor(p.sede)}"></span><span title="${esc(p.sede)}">${esc(p.sede==="Santiago del Estero"?"Sgo. del Estero":p.sede)}</span>`:`<span class="nodata">Sin provincia</span>`}</span>
+    <div class="pr3-end">${p.etapa==="Ganado"&&!p.cliente_id?`<button class="btn sm pri pr3-pasar" onclick="pasarACliente('${p.id}')" title="Pasar a cliente" aria-label="Pasar a cliente">${icon("plus")}<span>Cliente</span></button>`:""}<div class="pr-steps">${steps}</div></div>
   </div>`;
 }
 function pCard(p){
