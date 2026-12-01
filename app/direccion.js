@@ -53,13 +53,13 @@ function syncCuentas(){
       if(mismo){ const upd={cliente_id:c.id}; if(c.estado!=="Baja"&&c.estado!=="En pausa") upd.activo=true; Object.assign(mismo,upd); sb.from("fin_cuentas").update(upd).eq("id",mismo.id).then(()=>{}); renderSoon(); return; }
     }
     if(!cu){
-      const row={cliente_id:c.id,negocio:c.nombre,titular:c.contacto||c.nombre,sede:c.sede||"Tucumán",alta:c.inicio||String(c.creado||today()).slice(0,10),activo:c.estado!=="Baja"&&c.estado!=="En pausa",pack:0,responsable:"MC"};
+      const row={cliente_id:c.id,negocio:c.nombre,titular:c.contacto||c.nombre,sede:c.sede||"Tucumán",alta:c.inicio||String(c.creado||today()).slice(0,10),activo:c.estado!=="Baja",pack:0,responsable:"MC"};
       sb.from("fin_cuentas").insert(row).select().single().then(({data})=>{ if(data && !D.fin_cuentas.some(x=>x.id===data.id)){ D.fin_cuentas.push(data); renderSoon(); } });
       return;
     }
     const upd={};
-    if((c.estado==="Baja"||c.estado==="En pausa") && cu.activo) upd.activo=false; // en pausa o baja: no se cobra
-    if((c.estado==="Activo"||c.estado==="Onboarding") && !cu.activo) upd.activo=true;
+    if(c.estado==="Baja" && cu.activo) upd.activo=false; // baja: dejó de ser cliente
+    if(c.estado!=="Baja" && !cu.activo) upd.activo=true; // activo, onboarding o en pausa: sigue siendo cliente
     if(Object.keys(upd).length){ Object.assign(cu,upd); sb.from("fin_cuentas").update(upd).eq("id",cu.id).then(()=>{}); }
   });
 }
@@ -82,11 +82,13 @@ function inicioCuenta(c){
   const f=D.fin_cobros.filter(x=>x.cuenta_id===c.id).map(x=>String(x.fecha)).sort()[0];
   return f?f.slice(0,7):"0000-00";
 }
+// En pausa: sigue siendo cliente, pero mientras esté en pausa no se le cobra.
+const enPausa = cu => !!(cu && cu.cliente_id && (S.clientes||[]).find(x=>x.id===cu.cliente_id)?.estado==="En pausa");
 function porCobrar(m){
   // Meses pasados: solo lo que figura como pendiente en el registro (como la planilla).
   // Mes actual y siguientes: además, los clientes activos que ya estaban dados de alta y todavía no pagaron.
   const out=[], actual=today().slice(0,7);
-  if(m>=actual) D.fin_cuentas.filter(c=>c.activo && !c.cobro_con && inicioCuenta(c)<=m).forEach(c=>{
+  if(m>=actual) D.fin_cuentas.filter(c=>c.activo && !c.cobro_con && !enPausa(c) && inicioCuenta(c)<=m).forEach(c=>{
     const cob=D.fin_cobros.filter(x=>x.cuenta_id===c.id&&ym(x.fecha)===m);
     if(cob.some(x=>x.estado!=="Pendiente"||x.no_cobra)) return;
     const pend=cob.find(x=>x.estado==="Pendiente");
