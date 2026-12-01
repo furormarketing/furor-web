@@ -1347,7 +1347,7 @@ function vDireccion(){
   if(window.DIR) return DIR.vista();
   if(!_dirCargando){
     _dirCargando=true;
-    const sc=document.createElement("script"); sc.src="direccion.js?v=51"; sc.onload=()=>render();
+    const sc=document.createElement("script"); sc.src="direccion.js?v=52"; sc.onload=()=>render();
     sc.onerror=()=>{ _dirCargando=false; toast("No se pudo abrir Dirección. Revisá la conexión."); };
     document.body.appendChild(sc);
   }
@@ -1445,7 +1445,6 @@ function vProspectos(){
   const body = rows.length ? grupos : `<div class="card">${emptyMsg(q||S.f.pSede||S.f.pMes?"No hay prospectos con ese filtro.":"Todavía no hay prospectos. Cargá el primero con “Nuevo prospecto”.","target")}</div>`;
   if(S.mobile){
     return `<div class="m-head"><div><div class="eyebrow">Ventas</div><h1>Prospectos</h1></div><a class="btn sm" href="#plantillas">${icon("message")}Plantillas</a></div>
-    <div class="m-kpis p1"><div><b>${cargMes}</b><span>Total prospectos del mes</span></div></div>
     <div class="m-filters">
       <select id="pSedeM" aria-label="Sede" onchange="S.f.pSede=this.value;render()"><option value="">Todas las sedes</option>${SEDES.slice(0,3).map(x=>`<option ${S.f.pSede===x?"selected":""}>${x}</option>`).join("")}</select></div>
     <div style="margin-bottom:8px">${mesSel}</div>
@@ -1453,9 +1452,6 @@ function vProspectos(){
     ${body}`;
   }
   return `${pageHead("Ventas","Prospectos","Los datos que ingresan de cada sede y en qué etapa está cada uno. Tocá la etapa para moverlo.",`<a class="btn" href="#plantillas">${icon("message")}Plantillas</a><button class="btn pri" onclick="formProspecto()">${icon("plus")}Nuevo prospecto</button>`)}
-  <div class="kpis pk p1" style="margin-bottom:14px">
-    <div class="kpi"><div class="v">${cargMes}</div><div class="l">Total prospectos del mes</div></div>
-  </div>
   <div class="toolbar">
     
     <div class="seg">${["",...SEDES.slice(0,3)].map(s=>`<button class="${S.f.pSede===s?"on":""}" onclick="S.f.pSede='${s}';render()">${s||"Todas las sedes"}</button>`).join("")}</div>

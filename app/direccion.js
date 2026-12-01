@@ -168,7 +168,7 @@ function calPagos(m){
   if(S.mobile){
     // en el celular: lista por día; los días ya pasados solo si quedó algo sin hacer
     const dias=Object.keys(porDia).sort();
-    return `<section class="card cpg-card">${head}<div class="cpg-mlist">${dias.map(k=>`<div class="cpg-md ${k===hoy?"hoy":""}"><div class="cpg-mdh">${DIAS_L[parseYmd(k).getDay()]} ${parseYmd(k).getDate()}${k===hoy?" · hoy":""}</div>${porDia[k].map(i=>chipPago(items[i],i)).join("")}</div>`).join("")||emptyMsg("Sin pagos este mes.","cal")}</div></section>`;
+    return `<section class="card cpg-card">${head}<div class="cpg-mlist">${dias.map(k=>`<div class="cpg-md ${k===hoy?"hoy":""}"><div class="cpg-mdh">${DIAS_L[parseYmd(k).getDay()]} ${parseYmd(k).getDate()}${k===hoy?" · hoy":""}</div>${porDia[k].map(i=>chipPago(items[i],i)).join("")}</div>`).join("")||emptyMsg("Nada agendado este mes. Tocá “Agregar”.","cal")}</div></section>`;
   }
   return `<section class="card cpg-card">${head}
     <div class="cpg-cal"><div class="cpg-wk cpg-hd">${["Lun","Mar","Mié","Jue","Vie"].map(x=>`<div>${x}</div>`).join("")}</div>
