@@ -5,9 +5,9 @@
    La base de datos rechaza estas tablas para cualquier otro usuario.
    ========================================================= */
 (function(){
-const FT = ["fin_cuentas","fin_cobros","fin_gastos","fin_equipo","fin_campanas","fin_visitas"];
+const FT = ["fin_cuentas","fin_cobros","fin_gastos","fin_equipo","fin_campanas","fin_visitas","fin_notas"];
 const D = { loaded:false, loading:false, tab:"resumen", sub:"mes", mes:today().slice(0,7), anual:false,
-  fin_cuentas:[], fin_cobros:[], fin_gastos:[], fin_equipo:[], fin_campanas:[], fin_visitas:[], q:"", nv:{cuenta:"",n:1} };
+  fin_cuentas:[], fin_cobros:[], fin_gastos:[], fin_equipo:[], fin_campanas:[], fin_visitas:[], fin_notas:[], q:"", nv:{cuenta:"",n:1} };
 const CAT_G = ["Publicidad","Software","IA","Producción","Marketing","Oficina","Impuestos","Otros"];
 const CONC_E = ["Sueldo","Comisión","Pago por trabajo","Adelanto","Bono","Retiro"];
 const MES_L = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -156,14 +156,15 @@ function itemsPagos(m){
   D.fin_cobros.filter(c=>ym(c.fecha)===m&&c.estado!=="Pendiente").forEach(c=>out.push({t:"cob",f:c.fecha,n:(cuenta(c.cuenta_id)||{}).negocio||c.titular,mo:Number(c.monto),hecho:true,id:c.id}));
   D.fin_gastos.filter(g=>ym(g.fecha)===m).forEach(g=>out.push({t:"gas",f:g.fecha,n:g.concepto||"Gasto",mo:Number(g.monto),hecho:g.pagado!==false,id:g.id}));
   D.fin_equipo.filter(e=>ym(e.fecha)===m&&e.concepto!=="Retiro").forEach(e=>out.push({t:"eq",f:e.fecha,n:(e.concepto==="Sueldo"?"Sueldo ":e.concepto+" · ")+e.persona,mo:Number(e.monto),hecho:!!e.pagado,id:e.id}));
-  const ord={cob:0,gas:1,eq:2};
+  (D.fin_notas||[]).filter(x=>ym(x.fecha)===m).forEach(x=>out.push({t:"nota",f:x.fecha,n:x.texto||"Nota",mo:0,hecho:!!x.hecho,id:x.id}));
+  const ord={nota:0,cob:1,gas:2,eq:3};
   return out.sort((a,b)=>(a.hecho-b.hecho)||(ord[a.t]-ord[b.t])||a.n.localeCompare(b.n));
 }
 // fines de semana: sábado pasa al viernes, domingo al lunes (si el lunes es del mismo mes)
 function diaHabil(f,m){ const d=parseYmd(f), w=d.getDay(); if(w===6) return addDays(f,-1); if(w===0){ const l=addDays(f,1); return ym(l)===m?l:addDays(f,-2); } return f; }
-const PAG_T={cob:"Cobro",gas:"Gasto",eq:"Equipo"};
+const PAG_T={cob:"Cobro",gas:"Gasto",eq:"Equipo",nota:"Nota"};
 function chipPago(it,i){
-  return `<button type="button" class="cpg ${it.t} ${it.hecho?"hecho":""} ${it.late&&!it.hecho?"late":""}" onclick="DIR.abrirPago(${i})" title="${esc(PAG_T[it.t]+": "+it.n+" · "+money(it.mo))}">${it.hecho?icon("ok"):""}<span>${esc(it.n)}</span><em class="cpg-mo">${money(it.mo)}</em></button>`;
+  return `<button type="button" class="cpg ${it.t} ${it.hecho?"hecho":""} ${it.late&&!it.hecho?"late":""}" draggable="true" ondragstart="DIR._drag(event,${i})" onclick="DIR.abrirPago(${i})" title="${esc(PAG_T[it.t]+": "+it.n+(it.mo?" · "+money(it.mo):"")+" · arrastralo para cambiar de día")}">${it.hecho?icon("ok"):""}<span>${esc(it.n)}</span>${it.mo?`<em class="cpg-mo">${money(it.mo)}</em>`:""}</button>`;
 }
 function calPagos(m){
   const items=itemsPagos(m); D._pagos=items;
@@ -173,7 +174,7 @@ function calPagos(m){
   const hoy=today(), semanas=[];
   while(d<=`${m}-${pad(last)}`){ semanas.push([0,1,2,3,4].map(i=>addDays(d,i))); d=addDays(d,7); }
   const pend=items.filter(x=>!x.hecho), aCob=pend.filter(x=>x.t==="cob").reduce((a,x)=>a+x.mo,0), aPag=pend.filter(x=>x.t!=="cob").reduce((a,x)=>a+x.mo,0);
-  const head=cardH(`Pagos de ${MES_L[mm-1].toLowerCase()}`,`<span class="cpg-leg"><span class="cob">Cobro cliente</span><span class="gas">Gasto</span><span class="eq">Sueldo / equipo</span></span>`);
+  const head=cardH(`Mi calendario · ${MES_L[mm-1].toLowerCase()}`,`<div class="cpg-hr"><span class="cpg-leg"><span class="nota">Nota</span><span class="cob">Cobro cliente</span><span class="gas">Gasto</span><span class="eq">Sueldo / equipo</span></span><button class="btn sm pri" onclick="DIR.agregarCal()">${icon("plus")}Agregar</button></div>`);
   const resumen=`<div class="cpg-res"><span>Falta cobrar <b class="c">${money(aCob)}</b></span><span>Falta pagar <b class="p">${money(aPag)}</b></span></div>`;
   if(S.mobile){
     // en el celular: lista por día; los días ya pasados solo si quedó algo sin hacer
@@ -183,8 +184,69 @@ function calPagos(m){
   return `<section class="card cpg-card">${head}${resumen}
     <div class="cpg-cal"><div class="cpg-wk cpg-hd">${["Lun","Mar","Mié","Jue","Vie"].map(x=>`<div>${x}</div>`).join("")}</div>
     ${semanas.map(w=>`<div class="cpg-wk">${w.map(x=>{ const fuera=ym(x)!==m, l=porDia[x]||[], MAX=4;
-      return `<div class="cpg-d ${fuera?"fuera":""} ${x===hoy?"hoy":""}"><div class="cpg-n">${fuera?"":`<span>${parseYmd(x).getDate()}</span>`}</div>${fuera?"":l.slice(0,MAX).map(i=>chipPago(items[i],i)).join("")+(l.length>MAX?`<button type="button" class="cpg-mas" onclick="DIR.diaPagos('${x}')">+${l.length-MAX} más</button>`:"")}</div>`; }).join("")}</div>`).join("")}
+      return `<div class="cpg-d ${fuera?"fuera":""} ${x===hoy?"hoy":""}" ${fuera?"":`ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="DIR._drop(event,'${x}')"`}><div class="cpg-n">${fuera?"":`<span>${parseYmd(x).getDate()}</span><button type="button" class="cpg-add" onclick="DIR.agregarCal('${x}')" title="Agregar en este día" aria-label="Agregar en este día">+</button>`}</div>${fuera?"":l.slice(0,MAX).map(i=>chipPago(items[i],i)).join("")+(l.length>MAX?`<button type="button" class="cpg-mas" onclick="DIR.diaPagos('${x}')">+${l.length-MAX} más</button>`:"")}</div>`; }).join("")}</div>`).join("")}
     </div></section>`;
+}
+
+let _dragI=null;
+function _drag(e,i){ _dragI=i; try{ e.dataTransfer.setData("text/plain",String(i)); e.dataTransfer.effectAllowed="move"; }catch(_){} }
+function _drop(e,fecha){ e.preventDefault(); e.currentTarget.classList.remove("drop"); const i=_dragI; _dragI=null; if(i!=null) moverPago(i,fecha); }
+async function moverPago(i,fecha){
+  const it=(D._pagos||[])[i]; if(!it||!fecha) return;
+  if(diaHabil(it.f,D.mes)===fecha && it.f===fecha) return;
+  const tabla={gas:"fin_gastos",eq:"fin_equipo",nota:"fin_notas",cob:"fin_cobros"}[it.t];
+  if(it.t==="cob" && !it.hecho && !(it.x&&it.x.cobro)){ // todavía no hay registro: se crea el cobro pendiente con la fecha nueva
+    const c=it.x.cuenta; const row={cuenta_id:c.id,titular:c.titular||c.negocio,fecha,monto:it.mo,estado:"Pendiente",medio:"",obs:""};
+    const { data, error } = await sb.from("fin_cobros").insert(row).select().single();
+    if(error){ toast("No se pudo mover: "+error.message); return; }
+    if(data && !D.fin_cobros.some(x=>x.id===data.id)) D.fin_cobros.push(data);
+  } else {
+    const id=it.t==="cob"&&!it.hecho?it.x.cobro.id:it.id, arr=D[tabla], r=arr.find(x=>x.id===id); const prev=r?r.fecha:null;
+    if(r) r.fecha=fecha; render();
+    const { error } = await sb.from(tabla).update({fecha}).eq("id",id);
+    if(error){ if(r) r.fecha=prev; render(); toast("No se pudo mover."); return; }
+  }
+  render(); toast(it.n+" → "+fmtDate(fecha));
+}
+function agregarCal(fecha){
+  const f=fecha||(today().slice(0,7)===D.mes?today():D.mes+"-01");
+  openModal(`<h2>Agregar${fecha?" el "+DIAS_L[parseYmd(f).getDay()].toLowerCase()+" "+parseYmd(f).getDate():""}</h2>
+    ${fecha?"":`<label class="f full" for="acF">Fecha<input type="date" id="acF" value="${f}"></label>`}
+    <div class="cpg-tipos">
+      <button type="button" class="cpg-tipo nota" onclick="DIR._agregar('nota','${f}')"><b>Nota</b><span>Recordatorio, idea, algo para hacer</span></button>
+      <button type="button" class="cpg-tipo cob" onclick="DIR._agregar('cob','${f}')"><b>Cobro de cliente</b><span>Pago que entra</span></button>
+      <button type="button" class="cpg-tipo gas" onclick="DIR._agregar('gas','${f}')"><b>Gasto</b><span>Alquiler, software, compras</span></button>
+      <button type="button" class="cpg-tipo eq" onclick="DIR._agregar('eq','${f}')"><b>Sueldo / equipo</b><span>Pago a alguien del equipo</span></button>
+    </div>
+    <div class="actions pz-act"><div></div><button type="button" class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function _agregar(t,f){
+  const el=document.getElementById("acF"); if(el&&el.value) f=el.value;
+  closeModal(); D._fpre=f;
+  if(t==="nota") return formNota(null,f);
+  if(t==="cob") return formCobro();
+  if(t==="gas") return formGasto();
+  return formPago();
+}
+function formNota(id,fecha){
+  D._fpre=null;
+  const n=id?(D.fin_notas.find(x=>x.id===id)||{}):{fecha:fecha||today(),texto:"",hecho:false};
+  openModal(`<h2>${id?"Nota":"Nueva nota"}</h2><form class="form" onsubmit="DIR.saveNota(event,'${id||""}')">
+    <label class="f full" for="noT">Qué es<input type="text" id="noT" required value="${esc(n.texto)}" placeholder="Ej: pagar monotributo, llamar al contador…"></label>
+    <label class="f" for="noF">Fecha<input type="date" id="noF" required value="${esc(n.fecha)}"></label>
+    <label class="check f" style="align-self:end"><input type="checkbox" id="noH" ${n.hecho?"checked":""}><span>Ya está hecho</span></label>
+    <div class="actions"><div>${id?`<button type="button" class="btn danger" onclick="DIR.borrar('fin_notas','${id}')">Borrar</button>`:""}</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></div></form>`);
+  if(!S.mobile) setTimeout(()=>{ const i=document.getElementById("noT"); if(i&&!id) i.focus(); });
+}
+async function saveNota(e,id){
+  e.preventDefault();
+  const data={texto:v("noT").trim(),fecha:v("noF"),hecho:document.getElementById("noH").checked};
+  if(id){ const r=D.fin_notas.find(x=>x.id===id); const prev=r?{...r}:null; if(r) Object.assign(r,data); closeModal(); render();
+    const { error } = await sb.from("fin_notas").update(data).eq("id",id); if(error){ if(r&&prev) Object.assign(r,prev); render(); toast("No se pudo guardar."); } return; }
+  const { data:row, error } = await sb.from("fin_notas").insert(data).select().single();
+  if(error){ toast("No se pudo guardar: "+error.message); return; }
+  if(row && !D.fin_notas.some(x=>x.id===row.id)) D.fin_notas.push(row);
+  closeModal(); render(); toast("Nota agregada");
 }
 const DIAS_L=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 function diaPagos(k){
@@ -197,9 +259,11 @@ function abrirPago(i){
     const x=it.x, c=x.cuenta;
     openModal(`<h2>${esc(c.negocio)}</h2><p class="s" style="margin:-4px 0 14px">${x.fecha<today()?"Venció":"Vence"} el ${fmtDate(x.fecha)}${c.titular&&c.titular!==c.negocio?" · "+esc(c.titular):""}</p>
       <div class="cpg-big">${money(x.monto)}</div>
+      <label class="f" style="margin:8px 0 4px" for="cpgF">Pasar a otra fecha<input type="date" id="cpgF" value="${x.fecha}" onchange="if(this.value){ closeModal(); DIR.moverPago(${i},this.value); }"></label>
       <div class="actions pz-act"><button type="button" class="btn wa" onclick="closeModal();DIR.recordar('${c.id||""}','${x.fecha}',${x.monto})">${icon("wa")}Recordar</button><button type="button" class="btn pri" onclick="closeModal();DIR.cobrar('${c.id||""}','${x.cobro?x.cobro.id:""}',${x.monto})">${icon("ok")}Marcar cobrado</button></div>`);
     return;
   }
+  if(it.t==="nota") return formNota(it.id);
   if(it.t==="cob") return formCobro(it.id);
   if(it.t==="gas") return formGasto(it.id);
   return formPago(it.id);
@@ -583,7 +647,7 @@ function recordar(cid, fecha, monto){
     </div></div></div>`);
 }
 function formCobro(id){
-  const c=id?D.fin_cobros.find(x=>x.id===id)||{}:{fecha:today().slice(0,7)===D.mes?today():D.mes+"-01",estado:"Pagado"};
+  const c=id?D.fin_cobros.find(x=>x.id===id)||{}:{fecha:(D._fpre||(today().slice(0,7)===D.mes?today():D.mes+"-01")),estado:D._fpre&&D._fpre>today()?"Pendiente":"Pagado"}; D._fpre=null;
   const ord=(a,b)=>a.negocio.localeCompare(b.negocio);
   const act=D.fin_cuentas.filter(x=>x.activo||x.id===c.cuenta_id).sort(ord), bajas=D.fin_cuentas.filter(x=>!x.activo&&x.id!==c.cuenta_id).sort(ord);
   openModal(`<h2>${id?"Editar cobro":"Registrar cobro"}</h2><form class="form" onsubmit="DIR.saveCobro(event,'${id||""}')">
@@ -658,7 +722,7 @@ async function saveCuenta(e,id){
   toast("Cliente creado"); closeModal(); render();
 }
 function formGasto(id){
-  const g=id?D.fin_gastos.find(x=>x.id===id)||{}:{fecha:today().slice(0,7)===D.mes?today():D.mes+"-01",categoria:"Publicidad"};
+  const g=id?D.fin_gastos.find(x=>x.id===id)||{}:{fecha:(D._fpre||(today().slice(0,7)===D.mes?today():D.mes+"-01")),categoria:"Publicidad"}; D._fpre=null;
   const conceptos=[...new Set(D.fin_gastos.map(x=>x.concepto))].sort();
   openModal(`<h2>${id?"Editar gasto":"Cargar gasto"}</h2><form class="form" onsubmit="DIR.saveGasto(event,'${id||""}')">
     <label class="f full" for="gaK">Concepto<input type="text" id="gaK" list="gaL" required value="${esc(g.concepto)}"><datalist id="gaL">${conceptos.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
@@ -687,7 +751,7 @@ async function pagoGasto(id){
   if(error){ g.pagado=!nuevo; render(); toast("No se pudo guardar."); } else toast(nuevo?"Marcado como pagado":"Marcado como pendiente");
 }
 function formPago(id){
-  const p=id?D.fin_equipo.find(x=>x.id===id)||{}:{fecha:today().slice(0,7)===D.mes?today():D.mes+"-01",concepto:"Sueldo",pagado:true};
+  const p=id?D.fin_equipo.find(x=>x.id===id)||{}:{fecha:(D._fpre||(today().slice(0,7)===D.mes?today():D.mes+"-01")),concepto:"Sueldo",pagado:!(D._fpre&&D._fpre>today())}; D._fpre=null;
   const personas=[...new Set([...S.miembros.filter(m=>m.activo).map(m=>m.nombre||m.email),...D.fin_equipo.map(e=>e.persona)])].sort();
   openModal(`<h2>${id?"Editar pago":"Cargar pago al equipo"}</h2><form class="form" onsubmit="DIR.savePago(event,'${id||""}')">
     <label class="f" for="paP">Persona<input type="text" id="paP" list="paL" required value="${esc(p.persona)}"><datalist id="paL">${personas.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
@@ -738,7 +802,7 @@ window.DIR = {
   vista,
   tab(k){ D.tab=k; render(); window.scrollTo(0,0); }, sub(k){ D.sub=k; render(); }, anual(b){ D.anual=b; render(); },
   mes(k){ D.mes=addMes(D.mes,k); render(); }, buscar(q){ D.q=q; render(); },
-  cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, formGasto, saveGasto, copiarGastos, pagoGasto, abrirPago, diaPagos,
+  cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, formGasto, saveGasto, copiarGastos, pagoGasto, abrirPago, diaPagos, _drag, _drop, moverPago, agregarCal, _agregar, formNota, saveNota,
   formPago, savePago, _cbCli, copiarEquipo, formCampana, saveCampana, borrar, nuevaVisita, desdeAgenda, hecha, cantVis, deudaAcc, _deuda, _deudaMonto, formDeuda, saveDeuda,
   _camMes(m){ D.camMes=m; render(); },
   _cuAnio(y){ D.cuAnio=y; render(); },
