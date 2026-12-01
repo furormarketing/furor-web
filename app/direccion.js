@@ -147,7 +147,7 @@ function vResumen(){
         ${pc.length?`<div class="rs-sub"><b>${pc.length} cliente${pc.length>1?"s":""}</b><span>${money(totPC)}</span></div>`:""}
         <div class="rs-list">${pc.length?pc.slice(0,6).map(filaCobrar).join("")+(pc.length>6?`<a class="rs-more" href="#direccion" onclick="DIR.tab('cobros');return false;">Ver los ${pc.length} en Cobros →</a>`:""):`<div class="rs-ok">${icon("ok")}Todo cobrado este mes</div>`}</div>
       </section>
-      <section class="card rs-o4">${cardH("Gastos del mes por categoría", `<a href="#direccion" onclick="DIR.tab('gastos');return false;">Gastos →</a>`)}${barrasCat(m)}</section>
+      <section class="card rs-o4">${cardH("Gastos del mes", `<a href="#direccion" onclick="DIR.tab('gastos');return false;">Gastos →</a>`)}${listaGastos(m)}</section>
     </div>
   </div>`;
 }
@@ -268,6 +268,13 @@ function gastosPorCat(m){
   if(eq) by["Equipo"]=(by["Equipo"]||0)+eq;
   return by;
 }
+function listaGastos(m){
+  const gs=D.fin_gastos.filter(x=>ym(x.fecha)===m).sort((a,b)=>(a.pagado!==false)-(b.pagado!==false)||Number(b.monto)-Number(a.monto));
+  const eq=D.fin_equipo.filter(x=>ym(x.fecha)===m&&x.concepto!=="Retiro").reduce((a,x)=>a+Number(x.monto),0);
+  if(!gs.length&&!eq) return emptyMsg("Sin gastos cargados este mes.","file");
+  const fila=(n,mo,pend)=>`<div class="rg-row"><span>${esc(n)}${pend?` <i class="rg-pend">Pendiente</i>`:""}</span><b>${money(mo)}</b></div>`;
+  return `<div class="rg-list">${gs.slice(0,6).map(g=>fila(g.concepto||"Gasto",g.monto,g.pagado===false)).join("")}${gs.length>6?`<div class="s" style="padding:4px 0">y ${gs.length-6} más</div>`:""}${eq?fila("Equipo (sueldos y pagos)",eq,false):""}</div>`;
+}
 function barrasCat(m){
   const by=gastosPorCat(m), prev=gastosPorCat(addMes(m,-1));
   const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]), tot=arr.reduce((a,x)=>a+x[1],0), totPrev=Object.values(prev).reduce((a,x)=>a+x,0);
@@ -338,8 +345,8 @@ function vGastos(){
   const seg=`<div class="seg"><button class="${!D.anual?"on":""}" onclick="DIR.anual(false)">Del mes</button><button class="${D.anual?"on":""}" onclick="DIR.anual(true)">Vista anual</button></div>`;
   if(D.anual){
     const y=m.slice(0,4), meses=[...Array(12)].map((_,i)=>`${y}-${pad(i+1)}`);
-    const conceptos=[...new Set(D.fin_gastos.filter(g=>String(g.fecha).startsWith(y)).map(g=>g.categoria+" · "+g.concepto))].sort();
-    const val=(k,mm)=>D.fin_gastos.filter(g=>g.categoria+" · "+g.concepto===k&&ym(g.fecha)===mm).reduce((a,g)=>a+Number(g.monto),0);
+    const conceptos=[...new Set(D.fin_gastos.filter(g=>String(g.fecha).startsWith(y)).map(g=>g.concepto))].sort();
+    const val=(k,mm)=>D.fin_gastos.filter(g=>g.concepto===k&&ym(g.fecha)===mm).reduce((a,g)=>a+Number(g.monto),0);
     return `<div class="toolbar">${seg}</div><div class="table-wrap"><table class="anual"><thead><tr><th>Concepto</th>${meses.map((mm,i)=>`<th class="num">${MES_C[i]}</th>`).join("")}<th class="num">Total</th></tr></thead><tbody>
     ${conceptos.map(k=>{ const vs=meses.map(mm=>val(k,mm)); return `<tr><td>${esc(k)}</td>${vs.map(v=>`<td class="num">${v?moneyK(v):""}</td>`).join("")}<td class="num"><b>${moneyK(vs.reduce((a,b)=>a+b,0))}</b></td></tr>`; }).join("")}
     <tr class="tot"><td><b>Total</b></td>${meses.map(mm=>`<td class="num"><b>${moneyK(D.fin_gastos.filter(g=>ym(g.fecha)===mm).reduce((a,g)=>a+Number(g.monto),0))}</b></td>`).join("")}<td class="num"><b>${moneyK(D.fin_gastos.filter(g=>String(g.fecha).startsWith(y)).reduce((a,g)=>a+Number(g.monto),0))}</b></td></tr>
@@ -348,9 +355,9 @@ function vGastos(){
   const list=D.fin_gastos.filter(g=>ym(g.fecha)===m).sort((a,b)=>(a.pagado!==false)-(b.pagado!==false)||Number(b.monto)-Number(a.monto));
   const tot=list.reduce((a,g)=>a+Number(g.monto),0), prev=D.fin_gastos.filter(g=>ym(g.fecha)===addMes(m,-1)).reduce((a,g)=>a+Number(g.monto),0);
   return `<div class="toolbar">${seg}<span style="flex:1"></span>${!list.length&&prev?`<button class="btn" onclick="DIR.copiarGastos()">Traer los gastos del mes anterior</button>`:""}<button class="btn pri" onclick="DIR.formGasto()">${icon("plus")}Cargar gasto</button></div>
-  <div class="table-wrap"><table class="rtable"><thead><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead><tbody>
-    ${list.map(g=>`<tr class="${g.pagado===false?"g-pend":""}"><td class="rt-fecha">${fmtDate(g.fecha)}</td><td data-l="Categoría"><span class="pill">${esc(g.categoria)}</span></td><td class="rt-cli"><b>${esc(g.concepto)}</b>${g.sede?`<div class="s">${esc(g.sede)}</div>`:""}</td><td class="num" data-l="Monto"><b>${money(g.monto)}</b></td><td data-l="Estado"><button type="button" class="gpag ${g.pagado===false?"pend":"ok"}" onclick="DIR.pagoGasto('${g.id}')" title="Tocá para cambiar">${g.pagado===false?"Pendiente":"Pagado"}</button></td><td><button class="btn sm ghost" onclick="DIR.formGasto('${g.id}')">Editar</button></td></tr>`).join("")||`<tr><td colspan="6">${emptyMsg("Sin gastos en este mes.","file")}</td></tr>`}
-    ${list.length?`<tr class="tot"><td colspan="3"><b>Total</b></td><td class="num"><b>${money(tot)}</b></td><td colspan="2"></td></tr>`:""}
+  <div class="table-wrap"><table class="rtable"><thead><tr><th>Fecha</th><th>Concepto</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead><tbody>
+    ${list.map(g=>`<tr class="${g.pagado===false?"g-pend":""}"><td class="rt-fecha">${fmtDate(g.fecha)}</td><td class="rt-cli"><b>${esc(g.concepto)}</b>${g.sede?`<div class="s">${esc(g.sede)}</div>`:""}</td><td class="num" data-l="Monto"><b>${money(g.monto)}</b></td><td data-l="Estado"><button type="button" class="gpag ${g.pagado===false?"pend":"ok"}" onclick="DIR.pagoGasto('${g.id}')" title="Tocá para cambiar">${g.pagado===false?"Pendiente":"Pagado"}</button></td><td><button class="btn sm ghost" onclick="DIR.formGasto('${g.id}')">Editar</button></td></tr>`).join("")||`<tr><td colspan="5">${emptyMsg("Sin gastos en este mes.","file")}</td></tr>`}
+    ${list.length?`<tr class="tot"><td colspan="2"><b>Total</b></td><td class="num"><b>${money(tot)}</b></td><td colspan="2"></td></tr>`:""}
   </tbody></table></div>`;
 }
 
@@ -601,8 +608,7 @@ function formGasto(id){
   const g=id?D.fin_gastos.find(x=>x.id===id)||{}:{fecha:today().slice(0,7)===D.mes?today():D.mes+"-01",categoria:"Publicidad"};
   const conceptos=[...new Set(D.fin_gastos.map(x=>x.concepto))].sort();
   openModal(`<h2>${id?"Editar gasto":"Cargar gasto"}</h2><form class="form" onsubmit="DIR.saveGasto(event,'${id||""}')">
-    <label class="f" for="gaC">Categoría<input type="text" id="gaC" list="gaCats" required value="${esc(g.categoria||"")}" placeholder="Elegí o escribí una nueva" autocomplete="off"><datalist id="gaCats">${[...new Set([...CAT_G,...D.fin_gastos.map(x=>x.categoria).filter(Boolean)])].map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
-    <label class="f" for="gaK">Concepto<input type="text" id="gaK" list="gaL" required value="${esc(g.concepto)}"><datalist id="gaL">${conceptos.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+    <label class="f full" for="gaK">Concepto<input type="text" id="gaK" list="gaL" required value="${esc(g.concepto)}"><datalist id="gaL">${conceptos.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
     <label class="f" for="gaF">Fecha<input type="date" id="gaF" required value="${esc(g.fecha)}"></label>
     <label class="f" for="gaM">Monto<input ${MONTO_IN} id="gaM" required value="${g.monto!=null?montoVal(g.monto):""}"></label>
     <label class="f" for="gaS">Sede<select id="gaS"><option value="">General</option>${opts(SEDES,g.sede)}</select></label>
@@ -612,7 +618,7 @@ function formGasto(id){
 }
 async function saveGasto(e,id){
   e.preventDefault();
-  const data={categoria:v("gaC").trim()||"Otros",concepto:v("gaK"),fecha:v("gaF"),monto:parseMonto(v("gaM")),sede:v("gaS"),medio:v("gaMd"),pagado:v("gaP")!=="0"};
+  const data={concepto:v("gaK"),fecha:v("gaF"),monto:parseMonto(v("gaM")),sede:v("gaS"),medio:v("gaMd"),pagado:v("gaP")!=="0"};
   const ok= id? await run(sb.from("fin_gastos").update(data).eq("id",id),"Gasto actualizado") : await run(sb.from("fin_gastos").insert(data),"Gasto cargado");
   if(ok) closeModal();
 }
