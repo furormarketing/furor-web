@@ -1502,3 +1502,4 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .cpg-tb.on{background:var(--c);color:#fff;border-color:var(--c)}
 .cpg-tb.gas.on{color:#3a2e00}
 @media (max-width:600px){ .cpg-tsel{grid-template-columns:1fr 1fr} }
+.kpis.pk.p1{grid-template-columns:minmax(0,320px)}.m-kpis.p1{grid-template-columns:1fr}
