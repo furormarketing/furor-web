@@ -1326,14 +1326,15 @@ async function estadoPush(){
   if(Notification.permission==="denied"){ S.push="bloqueada"; return; }
   try{
     const reg=await navigator.serviceWorker.ready;
-    const sub=await reg.pushManager.getSubscription();
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub && Notification.permission==="granted"){ try{ sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(CFG.VAPID_PUBLIC)}); }catch(e){} }
     if(sub && Notification.permission==="granted"){ S.push="on"; guardarSub(sub); } else S.push="off";
   }catch(e){ S.push="off"; }
 }
 async function guardarSub(sub){
   const j=sub.toJSON();
   const disp=(esIOS?"iPhone":/android/i.test(navigator.userAgent)?"Android":/mac/i.test(navigator.userAgent)?"Mac":/win/i.test(navigator.userAgent)?"Windows":"Otro")+(esInstalada?" · app":" · navegador");
-  return sb.from("push_subs").upsert({miembro_id:S.me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,dispositivo:disp},{onConflict:"endpoint"});
+  return sb.from("push_subs").upsert({miembro_id:S.me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,dispositivo:disp,ultima_vez:new Date().toISOString()},{onConflict:"endpoint"});
 }
 async function activarNotis(){
   if(S.push==="ios"){ openModal(`<h2>Notificaciones en iPhone</h2><p>En iPhone, las notificaciones funcionan solo si la app está agregada a la pantalla de inicio:</p><ol style="line-height:1.7"><li>Abrí este link en <b>Safari</b>.</li><li>Tocá el botón <b>Compartir</b> (el cuadrado con la flecha).</li><li>Elegí <b>"Agregar a inicio"</b>.</li><li>Abrí la app <b>Furor</b> desde el ícono y tocá de nuevo "Activar notificaciones".</li></ol><div class="form"><div class="actions"><span></span><button class="btn pri" onclick="closeModal()">Entendido</button></div></div>`); return; }
@@ -1403,6 +1404,16 @@ async function postNov(e){ e.preventDefault(); const txt=$("#novTxt").value.trim
 async function pinNov(id){ const n=S.novedades.find(x=>x.id===id); if(n) await run(sb.from("novedades").update({fijada:!n.fijada}).eq("id",id)); }
 
 /* ---------- Equipo ---------- */
+function avisoEstado(mid){
+  if(!S.pushEq){ if(!S._pushEqPidiendo){ S._pushEqPidiendo=true; sb.rpc("estado_push_equipo").then(({data})=>{ S.pushEq=data||[]; S._pushEqPidiendo=false; renderSoon(); }); } return "Notificaciones: …"; }
+  const l=S.pushEq.filter(x=>x.miembro_id===mid);
+  if(!l.length) return `🔕 <b>No activó las notificaciones</b>`;
+  return "🔔 "+l.map(x=>`${esc(x.dispositivo||"Dispositivo")} · abrió la app ${x.ultima_vez?fmtDate(String(x.ultima_vez).slice(0,10)):"—"}`).join(" · ");
+}
+async function probarA(mid){
+  const { error } = await sb.rpc("probar_notif_miembro",{mid});
+  toast(error?"No se pudo mandar: "+error.message:"Le mandamos un aviso de prueba a "+(mem(mid)?.nombre||"").split(" ")[0]+". Preguntale si le llegó.");
+}
 function vEquipo(){
   const list=S.miembros.slice().sort((a,b)=>(b.activo-a.activo)||String(a.nombre).localeCompare(String(b.nombre)));
   return `<div class="head"><div><div class="eyebrow">Equipo</div><h1>Equipo</h1><p>Quién es quién y qué tiene cada uno en curso</p></div>${isAdmin()?`<button class="btn pri" onclick="formMiembro()">${icon("plus")}Sumar integrante</button>`:""}</div>
@@ -1412,7 +1423,7 @@ function vEquipo(){
     return `<div class="card" style="display:flex;gap:12px;${m.activo?"":"opacity:.55"}"><div class="avatar">${esc(initials(m.nombre||m.email))}</div><div style="min-width:0;flex:1">
       <b>${esc(m.nombre||m.email)}</b><div class="s">${esc(ROLES[m.rol]||m.rol)}${m.sede?" · "+esc(m.sede):""}</div><div class="s">${esc(m.email)}</div>
       <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="pill">${ab.length} tareas</span>${v?`<span class="pill bad">${v} vencidas</span>`:""}${cuentas?`<span class="pill info">${cuentas} cuentas</span>`:""}${!m.user_id?`<span class="pill warn">No ingresó aún</span>`:""}${!m.activo?`<span class="pill bad">Desactivado</span>`:""}</div>
-      ${isAdmin()?`<div style="margin-top:8px"><button class="btn sm" onclick="formMiembro('${m.id}')">Editar</button></div>`:""}</div></div>`; }).join("")}</div>`;
+      ${isAdmin()?`<div class="s" style="margin-top:6px">${avisoEstado(m.id)}</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="formMiembro('${m.id}')">Editar</button>${m.user_id?`<button class="btn sm" onclick="probarA('${m.id}')">${icon("bell")}Probar aviso</button>`:""}</div>`:""}</div></div>`; }).join("")}</div>`;
 }
 function formMiembro(id){
   const m=id?mem(id)||{}:{rol:"cm",activo:true};
