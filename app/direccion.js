@@ -762,7 +762,7 @@ window.DIR = {
   vista,
   tab(k){ D.tab=k; render(); window.scrollTo(0,0); }, sub(k){ D.sub=k; render(); }, anual(b){ D.anual=b; render(); },
   mes(k){ D.mes=addMes(D.mes,k); render(); }, buscar(q){ D.q=q; render(); },
-  cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, formGasto, saveGasto, copiarGastos, pagoGasto, abrirPago, diaPagos, cobroPend, _drag, _drop, moverPago, agregarCal, _agregar, formNota, saveNota,
+  cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, async recargar(){ if(!D.loaded||D.loading) return; const res=await Promise.all(FT.map(t=>sb.from(t).select("*"))); res.forEach((r,i)=>{ if(!r.error) D[FT[i]]=r.data||[]; }); D.fin_cuentas.sort((a,b)=>a.negocio.localeCompare(b.negocio)); render(); }, formGasto, saveGasto, copiarGastos, pagoGasto, abrirPago, diaPagos, cobroPend, _drag, _drop, moverPago, agregarCal, _agregar, formNota, saveNota,
   formPago, savePago, _cbCli, copiarEquipo, formCampana, saveCampana, borrar, nuevaVisita, desdeAgenda, hecha, cantVis, deudaAcc, _deuda, _deudaMonto, formDeuda, saveDeuda,
   _camMes(m){ D.camMes=m; render(); },
   _cuAnio(y){ D.cuAnio=y; render(); },

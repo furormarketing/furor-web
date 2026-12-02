@@ -1503,3 +1503,11 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .cpg-tb.gas.on{color:#3a2e00}
 @media (max-width:600px){ .cpg-tsel{grid-template-columns:1fr 1fr} }
 .kpis.pk.p1{grid-template-columns:minmax(0,320px)}.m-kpis.p1{grid-template-columns:1fr}
+/* números de cada reporte */
+.areps-l .rep{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.rpi{min-width:0}.rpi .s{display:block;font-size:12px}
+.areps-l .rpn{display:flex;flex-direction:row;gap:16px;text-align:right}
+.areps-l .rpn>div{display:flex;flex-direction:column;line-height:1.15}
+.areps-l .rpn b{display:block;font-size:15px;color:var(--meta-ink,#1a3d8f)}
+.areps-l .rpn small{font-size:11px;color:var(--muted)}
+.areps-l .rpi b{white-space:nowrap}.areps-l .rep{gap:8px;padding:8px 8px 8px 10px}.areps-l .rpn{gap:12px}

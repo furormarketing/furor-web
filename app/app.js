@@ -134,9 +134,19 @@ async function loadTable(t){
   if(t==="publicaciones") q = q.gte("fecha", addDays(today(),-60));
   if(t==="publicados") q = q.gte("fecha", addDays(today(),-120));
   const { data, error } = await q;
-  if(error){ console.error(t,error); return; }
+  if(error){ console.error(t,error); return false; } // si falla, se queda con lo que ya tenía (no se borra nada)
   S[t] = t==="mensajes" ? (data||[]).reverse() : (data||[]);
   if(t==="tareas" && typeof _borrando!=="undefined") S.tareas=S.tareas.filter(x=>!_borrando[x.id]);
+  return true;
+}
+/* La sesión vence cada tanto (sobre todo si el celular estuvo bloqueado). Antes de pedir datos, la renovamos. */
+async function sesionViva(){
+  try{
+    const { data } = await sb.auth.getSession(); let ses=data.session;
+    if(ses && ses.expires_at && ses.expires_at*1000 < Date.now()+60000){ const r=await sb.auth.refreshSession(); ses=r.data.session||ses; }
+    if(ses){ S.session=ses; if(ses.access_token) sb.realtime.setAuth(ses.access_token); }
+    return ses;
+  }catch(e){ return S.session; }
 }
 const reloadTimers = {};
 function scheduleReload(t){
@@ -202,7 +212,10 @@ setInterval(()=>{ if(S.me && !document.hidden) ponerseAlDia(); }, 8000);
 let _hiddenAt=0;
 document.addEventListener("visibilitychange",async()=>{
   if(document.hidden){ _hiddenAt=Date.now(); return; }
-  if(S.me && _hiddenAt && Date.now()-_hiddenAt>30000){ await Promise.all(TABLES.map(loadTable)); subscribe(); render(); }
+  if(S.me && _hiddenAt && Date.now()-_hiddenAt>30000){
+    const ses=await sesionViva(); if(!ses){ S.session=null; return afterAuth(); }
+    await Promise.all(TABLES.map(loadTable)); subscribe(); if(window.DIR&&DIR.recargar) DIR.recargar(); render();
+  }
 });
 async function run(promise, okMsg){
   const { error } = await promise;
@@ -236,7 +249,14 @@ async function boot(){
 async function afterAuth(){
   if(!S.session){ S.me=null; S.loading=false; if(channel){ sb.removeChannel(channel); channel=null; } render(); return; }
   S.loading=true; render();
-  await loadTable("miembros");
+  await sesionViva();
+  let ok=await loadTable("miembros");
+  if(!ok || !S.miembros.some(m=>m.user_id===S.session.user.id)){ // reintento con la sesión renovada antes de decir "no autorizado"
+    try{ await sb.auth.refreshSession(); }catch(e){}
+    ok=await loadTable("miembros");
+  }
+  if(!ok){ S.loading=false; S.errCarga=true; render(); return; }
+  S.errCarga=false;
   S.me = S.miembros.find(m=>m.user_id===S.session.user.id) || null;
   if(S.me && S.me.activo){
     await Promise.all(TABLES.filter(t=>t!=="miembros").map(loadTable));
@@ -352,6 +372,10 @@ function render(){
   const root=$("#root");
   if(S.loading){ root.innerHTML=`<div class="login"><div class="side-brand"><img src="${LOGO}" alt="Furor Marketing"><div></div><small>Cargando…</small></div><div class="form-side"><div class="box"><p>Cargando…</p></div></div></div>`; return; }
   if(!S.session) return renderLogin();
+  if(S.errCarga){
+    root.innerHTML=`<div class="login"><div class="side-brand"><img src="${LOGO}" alt="Furor Marketing"><div><h2>Panel interno del equipo Furor</h2></div><small>Furor Marketing</small></div><div class="form-side"><div class="box"><img class="mobile-logo" src="${LOGO}" alt="Furor Marketing"><h1>Sin conexión</h1><p>No pudimos traer los datos. Revisá internet y probá de nuevo.</p><button class="btn pri block" onclick="afterAuth()">Reintentar</button><button class="btn block" style="margin-top:8px" onclick="logout()">Salir y volver a entrar</button></div></div></div>`;
+    return;
+  }
   if(!S.me || !S.me.activo){
     root.innerHTML=`<div class="login"><div class="side-brand"><img src="${LOGO}" alt="Furor Marketing"><div><h2>Panel interno del equipo Furor</h2></div><small>Furor Marketing · Tucumán · Salta · Santiago del Estero</small></div><div class="form-side"><div class="box"><img class="mobile-logo" src="${LOGO}" alt="Furor Marketing"><h1>Acceso pendiente</h1><p>Tu cuenta (${esc(S.session.user.email)}) todavía no está habilitada en el equipo de Furor. Pedile a Marcelo que te sume.</p><button class="btn block" onclick="logout()">Salir</button></div></div></div>`;
     return;
@@ -1347,7 +1371,7 @@ function vDireccion(){
   if(window.DIR) return DIR.vista();
   if(!_dirCargando){
     _dirCargando=true;
-    const sc=document.createElement("script"); sc.src="direccion.js?v=52"; sc.onload=()=>render();
+    const sc=document.createElement("script"); sc.src="direccion.js?v=53"; sc.onload=()=>render();
     sc.onerror=()=>{ _dirCargando=false; toast("No se pudo abrir Dirección. Revisá la conexión."); };
     document.body.appendChild(sc);
   }
@@ -2067,15 +2091,23 @@ function adsCard(c, enFicha){
   </section>`;
 }
 
+/* Números de cada reporte: prospectos generados y $ por día (suma de las campañas del reporte) */
+function repNums(r){
+  const d=r.datos||{}; let prosp=null, inv=0;
+  Object.values(d).forEach(x=>{ if(!x||typeof x!=="object") return; const p=Number(x.prospectos); if(!isNaN(p)&&x.prospectos!==""&&x.prospectos!=null) prosp=(prosp||0)+p; inv+=Number(x.inv)||0; });
+  return {prosp,inv};
+}
 function repsBloque(cid,reps){
   if(!reps.length) return "";
   const open=!!S.adsHist[cid], r0=reps[0];
   return `<div class="areps ${open?"open":""}">
     <button type="button" class="areps-h" onclick="S.adsHist['${cid}']=!S.adsHist['${cid}'];render()" aria-expanded="${open}">
-      <span>${icon("clock")}<b>Último reporte:</b>&nbsp;${fmtDate(r0.desde)} – ${fmtDate(r0.hasta)}<i class="${r0.enviado_el?"ok":""}">${r0.enviado_el?"Enviado":"Sin enviar"}</i></span>
+      <span>${icon("clock")}<b>Reportes</b>&nbsp;·&nbsp;último ${fmtDate(r0.desde)} – ${fmtDate(r0.hasta)}</span>
       <span class="areps-n">${reps.length>1?reps.length:""}<svg class="areps-ar" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
-    ${open?`<div class="areps-l">${reps.map(r=>`<div class="rep"><div><b>${fmtDate(r.desde)} – ${fmtDate(r.hasta)}</b><span class="s">${r.enviado_el?"Enviado "+fmtDate(String(r.enviado_el).slice(0,10)):"Guardado sin enviar"}</span></div><button class="btn sm" onclick="verReporte('${r.id}')">Ver mensaje</button></div>`).join("")}</div>`:""}
+    ${open?`<div class="areps-l">${reps.map(r=>{ const k=repNums(r); return `<div class="rep"><div class="rpi"><b>${fmtDate(r.desde)} – ${fmtDate(r.hasta)}</b><span class="s">${diasEntre(r.desde,r.hasta)} días</span></div>
+      <div class="rpn"><div><b>${k.prosp!=null?k.prosp:"—"}</b><small>prospectos</small></div><div><b>${k.inv?pesos(k.inv):"—"}</b><small>por día</small></div></div>
+      <button class="btn sm ghost" onclick="verReporte('${r.id}')" title="Ver el mensaje del reporte">Ver</button></div>`; }).join("")}</div>`:""}
   </div>`;
 }
 /* Ads clientes: un cuadrado por cliente, todo a simple vista */
