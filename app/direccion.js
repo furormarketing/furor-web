@@ -435,7 +435,7 @@ function vGastos(){
     <tr class="tot"><td><b>Total</b></td>${meses.map(mm=>`<td class="num"><b>${moneyK(D.fin_gastos.filter(g=>ym(g.fecha)===mm).reduce((a,g)=>a+Number(g.monto),0))}</b></td>`).join("")}<td class="num"><b>${moneyK(D.fin_gastos.filter(g=>String(g.fecha).startsWith(y)).reduce((a,g)=>a+Number(g.monto),0))}</b></td></tr>
     </tbody></table></div>`;
   }
-  const list=D.fin_gastos.filter(g=>ym(g.fecha)===m).sort((a,b)=>(a.pagado!==false)-(b.pagado!==false)||Number(b.monto)-Number(a.monto));
+  const list=D.fin_gastos.filter(g=>ym(g.fecha)===m).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(a.concepto||"").localeCompare(String(b.concepto||""))); // del 1 al 31
   const tot=list.reduce((a,g)=>a+Number(g.monto),0), prev=D.fin_gastos.filter(g=>ym(g.fecha)===addMes(m,-1)).reduce((a,g)=>a+Number(g.monto),0);
   return `<div class="toolbar">${seg}<span style="flex:1"></span>${!list.length&&prev?`<button class="btn" onclick="DIR.copiarGastos()">Traer los gastos del mes anterior</button>`:""}<button class="btn pri" onclick="DIR.formGasto()">${icon("plus")}Cargar gasto</button></div>
   <div class="table-wrap"><table class="rtable"><thead><tr><th>Fecha</th><th>Concepto</th><th class="num">Monto</th><th>Estado</th><th></th></tr></thead><tbody>
