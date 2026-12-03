@@ -117,7 +117,8 @@ function vista(){
 /* ---------- Resumen ---------- */
 function vResumen(){
   const m=D.mes, t=totalesMes(m), prev=totalesMes(addMes(m,-1)), pc=porCobrar(m);
-  const totPC=pc.reduce((a,x)=>a+x.monto,0);
+  // Por cobrar = lo mismo que ves en Cobros: los cobros del mes que no están pagados (lo que resta)
+  const totPC=D.fin_cobros.filter(x=>ym(x.fecha)===m&&x.estado!=="Pagado"&&!x.no_cobra).reduce((a,x)=>a+restaDe(x),0);
   const hoy=today(), semana=addDays(hoy,7);
   const venc=pc.filter(x=>x.fecha<hoy), prox=pc.filter(x=>x.fecha>=hoy&&x.fecha<=semana);
   const margen=t.cobrado?Math.round(t.resultado/t.cobrado*100):0;
@@ -128,8 +129,8 @@ function vResumen(){
   const activas=D.fin_cuentas.filter(c=>c.activo);
   return `
   <div class="kpis dir-kpis">
-    <div class="kpi big ok"><div class="l">Cobrado</div><div class="v">${money(t.cobrado)}</div>${delta(t.cobrado,prevCob)}</div>
-    <div class="kpi big warn"><div class="l">${m<today().slice(0,7)?"Quedó sin cobrar":"Por cobrar"}</div><div class="v">${money(totPC)}</div><div class="s">${pc.length} cliente${pc.length!==1?"s":""}${venc.length?` · <b style="color:var(--danger)">${venc.length} vencido${venc.length>1?"s":""}</b>`:""}</div></div>
+    <div class="kpi big ok"><div class="l">Cobrado</div><div class="v">${money(t.cobrado)}</div></div>
+    <div class="kpi big warn"><div class="l">${m<today().slice(0,7)?"Quedó sin cobrar":"Por cobrar"}</div><div class="v">${money(totPC)}</div></div>
     <div class="kpi big gas"><div class="l">Gastos + equipo</div><div class="v">${money(t.gastos+t.equipo)}</div><div class="s">Operativos ${moneyK(t.gastos)} · Equipo ${moneyK(t.equipo)}</div></div>
     <div class="kpi big ${t.resultado>=0?"res":"bad"}"><div class="l">Sueldo Marcelo</div><div class="v">${money(t.resultado)}</div><div class="s">${t.retiro?`Retiraste ${moneyK(t.retiro)} · queda en caja ${moneyK(t.resultado-t.retiro)}`:`Lo que queda después de gastos y equipo · margen ${margen}%`}</div></div>
   </div>
@@ -383,7 +384,7 @@ function vCobros(){
   ${list.map(c=>{ const cu=cuenta(c.cuenta_id); const late=c.estado==="Pendiente"&&c.fecha<today(); return `<tr>
     <td class="rt-fecha">${fmtDate(c.fecha)}</td><td class="rt-cli"><b>${esc(cu?cu.negocio:c.titular)}</b><div class="s">${esc(c.titular||cu?.titular||"")}${cu&&incluyeTxt(cu)?" · "+esc(incluyeTxt(cu)):""}</div></td><td class="num" data-l="Monto">${inlMonto("fin_cobros",c.id,"monto",c.monto)}</td>
     <td data-l="Estado" class="rt-full">${segEstado(c.id,c.estado,late)}</td><td class="rt-full"><input class="inl obs" type="text" maxlength="60" aria-label="Observaciones" value="${esc(c.obs||"")}" onkeydown="if(event.key==='Enter')this.blur()" onchange="DIR.campo('fin_cobros','${c.id}','obs',this.value.trim())"></td>
-    <td class="acts-td">${c.estado!=="Pagado"&&cu?`<button class="btn sm wa" onclick="DIR.recordar('${cu.id}','${c.fecha}',${c.monto})" aria-label="Recordar por WhatsApp" title="Recordar por WhatsApp">${icon("wa")}</button>`:""}<button class="btn sm ghost ic" onclick="DIR.formCobro('${c.id}')" title="Más opciones" aria-label="Editar">${icon("edit")}</button></td></tr>`; }).join("")
+    <td class="acts-td"><button class="btn sm ghost ic" onclick="DIR.formCobro('${c.id}')" title="Más opciones" aria-label="Editar">${icon("edit")}</button></td></tr>`; }).join("")
    || `<tr><td colspan="6">${emptyMsg("Sin cobros registrados en este mes.","file")}</td></tr>`}
   </tbody></table></div>`;
 }
