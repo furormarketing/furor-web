@@ -468,7 +468,6 @@ function vVisitas(){
   const nombres=[...new Set(D.fin_visitas.map(v=>v.filmaker).filter(Boolean))];
   const activos=D.fin_cuentas.filter(c=>c.activo).sort((a,b)=>a.negocio.localeCompare(b.negocio));
   // visitas que el equipo agendó en la Agenda este mes y todavía no están acá
-  const ag=(S.eventos||[]).filter(e=>e.tipo==="Visita"&&ym(e.fecha)===m&&!list.some(v=>v.evento_id===e.id||(v.fecha===e.fecha&&cuentaDeCliente(e.cliente_id)&&v.cuenta_id===cuentaDeCliente(e.cliente_id)?.id)));
   return `<div class="toolbar"><span class="s">Producciones con clientes: cuántas visitas, cuándo, y cuánto se le paga al filmaker. El pago a la modelo lo abona el cliente: queda solo como registro y no cuenta como gasto.</span></div>
   <form class="vadd card" onsubmit="DIR.nuevaVisita(event)">
     <b>Agregar visita</b>
@@ -477,7 +476,6 @@ function vVisitas(){
     <label class="s" style="display:flex;align-items:center;gap:6px">Visitas <input id="nvN" class="inl dia" type="number" min="1" max="12" value="${D.nv.n||1}" onchange="DIR._nv('n',+this.value)"></label>
     <button class="btn pri">${icon("plus")}Agregar</button>
   </form>
-  ${ag.length?`<div class="card vag"><b>${icon("cal")} Agendadas por el equipo en la Agenda</b>${ag.map(e=>`<div class="row"><div class="main"><div class="t">${esc(e.titulo)}</div><div class="s">${fmtDate(e.fecha)}${e.hora?" · "+String(e.hora).slice(0,5)+" hs":""}</div></div><button class="btn sm pri" onclick="DIR.desdeAgenda('${e.id}')">${icon("plus")}Sumar</button></div>`).join("")}</div>`:""}
   <datalist id="dlFilm">${nombres.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
   <div class="table-wrap"><table class="rtable vtbl"><thead><tr><th>Cliente</th><th>Visitas</th><th>Fecha</th><th>Filmaker</th><th class="num">Pago filmaker</th><th class="num">Modelo (cliente)</th><th>Pago</th><th></th></tr></thead><tbody>
   ${list.map(v=>`<tr>
