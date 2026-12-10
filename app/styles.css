@@ -1658,3 +1658,12 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
   .sim-cmp{grid-template-columns:1fr}
   .dt{flex-wrap:wrap;justify-content:flex-end}
 }
+/* promos recomendadas */
+.rec-h{margin:18px 0 2px}.rec-h h4{margin:0;font-size:14.5px}.rec-h .s{font-size:12px}
+.rec{border:1px dashed var(--brand-line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.rec-tag{font-size:11.5px;font-weight:700;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.rec-tag.up{background:var(--ok-soft);color:var(--ok)}
+.rec-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:8px}
+.rec-row .btn{flex-shrink:0}
+.rec-why{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
+@media (max-width:900px){.rec-row{flex-direction:column;align-items:stretch}.rec-row .btn{justify-content:center}.promo-t{flex-wrap:wrap}}

@@ -1147,9 +1147,46 @@ function calcPromo(p){
 }
 const descTxt = p => p.tipo==="fijo" ? "Precio fijo "+money(p.valor) : p.tipo==="$" ? money(p.valor)+" off" : (Number(p.valor)||0)+"% off";
 const durTxt = n => !Number(n)?"siempre":Number(n)===1?"el primer mes":`los ${n} primeros meses`;
+const durP = p => p.adel&&Number(p.meses)>1 ? `pagando ${p.meses} meses juntos` : durTxt(p.meses);
+
+/* Recomendaciones: se arman con los honorarios y costos cargados; nunca bajan del margen mínimo */
+const REC_MIN=60;
+function recomendaciones(){
+  const hs=sims("honorario").filter(h=>Number(h.datos?.precio)>0).sort((a,b)=>a.datos.precio-b.datos.precio);
+  if(!hs.length) return [];
+  const B=hs[0], E=hs.length>1?hs[1]:null, out=[];
+  out.push({nombre:"Vuelta de prospecto viejo",tag:"Prospectos viejos",d:{hon:B.id,tipo:"%",valor:20,meses:2,para:"Prospectos viejos"},
+    why:k=>`Para los que preguntaron y no cerraron. Bajás la barrera de entrada sin tocar el precio de lista, y en el mes 3 vuelve a ${money(k.precio)}. Dejás de ganar ${money(k.pierde*2)} en total.`});
+  out.push({nombre:"Trimestre por adelantado",tag:"Clientes nuevos y actuales",d:{hon:B.id,tipo:"%",valor:10,meses:3,adel:true,para:"Clientes nuevos y actuales"},
+    why:()=>`Cobrás 3 meses de una y asegurás que el cliente se quede. Es el descuento por pagar más meses que tenías pensado.`});
+  const S6=E||B;
+  out.push({nombre:"Semestre "+S6.nombre.replace(/^Sistema\s+/i,""),tag:"Clientes que ya confían",d:{hon:S6.id,tipo:"%",valor:15,meses:6,adel:true,para:"Clientes que ya confían"},
+    why:()=>`Más descuento a cambio de más compromiso. Te asegura medio año de un cliente de ${S6.nombre.replace(/^Sistema\s+/i,"")}.`});
+  if(E){
+    const fijo=Math.round((Number(B.datos.precio)+Number(E.datos.precio))/2/10000)*10000;
+    const qB=Number(B.datos.precio)-costoH(B.datos);
+    out.push({nombre:"Subí a "+E.nombre.replace(/^Sistema\s+/i,""),tag:"Te deja más plata",up:true,d:{hon:E.id,tipo:"fijo",valor:fijo,meses:3,para:"Clientes que hoy están en "+B.nombre.replace(/^Sistema\s+/i,"")},
+      why:k=>{ const dif=k.quedaCon-qB; return `Para clientes que hoy están en ${B.nombre.replace(/^Sistema\s+/i,"")}: `+(dif>0?`con la promo te queda <b>${money(dif)} más por mes</b> que ahora`:`te queda ${money(Math.abs(dif))} menos por mes que ahora, pero suben de sistema`)+`, y en el mes 4 pasan a ${money(k.precio)}.`; }});
+  }
+  const usadas=new Set(sims("promo").map(x=>String(x.nombre).trim().toLowerCase()));
+  return out.map(r=>{ const k=calcPromo(r.d); return Object.assign(r,{k}); })
+    .filter(r=>r.k.conP>0 && r.k.mgCon*100>=REC_MIN && !usadas.has(r.nombre.toLowerCase()));
+}
+function bloqueRec(){
+  const rs=recomendaciones(); D._rec=rs;
+  if(!rs.length) return "";
+  return `<div class="rec-h"><h4>Recomendadas para vos</h4><div class="s">calculadas con tus honorarios y costos · ninguna baja de ${REC_MIN}% de margen</div></div>
+  ${rs.map((r,i)=>{ const k=r.k, d=r.d; return `<div class="rec">
+    <div class="promo-t"><b>${esc2(r.nombre)}</b><span class="rec-tag ${r.up?"up":""}">${esc2(r.tag)}</span></div>
+    <div class="promo-d"><b>${descTxt(d)}</b> ${durP(d)} · ${esc2(k.h.nombre)}</div>
+    <div class="rec-row"><div><div class="promo-p"><s>${money(k.precio)}</s> <b>${money(k.conP)}</b>${d.adel?` <span class="s">/mes · ${money(k.conP*d.meses)} ${d.meses===3?"el trimestre":"en total"}</span>`:""}</div>
+      <div class="promo-q">Te queda <b>${money(k.quedaCon)}</b> por cliente <span class="s">· ${pct(k.mgCon)}</span></div></div>
+      <button class="btn sm" onclick="DIR._recUsar(${i})">Usar esta promo</button></div>
+    <div class="rec-why">${r.why(k)}</div></div>`; }).join("")}`;
+}
 function msgPromoDef(p,k){
   const hn=k.h?k.h.nombre:"el servicio";
-  return `Hola {nombre}! 👋 ¿Cómo va todo con {negocio}?\nTe escribo porque abrimos una promo: ${descTxt(p)} ${durTxt(p.meses)} en ${hn}: ${money(k.conP)}/mes${k.meses?`. Después, ${money(k.precio)}`:""}.${p.vence?`\nEs hasta el ${fechaAr(p.vence)}.`:""} ¿Te paso los detalles?`;
+  return `Hola {nombre}! 👋 ¿Cómo va todo con {negocio}?\nTe escribo porque abrimos una promo: ${p.tipo==="fijo"?`${hn} a ${money(k.conP)}/mes ${durP(p)}`:`${descTxt(p)} ${durP(p)} en ${hn}: ${money(k.conP)}/mes`}${k.meses?`. Después, ${money(k.precio)}`:""}.${p.vence?`\nEs hasta el ${fechaAr(p.vence)}.`:""} ¿Te paso los detalles?`;
 }
 function vSimPromo(){
   const ls=sims("promo"), hs=sims("honorario");
@@ -1160,11 +1197,12 @@ function vSimPromo(){
       <section class="card"><div class="sim-h"><h3 class="sim-t">Mis promociones</h3><button class="btn sm pri" onclick="DIR._promoNueva()">${icon("plus")}Nueva promo</button></div>
         ${ls.length?ls.map(x=>{ const d=x.datos||{}, k=calcPromo(d); return `<div class="promo-c ${x.id===(p&&p.id)?"sel":""} ${d.estado==="Pausada"?"paus":""}" onclick="DIR._promoSel('${x.id}')" role="button" tabindex="0">
           <div class="promo-t"><b>${esc2(x.nombre||"Promo")}</b><button type="button" class="promo-st ${d.estado==="Pausada"?"off":"on"}" onclick="event.stopPropagation();DIR._promoEst('${x.id}')" title="Cambiar estado">${d.estado==="Pausada"?"Pausada":"Activa"}</button></div>
-          <div class="promo-d"><b>${descTxt(d)}</b> ${durTxt(d.meses)} · ${esc2(k.h?k.h.nombre:"sin honorario")}</div>
+          <div class="promo-d"><b>${descTxt(d)}</b> ${durP(d)} · ${esc2(k.h?k.h.nombre:"sin honorario")}</div>
           ${d.para||d.vence?`<div class="s">${d.para?"Para: "+esc2(d.para):""}${d.para&&d.vence?" · ":""}${d.vence?"vence "+fechaAr(d.vence):""}</div>`:""}
           <div class="promo-p"><s>${money(k.precio)}</s> <b>${money(k.conP)}</b></div>
           <div class="promo-q ${k.quedaCon<0?"neg":""}">Te queda por cliente: <b>${money(k.quedaCon)}</b>${k.quedaCon<0?" · no cubre el costo":""}</div></div>`; }).join("")
           :`<div class="s" style="padding:6px 0">Todavía no armaste promociones.</div>`}
+        ${bloqueRec()}
       </section>
       ${p?`<section class="card"><div class="sim-h"><h3 class="sim-t">Mensaje de la promo</h3></div>
         <textarea class="fdm-msg" id="pmMsg" rows="6" onchange="DIR._promoCampo('${p.id}','msg',this.value)">${esc2((p.datos||{}).msg||msgPromoDef(p.datos||{},calcPromo(p.datos||{})))}</textarea>
@@ -1184,7 +1222,7 @@ function cardPromo(p,hs){
         <small class="s">Costo operativo ${money(k.costo)} por cliente</small></label>
       <div class="f full"><span>Descuento</span><div class="sim-desc">${seg("tipo",[["%","%"],["$","$"],["fijo","Precio fijo"]],d.tipo||"%")}
         <label class="inl-m">${d.tipo==="%"||!d.tipo?"":"<span>$</span>"}<input class="inl num" ${d.tipo==="%"||!d.tipo?'inputmode="decimal"':MONTO_IN} id="pm-val" aria-label="Valor del descuento" value="${d.tipo==="%"||!d.tipo?(d.valor??""):montoVal(d.valor)}" onchange="DIR._promoCampo('${p.id}','valor',${d.tipo==="%"||!d.tipo?"parseFloat(String(this.value).replace(',','.'))||0":"parseMonto(this.value)"})">${d.tipo==="%"||!d.tipo?"<span>%</span>":""}</label></div></div>
-      <div class="f full"><span>Durante</span>${seg("meses",[[1,"1 mes"],[3,"3 meses"],[6,"6 meses"],[0,"Siempre"]],d.meses??3)}</div>
+      <div class="f full"><span>Durante</span>${seg("meses",[[1,"1 mes"],[2,"2 meses"],[3,"3 meses"],[6,"6 meses"],[0,"Siempre"]],d.meses??3)}</div>
       <label class="f" for="pmP">Para quién<input type="text" id="pmP" value="${esc2(d.para||"")}" placeholder="Prospectos viejos" onchange="DIR._promoCampo('${p.id}','para',this.value)"></label>
       <label class="f" for="pmV">Vence<input type="date" id="pmV" value="${esc2(d.vence||"")}" onchange="DIR._promoCampo('${p.id}','vence',this.value)"></label>
     </div>
@@ -1233,6 +1271,11 @@ const SIM = {
     if(r){ D.promoSel=r.id; render(); }
   },
   _promoSel(id){ D.promoSel=id; render(); },
+  async _recUsar(i){
+    const r=(D._rec||[])[i]; if(!r) return;
+    const r2=await crearSim("promo",r.nombre,Object.assign({vence:"",estado:"Pausada",minMargen:REC_MIN,msg:""},JSON.parse(JSON.stringify(r.d))));
+    if(r2){ D.promoSel=r2.id; render(); toast("Agregada a tus promociones (pausada)"); }
+  },
   _promoEst(id){ const s=simDe(id); if(!s) return; s.datos.estado=s.datos.estado==="Pausada"?"Activa":"Pausada"; guardarSim(s,true); render(); },
   _promoCampo(id,k,v){ const s=simDe(id); if(!s) return; s.datos=s.datos||{}; s.datos[k]=v; if(k==="tipo") s.datos.valor=v==="%"?20:0; guardarSim(s); rs(); },
   async _promoCopiar(){ const t=v("pmMsg"); try{ await navigator.clipboard.writeText(t); }catch(e){ const ta=$("#pmMsg"); ta.select(); document.execCommand("copy"); } toast("Mensaje copiado"); }
