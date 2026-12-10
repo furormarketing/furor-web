@@ -1372,7 +1372,7 @@ function vDireccion(){
   if(window.DIR) return DIR.vista();
   if(!_dirCargando){
     _dirCargando=true;
-    const sc=document.createElement("script"); sc.src="direccion.js?v=56"; sc.onload=()=>render();
+    const sc=document.createElement("script"); sc.src="direccion.js?v=57"; sc.onload=()=>render();
     sc.onerror=()=>{ _dirCargando=false; toast("No se pudo abrir Dirección. Revisá la conexión."); };
     document.body.appendChild(sc);
   }
@@ -1805,7 +1805,7 @@ async function savePublicado(e,id){
 
 /* ---------- Modales y formularios ---------- */
 function openModal(html){
-  $("#modal").innerHTML=html; const bg=$("#modalBg"); bg.classList.add("open"); bg.scrollTop=0; document.body.classList.add("modal-open");
+  $("#modal").className="modal"; $("#modal").innerHTML=html; const bg=$("#modalBg"); bg.classList.add("open"); bg.scrollTop=0; document.body.classList.add("modal-open");
   // en el celular no se abre el teclado solo: eso hacía saltar la pantalla al abrir un formulario
   if(!S.mobile){ const f=$("#modal input:not([type=checkbox]):not([disabled]), #modal select, #modal textarea"); if(f) f.focus(); }
 }

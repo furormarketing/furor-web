@@ -5,9 +5,9 @@
    La base de datos rechaza estas tablas para cualquier otro usuario.
    ========================================================= */
 (function(){
-const FT = ["fin_cuentas","fin_cobros","fin_gastos","fin_equipo","fin_campanas","fin_visitas","fin_notas"];
+const FT = ["fin_cuentas","fin_cobros","fin_gastos","fin_equipo","fin_campanas","fin_visitas","fin_notas","fin_sims"];
 const D = { loaded:false, loading:false, tab:"resumen", sub:"mes", mes:today().slice(0,7), anual:false,
-  fin_cuentas:[], fin_cobros:[], fin_gastos:[], fin_equipo:[], fin_campanas:[], fin_visitas:[], fin_notas:[], q:"", nv:{cuenta:"",n:1} };
+  fin_cuentas:[], fin_cobros:[], fin_gastos:[], fin_equipo:[], fin_campanas:[], fin_visitas:[], fin_notas:[], fin_sims:[], q:"", nv:{cuenta:"",n:1} };
 const CAT_G = ["Publicidad","Software","IA","Producción","Marketing","Oficina","Impuestos","Otros"];
 const CONC_E = ["Sueldo","Comisión","Pago por trabajo","Adelanto","Bono","Retiro"];
 const MES_L = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -29,7 +29,7 @@ async function cargar(){
   D.fin_cuentas.sort((a,b)=>a.negocio.localeCompare(b.negocio));
   D.loaded=true; D.loading=false;
   const ch=sb.channel("furor-dir");
-  FT.forEach(t=>ch.on("postgres_changes",{event:"*",schema:"public",table:t},p=>{
+  FT.filter(t=>t!=="fin_sims").forEach(t=>ch.on("postgres_changes",{event:"*",schema:"public",table:t},p=>{
     const arr=D[t];
     if(p.eventType==="DELETE"){ D[t]=arr.filter(r=>r.id!==p.old.id); }
     else { const i=arr.findIndex(r=>r.id===p.new.id); if(i>=0) arr[i]=p.new; else arr.push(p.new); }
@@ -105,8 +105,8 @@ function vista(){
   if(!isAdmin()) return `<div class="card">${emptyMsg("Esta sección es privada.","alert")}</div>`;
   if(!D.loaded){ cargar(); return `<div class="card">${emptyMsg("Cargando Dirección…","clock")}</div>`; }
   syncCuentas();
-  const tabs=[["resumen","Resumen"],["cobros","Cobros"],["visitas","Visitas"],["gastos","Gastos"],["equipo","Equipo"],["comercial","Comercial"]];
-  const body={resumen:vResumen,cobros:vCobros,gastos:vGastos,equipo:vEquipo,comercial:vComercial,visitas:vVisitas}[D.tab]();
+  const tabs=[["resumen","Resumen"],["cobros","Cobros"],["visitas","Visitas"],["gastos","Gastos"],["equipo","Equipo"],["comercial","Comercial"],["simulador","Simulador"]];
+  const body={resumen:vResumen,cobros:vCobros,gastos:vGastos,equipo:vEquipo,comercial:vComercial,visitas:vVisitas,simulador:vSimulador}[D.tab]();
   return `<div class="dir">
     <div class="dir-head"><div><div class="eyebrow">${icon("lock")} Privado · solo vos</div><h1>Dirección</h1></div>
       <div class="mes-sel"><button class="btn" onclick="DIR.mes(-1)" aria-label="Mes anterior">‹</button><b>${mesLabel(D.mes)}</b><button class="btn" onclick="DIR.mes(1)" aria-label="Mes siguiente">›</button></div></div>
@@ -253,12 +253,12 @@ function deudas(){
   return Object.values(by).map(g=>(g.items.sort((a,b)=>String(a.x.fecha).localeCompare(String(b.x.fecha))),g)).sort((a,b)=>b.total-a.total);
 }
 function bloqueDeudas(){
-  const ds=deudas(), tot=ds.reduce((a,g)=>a+g.total,0);
+  const ds=deudas(), tot=ds.reduce((a,g)=>a+g.total,0); D._deu=ds;
   if(!ds.length) return `<div class="rs-ok">${icon("ok")}Nadie debe meses anteriores</div>`;
   return `<div class="dtot"><span>Total adeudado · ${ds.length} cliente${ds.length>1?"s":""}</span><b>${money(tot)}</b></div>
-  <div class="dlist">${(D.deuAll?ds:ds.slice(0,5)).map(g=>`<div class="drow"><div class="dn">${esc(g.nombre)}</div>
+  <div class="dlist">${(D.deuAll?ds:ds.slice(0,5)).map((g,gi)=>`<div class="drow"><div class="dn">${esc(g.nombre)}</div>
     <div class="dm">${g.items.map(({x,r})=>`<button type="button" class="dchip" onclick="DIR.deudaAcc('${x.id}')" title="Cobrado o ya no se cobra">${MES_C[Number(String(x.fecha).slice(5,7))-1]} ${money(r)}${x.estado==="Parcial"?" · resta":""}</button>`).join("")}</div>
-    <div class="dt"><b>${money(g.total)}</b>${g.cid?`<button class="btn sm wa ic" onclick="DIR.recordar('${g.cid}','${g.items[0].x.fecha}',${g.total})" title="Recordar por WhatsApp" aria-label="Recordar por WhatsApp">${icon("wa")}</button>`:""}</div></div>`).join("")}</div>${ds.length>5?`<button class="linkbtn rs-more" onclick="DIR._deuAll()">${D.deuAll?"Ver menos":`Ver los ${ds.length} clientes`}</button>`:""}
+    <div class="dt"><b>${money(g.total)}</b><button class="btn sm" onclick="DIR.aviso(${gi})" title="Generar aviso de deuda">${icon("file")}Generar aviso</button></div></div>`).join("")}</div>${ds.length>5?`<button class="linkbtn rs-more" onclick="DIR._deuAll()">${D.deuAll?"Ver menos":`Ver los ${ds.length} clientes`}</button>`:""}
 `;
 }
 function deudaAcc(id){
@@ -384,7 +384,7 @@ function vCobros(){
   ${list.map(c=>{ const cu=cuenta(c.cuenta_id); const late=c.estado==="Pendiente"&&c.fecha<today(); return `<tr>
     <td class="rt-fecha">${fmtDate(c.fecha)}</td><td class="rt-cli"><b>${esc(cu?cu.negocio:c.titular)}</b><div class="s">${esc(c.titular||cu?.titular||"")}${cu&&incluyeTxt(cu)?" · "+esc(incluyeTxt(cu)):""}</div></td><td class="num" data-l="Monto">${inlMonto("fin_cobros",c.id,"monto",c.monto)}</td>
     <td data-l="Estado" class="rt-full">${segEstado(c.id,c.estado,late)}</td><td class="rt-full"><input class="inl obs" type="text" maxlength="60" aria-label="Observaciones" value="${esc(c.obs||"")}" onkeydown="if(event.key==='Enter')this.blur()" onchange="DIR.campo('fin_cobros','${c.id}','obs',this.value.trim())"></td>
-    <td class="acts-td"><button class="btn sm ghost ic" onclick="DIR.formCobro('${c.id}')" title="Más opciones" aria-label="Editar">${icon("edit")}</button></td></tr>`; }).join("")
+    <td class="acts-td"><button class="btn sm rec-btn" onclick="DIR.recibo('${c.id}')" title="Generar recibo">${icon("file")}Recibo</button><button class="btn sm ghost ic" onclick="DIR.formCobro('${c.id}')" title="Más opciones" aria-label="Editar">${icon("edit")}</button></td></tr>`; }).join("")
    || `<tr><td colspan="6">${emptyMsg("Sin cobros registrados en este mes.","file")}</td></tr>`}
   </tbody></table></div>`;
 }
@@ -757,6 +757,487 @@ function borrar(t,id){
   openModal(`<h2>¿Borrar este registro?</h2><p>No se puede deshacer.</p><div class="form"><div class="actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" style="background:var(--danger);border-color:var(--danger)" onclick="DIR._del('${t}','${id}')">Borrar</button></div></div>`);
 }
 
+/* =====================================================================
+   RECIBOS, AVISOS DE DEUDA Y SIMULADOR  (solo Dirección / admin)
+   ===================================================================== */
+const MEDIOS = ["Transferencia","Efectivo"];
+const pad5 = n => String(n).padStart(5,"0");
+const nroRecibo = n => n ? "0001-"+pad5(n) : "0001-·····";
+const nroAviso  = n => n ? "A-"+String(n).padStart(4,"0") : "A-····";
+const fechaAr = f => { const d=parseYmd(String(f).slice(0,10)); return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(); };
+const periodoDe = f => { const d=parseYmd(String(f).slice(0,10)); return MES_L[d.getMonth()]+" "+d.getFullYear(); };
+const esc2 = s => esc(String(s??""));
+
+/* Monto en letras (pesos) */
+function enLetras(n){
+  n=Math.round(Math.abs(Number(n)||0)); if(!n) return "cero";
+  const U=["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+  const DE=["","","","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"];
+  const CE=["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"];
+  const dos=x=> x<30?U[x]:DE[Math.floor(x/10)]+(x%10?" y "+U[x%10]:"");
+  const tres=x=> x===100?"cien":[CE[Math.floor(x/100)],dos(x%100)].filter(Boolean).join(" ");
+  const apoc=s=> s.replace(/veintiuno$/,"veintiún").replace(/uno$/,"un");
+  const mill=Math.floor(n/1e6), mil=Math.floor(n%1e6/1000), r=n%1000, out=[];
+  if(mill) out.push(mill===1?"un millón":apoc(tres(mill))+" millones");
+  if(mil) out.push(mil===1?"mil":apoc(tres(mil))+" mil");
+  if(r) out.push(tres(r));
+  return out.join(" ");
+}
+const montoLetras = n => { const s=enLetras(n); return "Pesos "+s; };
+
+/* Firma: el archivo está cifrado en la app y la clave vive en la base (solo admin). */
+let _firma=null;
+async function firmaURL(){
+  if(_firma!==null) return _firma;
+  try{
+    const { data } = await sb.from("fin_config").select("valor").eq("clave","firma_key").limit(1);
+    const key=Array.isArray(data)?data[0]?.valor:data?.valor;
+    if(!key){ _firma=""; return _firma; }
+    const buf=new Uint8Array(await (await fetch("img/firma.bin",{cache:"force-cache"})).arrayBuffer());
+    const out=new Uint8Array(buf.length), enc=new TextEncoder();
+    for(let i=0;i<buf.length;i+=32){
+      const ks=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(key+":"+(i/32))));
+      for(let j=0;j<32&&i+j<buf.length;j++) out[i+j]=buf[i+j]^ks[j];
+    }
+    _firma=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>res(""); fr.readAsDataURL(new Blob([out],{type:"image/png"})); });
+  }catch(e){ _firma=""; }
+  return _firma;
+}
+async function siguienteNro(tipo){
+  const { data, error } = await sb.rpc("siguiente_nro",{tipo});
+  if(error) throw error;
+  const n=typeof data==="number"?data:Number(Array.isArray(data)?data[0]:data);
+  if(!n||isNaN(n)) throw new Error("sin número");
+  return n;
+}
+
+/* ---------- documento (mismo diseño para recibo y aviso) ---------- */
+function docHead(titulo,sub){
+  return `<div class="fd-h"><img src="img/logo-furor.png" alt="Furor Marketing" class="fd-logo"><div class="fd-tit"><div>${titulo}</div><span>${sub}</span></div></div>`;
+}
+function docFirma(f){
+  return `<div class="fd-firma"><div>${f?`<img src="${f}" alt="">`:`<i></i>`}<p>Marcelo Carrizo</p><small>Furor Marketing M.C</small></div></div>`;
+}
+function docRecibo(o){
+  return `<div class="fdoc" id="fdoc">${docHead("RECIBO","N° "+nroRecibo(o.nro||o.prox))}
+  <div class="fd-b">
+    <div class="fd-row fd-mut"><span>Furor Marketing M.C · Tucumán</span><span>Fecha: ${fechaAr(o.fecha)}</span></div>
+    <div class="fd-mut fd-l">Recibí de</div><div class="fd-who">${esc2(o.negocio)}${o.titular&&o.titular!==o.negocio?" · "+esc2(o.titular):""}</div>
+    <div class="fd-mut fd-l">La suma de</div><div class="fd-monto">${money(o.monto)}</div><div class="fd-mut">${montoLetras(o.monto)}</div>
+    ${o.resta>0?`<div class="fd-parc"><b>Pago parcial</b> · total ${money(o.total)} · saldo pendiente <b>${money(o.resta)}</b></div>`:""}
+    <div class="fd-det"><span class="fd-mut">Concepto</span><span>Servicios profesionales de marketing digital y publicidad</span>
+      <span class="fd-mut">Período</span><span>${esc2(o.periodo)}</span>
+      <span class="fd-mut">Medio de pago</span><span>${esc2(o.medio||"Transferencia")}</span></div>
+    ${docFirma(o.firma)}
+  </div>
+  <div class="fd-pie">Documento no válido como factura. El presente recibo solo acredita la recepción del pago.</div></div>`;
+}
+function docAviso(o){
+  const cierre=o.tono==="cierre";
+  return `<div class="fdoc" id="fdoc">${docHead("AVISO DE DEUDA","N° "+nroAviso(o.nro||o.prox)+" · "+fechaAr(o.fecha))}
+  <div class="fd-b">
+    <div class="fd-mut fd-l" style="margin-top:0">Señor/a</div><div class="fd-who">${esc2(o.negocio)}${o.titular&&o.titular!==o.negocio?" · "+esc2(o.titular):""}</div>
+    <p>Le informamos que su cuenta con <b>Furor Marketing M.C</b> presenta el siguiente saldo pendiente por servicios profesionales de marketing digital y publicidad:</p>
+    <table class="fd-tab"><tr><th>Período</th><th>Vencimiento</th><th>Importe</th></tr>
+      ${o.items.map(i=>`<tr><td>${esc2(i.periodo)}</td><td>${fechaAr(i.venc)}</td><td>${money(i.importe)}</td></tr>`).join("")}
+      <tr class="fd-tot"><td>Total adeudado</td><td></td><td>${money(o.total)}</td></tr></table>
+    <p>${cierre?"Con la cancelación del saldo se completa el cierre administrativo de la cuenta y se da por finalizada la relación comercial.":"Le solicitamos regularizar el saldo a la brevedad para mantener su cuenta al día. Ante cualquier consulta, quedamos a disposición."}</p>
+    <div class="fd-pago"><b>Formas de pago:</b> transferencia · efectivo</div>
+    ${docFirma(o.firma)}
+  </div>
+  <div class="fd-pie">Aviso informativo de saldo pendiente. No reemplaza una carta documento ni constituye factura.</div></div>`;
+}
+
+/* ---------- ventana con vista + mensaje + acciones ---------- */
+const DOC={};  // estado de la ventana abierta
+function abrirDoc(){
+  const d=DOC, esRec=d.tipo==="recibo";
+  openModal(`<div class="fdm">
+    <div class="fdm-prev"><div class="fdm-scale" id="fdmScale">${esRec?docRecibo(d):docAviso(d)}</div></div>
+    <div class="fdm-side">
+      <div class="fdm-top"><h2>${esRec?"Recibo":"Aviso"} · ${esc2(d.negocio)}</h2><button type="button" class="btn ghost ic" onclick="closeModal()" aria-label="Cerrar">✕</button></div>
+      ${esRec?`<div class="fdm-lab">Medio de pago</div><div class="seg fdm-seg">${MEDIOS.map(m=>`<button type="button" class="${(d.medio||"Transferencia")===m?"on":""}" onclick="DIR._docMedio('${m}')">${m}</button>`).join("")}</div>`
+             :`<div class="fdm-lab">Tono</div><div class="seg fdm-seg"><button type="button" class="${d.tono!=="cierre"?"on":""}" onclick="DIR._docTono('rec')">Recordatorio</button><button type="button" class="${d.tono==="cierre"?"on":""}" onclick="DIR._docTono('cierre')">Cierre de cuenta</button></div>`}
+      <label class="fdm-lab" for="fdmMsg">Mensaje <span>(lo podés editar)</span></label>
+      <textarea id="fdmMsg" class="fdm-msg" rows="6">${esc2(d.msg)}</textarea>
+      <div class="fdm-lab">¿Qué querés hacer?</div>
+      <div class="fdm-acts">
+        <button type="button" class="btn" onclick="DIR._docAcc('copiar')">${icon("copy")}Copiar mensaje</button>
+        <button type="button" class="btn" onclick="DIR._docAcc('pdf')">${icon("download")}Descargar PDF</button>
+        <button type="button" class="btn" onclick="DIR._docAcc('img')">${icon("image")}Descargar imagen</button>
+        <button type="button" class="btn wa" onclick="DIR._docAcc('wa')">${icon("wa")}Enviar por WhatsApp</button>
+      </div>
+    </div></div>`);
+  $("#modal").classList.add("wide");
+  ajustarEscala();
+  if(d.firma===undefined || d.firma===null){ firmaURL().then(f=>{ d.firma=f; refrescarDoc(); }); }
+  if(!d.nro && !d.prox){
+    // número tentativo (el siguiente de la serie); se confirma recién al descargar o enviar
+    sb.from("fin_config").select("valor").eq("clave","seq_"+d.tipo).limit(1).then(({data})=>{
+      const cur=Number((Array.isArray(data)?data[0]:data)?.valor); if(isNaN(cur)||DOC!==d||d.nro) return;
+      d.prox=cur+1; const ta=$("#fdmMsg");
+      if(ta){ ta.value=ta.value.replace(/0001-·····/g,nroRecibo(d.prox)); d.msg=ta.value; }
+      refrescarDoc();
+    });
+  }
+}
+function refrescarDoc(){
+  const box=$("#fdmScale"); if(!box) return;
+  box.innerHTML = DOC.tipo==="recibo" ? docRecibo(DOC) : docAviso(DOC);
+  ajustarEscala();
+}
+function ajustarEscala(){
+  const box=$("#fdmScale"), doc=$("#fdoc"); if(!box||!doc) return;
+  const w=box.parentElement.clientWidth, s=Math.min(1, w/560);
+  doc.style.transform = s<1 ? `scale(${s})` : "";
+  doc.style.transformOrigin="top left";
+  requestAnimationFrame(()=>{ box.style.height = (doc.offsetHeight*s)+"px"; });
+}
+window.addEventListener("resize",()=>{ if($("#fdoc")) ajustarEscala(); });
+
+function cargarScript(src){
+  return new Promise((ok,mal)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok();
+    const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=()=>mal(new Error("No se pudo cargar "+src)); document.head.appendChild(s); });
+}
+async function capturar(){
+  await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+  const orig=$("#fdoc"); const holder=document.createElement("div");
+  holder.style.cssText="position:fixed;left:-10000px;top:0;width:560px;background:#fff";
+  const clon=orig.cloneNode(true); clon.style.transform=""; clon.removeAttribute("id"); holder.appendChild(clon); document.body.appendChild(holder);
+  await Promise.all([...clon.querySelectorAll("img")].map(im=>im.complete?null:new Promise(r=>{ im.onload=im.onerror=r; })));
+  try{ return await window.html2canvas(clon,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false}); }
+  finally{ holder.remove(); }
+}
+async function hacerPDF(canvas){
+  await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  const { jsPDF } = window.jspdf;
+  const w=canvas.width/2, h=canvas.height/2;
+  const pdf=new jsPDF({unit:"pt",format:[w,h],orientation:h>=w?"portrait":"landscape"});
+  pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",0,0,w,h);
+  return pdf.output("blob");
+}
+function bajar(blob,nombre){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
+const nombreArchivo = ext => (DOC.tipo==="recibo"?"Recibo-"+nroRecibo(DOC.nro):"Aviso-"+nroAviso(DOC.nro))+"-"+String(DOC.negocio||"").replace(/[^\wÁÉÍÓÚáéíóúñÑ]+/g,"-").replace(/^-|-$/g,"")+"."+ext;
+
+async function asegurarNumero(){
+  if(DOC.nro) return true;
+  try{
+    const n=await siguienteNro(DOC.tipo);
+    DOC.nro=n;
+    if(DOC.tipo==="recibo" && DOC.cobroId){
+      const hoy=DOC.fecha;
+      await sb.from("fin_cobros").update({recibo_nro:n,recibo_fecha:hoy}).eq("id",DOC.cobroId);
+      const c=D.fin_cobros.find(x=>x.id===DOC.cobroId); if(c){ c.recibo_nro=n; c.recibo_fecha=hoy; }
+    }
+    DOC.msg=($("#fdmMsg")?.value)||DOC.msg;
+    if(DOC.tipo==="recibo"){ DOC.msg=DOC.msg.replace(/0001-·····/g,nroRecibo(n)); if(DOC.prox&&DOC.prox!==n) DOC.msg=DOC.msg.split(nroRecibo(DOC.prox)).join(nroRecibo(n)); }
+    refrescarDoc(); const ta=$("#fdmMsg"); if(ta) ta.value=DOC.msg;
+    return true;
+  }catch(e){ toast("No se pudo numerar el documento. Probá de nuevo."); return false; }
+}
+async function docAcc(acc){
+  const msg=($("#fdmMsg")?.value)||DOC.msg; DOC.msg=msg;
+  if(acc==="copiar"){
+    try{ await navigator.clipboard.writeText(msg); toast("Mensaje copiado"); }
+    catch(e){ const ta=$("#fdmMsg"); ta.select(); document.execCommand("copy"); toast("Mensaje copiado"); }
+    return;
+  }
+  if(!(await asegurarNumero())) return;
+  toast("Generando…");
+  let canvas;
+  try{ canvas=await capturar(); }catch(e){ toast("No se pudo generar: "+(e.message||e)); return; }
+  if(acc==="img"){ canvas.toBlob(b=>{ bajar(b,nombreArchivo("png")); toast("Imagen descargada"); },"image/png"); return; }
+  const pdf=await hacerPDF(canvas);
+  if(acc==="pdf"){ bajar(pdf,nombreArchivo("pdf")); toast("PDF descargado"); return; }
+  // WhatsApp: en el celular se comparte el PDF directo; en la compu se descarga y se abre el chat.
+  const file=new File([pdf],nombreArchivo("pdf"),{type:"application/pdf"});
+  if(S.mobile && navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],text:msg}); return; }catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  bajar(pdf,nombreArchivo("pdf"));
+  const n=waNumber(DOC.wa||"");
+  window.open(`https://wa.me/${n||""}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
+  toast("PDF descargado: adjuntalo en el chat");
+}
+
+/* ---------- RECIBO ---------- */
+function datosCobro(c){
+  const cu=cuenta(c.cuenta_id)||{}; const cl=(S.clientes||[]).find(x=>x.id===cu.cliente_id)||{};
+  return {cu,cl,negocio:cu.negocio||c.titular||"Cliente",titular:c.titular||cu.titular||""};
+}
+function msgRecibo(o){
+  const nom=String(o.titular||"").split(" ")[0]||"";
+  return `Hola${nom?" "+nom:""}! Te adjuntamos el recibo N° ${nroRecibo(o.nro||o.prox)} por ${money(o.monto)}, correspondiente a ${o.periodo.toLowerCase()}.`+
+    (o.resta>0?` Saldo pendiente: ${money(o.resta)}.`:"")+` ¡Gracias!`;
+}
+function recibo(id){
+  const c=D.fin_cobros.find(x=>x.id===id); if(!c) return;
+  if(c.estado==="Pendiente") return pagoParaRecibo(c);
+  mostrarRecibo(c);
+}
+function pagoParaRecibo(c){
+  const {negocio}=datosCobro(c); const late=c.fecha<today();
+  openModal(`<h2>Recibo · ${esc2(negocio)}</h2>
+    <p class="s" style="margin:-4px 0 14px">Este cobro figura ${late?"vencido":"pendiente"}. ¿Cuánto te pagó?</p>
+    <form class="form" onsubmit="DIR._pagoRec(event,'${c.id}')">
+      <label class="f" for="prM">Monto recibido<input ${MONTO_IN} id="prM" required value="${montoVal(Number(c.monto)||0)}"></label>
+      <label class="f" for="prF">Fecha del pago<input type="date" id="prF" required value="${today()}"></label>
+      <div class="f full"><span>Medio de pago</span><div class="seg fdm-seg" id="prMd">${MEDIOS.map((m,i)=>`<button type="button" class="${i===0?"on":""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${m}</button>`).join("")}</div></div>
+      <div class="f full fdm-aviso" id="prRes">Total del mes: <b>${money(c.monto)}</b></div>
+      <div class="actions"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Registrar pago y generar recibo</button></div></div>
+    </form>`);
+  const inp=$("#prM"), res=$("#prRes");
+  const upd=()=>{ const p=parseMonto(inp.value), tot=Number(c.monto)||0;
+    res.innerHTML = p>=tot ? `Queda como <b>Pagado</b>.` : p>0 ? `Queda como <b>Parcial</b> · saldo pendiente <b>${money(tot-p)}</b>` : `Total del mes: <b>${money(tot)}</b>`; };
+  inp.addEventListener("input",upd); upd();
+}
+async function pagoRec(e,id){
+  e.preventDefault();
+  const c=D.fin_cobros.find(x=>x.id===id); if(!c) return;
+  const pago=parseMonto(v("prM")), tot=Number(c.monto)||0;
+  if(!(pago>0)){ toast("Poné el monto que pagó."); return; }
+  const medio=[...document.querySelectorAll("#prMd button")].find(b=>b.classList.contains("on"))?.textContent||"Transferencia";
+  const upd = pago>=tot ? {estado:"Pagado",monto:pago,medio,recibo_fecha:v("prF")}
+                        : {estado:"Parcial",monto:pago,medio,recibo_fecha:v("prF"),obs:((c.obs||"").replace(/\s*·?\s*resta \$\s?[\d.]+/i,"").trim()+(c.obs?" · ":"")+"resta "+pesos(tot-pago)).trim()};
+  const { error } = await sb.from("fin_cobros").update(upd).eq("id",id);
+  if(error){ toast("No se pudo guardar: "+error.message); return; }
+  Object.assign(c,upd); render();
+  mostrarRecibo(c);
+}
+function mostrarRecibo(c){
+  const {negocio,titular,cl}=datosCobro(c);
+  const resta=c.estado==="Parcial"?restaDe(c):0, monto=Number(c.monto)||0;
+  Object.keys(DOC).forEach(k=>delete DOC[k]);
+  Object.assign(DOC,{tipo:"recibo",cobroId:c.id,nro:c.recibo_nro||null,fecha:c.recibo_fecha||today(),negocio,titular,monto,resta,total:monto+resta,
+    periodo:periodoDe(c.fecha),medio:MEDIOS.includes(c.medio)?c.medio:"Transferencia",wa:cl.whatsapp||"",firma:_firma});
+  DOC.msg=msgRecibo(DOC);
+  abrirDoc();
+}
+async function docMedio(m){
+  DOC.medio=m; DOC.msg=($("#fdmMsg")?.value)||DOC.msg;
+  document.querySelectorAll(".fdm-seg button").forEach(b=>b.classList.toggle("on",b.textContent===m));
+  refrescarDoc();
+  if(DOC.cobroId){ const c=D.fin_cobros.find(x=>x.id===DOC.cobroId); if(c&&c.medio!==m){ c.medio=m; sb.from("fin_cobros").update({medio:m}).eq("id",DOC.cobroId).then(()=>{}); } }
+}
+
+/* ---------- AVISO DE DEUDA ---------- */
+function msgAviso(o){
+  const nom=String(o.titular||"").split(" ")[0]||"";
+  const meses=o.items.map(i=>i.periodo.toLowerCase().replace(/ \d{4}$/,""));
+  const anio=o.items.length?o.items[o.items.length-1].periodo.slice(-4):"";
+  const lista=meses.length>1?meses.slice(0,-1).join(", ")+" y "+meses[meses.length-1]:meses[0]||"";
+  const base=`Hola${nom?" "+nom:""}, ¿cómo estás? Te escribimos de Furor Marketing.\n\nTe informamos que en nuestros registros figura un saldo pendiente correspondiente a ${lista} ${anio}, por un total de ${money(o.total)}.\n\n`;
+  return base+(o.tono==="cierre"
+    ? "Con la cancelación de este saldo se completa el cierre administrativo de la cuenta y se da por finalizada la relación comercial.\n\nTe adjuntamos el aviso con el detalle. Quedamos atentos para coordinar el pago. ¡Gracias!"
+    : "Te pedimos regularizarlo a la brevedad para mantener la cuenta al día.\n\nTe adjuntamos el aviso con el detalle. Cualquier consulta, avisanos. ¡Gracias!");
+}
+function aviso(i){
+  const g=(D._deu||[])[i]; if(!g) return;
+  const cu=cuenta(g.cid)||{}; const cl=(S.clientes||[]).find(x=>x.id===cu.cliente_id)||{};
+  const items=g.items.map(({x,r})=>({periodo:periodoDe(x.fecha),venc:x.fecha,importe:r}));
+  Object.keys(DOC).forEach(k=>delete DOC[k]);
+  Object.assign(DOC,{tipo:"aviso",nro:null,fecha:today(),negocio:g.nombre,titular:cu.titular||g.items[0]?.x?.titular||"",items,total:g.total,
+    tono:cu.activo===false||(cu.cliente_id&&cl.estado==="Baja")?"cierre":"rec",wa:cl.whatsapp||"",firma:_firma});
+  DOC.msg=msgAviso(DOC);
+  abrirDoc();
+}
+function docTono(t){
+  DOC.tono=t; DOC.msg=msgAviso(DOC);
+  document.querySelectorAll(".fdm-seg button").forEach((b,i)=>b.classList.toggle("on",(i===1)===(t==="cierre")));
+  const ta=$("#fdmMsg"); if(ta) ta.value=DOC.msg;
+  refrescarDoc();
+}
+
+/* =====================================================================
+   SIMULADOR DE HONORARIOS Y PROMOCIONES
+   ===================================================================== */
+const ITEMS_BASE=["Gestión de Meta Ads","Community manager · feed + historias","Diseño gráfico · placas","Visita · jornada de grabación (filmmaker)","Edición de reels","Herramientas (CapCut, Meta verificado, IA)"];
+const sims = tipo => (D.fin_sims||[]).filter(s=>s.tipo===tipo).sort((a,b)=>(a.orden-b.orden)||String(a.creado).localeCompare(String(b.creado)));
+const simDe = id => (D.fin_sims||[]).find(s=>s.id===id);
+const costoH = d => (d.items||[]).filter(i=>!i.off).reduce((a,i)=>a+(Number(i.c)||0),0);
+const pct = x => isFinite(x)?Math.round(x*100)+"%":"—";
+const _guardT={};
+// render diferido: el cambio llega en el blur; dejamos que el foco se asiente y render() lo restaura por id
+const rs = () => setTimeout(render,0);
+function guardarSim(s,inmediato){
+  s.actualizado=new Date().toISOString();
+  clearTimeout(_guardT[s.id]);
+  const go=async()=>{ const { error } = await sb.from("fin_sims").update({nombre:s.nombre,datos:s.datos,actualizado:s.actualizado}).eq("id",s.id); if(error) toast("No se pudo guardar la simulación."); };
+  if(inmediato) go(); else _guardT[s.id]=setTimeout(go,500);
+}
+async function crearSim(tipo,nombre,datos){
+  const row={tipo,nombre,datos,orden:sims(tipo).length};
+  const { data, error } = await sb.from("fin_sims").insert(row).select().single();
+  if(error){ toast("No se pudo crear: "+error.message); return null; }
+  const r=data&&data.id?data:Object.assign({id:"tmp"+Date.now(),creado:new Date().toISOString()},row);
+  if(!D.fin_sims) D.fin_sims=[];
+  if(!D.fin_sims.some(x=>x.id===r.id)) D.fin_sims.push(r);
+  return r;
+}
+
+function vSimulador(){
+  const t=D.simTab||"hon";
+  return `<div class="toolbar"><div class="seg"><button class="${t==="hon"?"on":""}" onclick="DIR._simTab('hon')">Honorarios</button><button class="${t==="promo"?"on":""}" onclick="DIR._simTab('promo')">Promociones</button></div>
+    <span class="s sim-nota">Solo para probar números · no toca cobros, clientes ni prospectos</span></div>
+    ${t==="hon"?vSimHon():vSimPromo()}`;
+}
+
+/* ---------- Honorarios ---------- */
+function vSimHon(){
+  const ls=sims("honorario");
+  if(!ls.length) return `<section class="card sim-vacio">${emptyMsg("Armá tu primer honorario: qué incluye, cuánto te cuesta y cuánto te queda por cliente.","file")}
+    <div style="text-align:center;margin-top:10px"><button class="btn pri" onclick="DIR._simNueva()">${icon("plus")}Nueva simulación</button></div></section>`;
+  let s=simDe(D.simSel); if(!s||s.tipo!=="honorario"){ s=ls[0]; D.simSel=s.id; }
+  const d=s.datos||{}, costo=costoH(d), precio=Number(d.precio)||0, queda=precio-costo, mg=precio?queda/precio:0;
+  const obj=Number(d.quiero)||50, sugerido=obj<100?Math.ceil(costo/(1-obj/100)/1000)*1000:0;
+  return `<div class="sim-chips">${ls.map(x=>`<button type="button" class="sim-chip ${x.id===s.id?"on":""}" onclick="DIR._simSel('${x.id}')">${esc2(x.nombre||"Sin nombre")}</button>`).join("")}
+    <button type="button" class="sim-chip nueva" onclick="DIR._simNueva()">${icon("plus")}Nueva simulación</button></div>
+  <div class="sim-grid">
+    <section class="card">
+      <div class="sim-h"><input class="sim-nom" id="si-nom" value="${esc2(s.nombre)}" aria-label="Nombre de la simulación" onchange="DIR._simNom('${s.id}',this.value)">
+        <div class="sim-hb"><button class="btn sm ghost" onclick="DIR._simDup('${s.id}')">Duplicar</button><button class="btn sm ghost danger-t" onclick="DIR._simBorrar('${s.id}')">Borrar</button></div></div>
+      <div class="sim-sub">Qué incluye y cuánto te cuesta por cliente, por mes</div>
+      <div class="sim-it sim-ith"><span>Qué incluye</span><span>Costo / mes</span><span></span></div>
+      ${(d.items||[]).map((it,i)=>`<div class="sim-it ${it.off?"off":""}">
+        <input class="sim-in" id="si-n-${i}" value="${esc2(it.n)}" aria-label="Ítem" onchange="DIR._simItem('${s.id}',${i},'n',this.value)" ${it.off?"disabled":""}>
+        <label class="inl-m"><span>$</span><input class="inl num" id="si-c-${i}" ${MONTO_IN} aria-label="Costo" value="${montoVal(Number(it.c)||0)}" onchange="DIR._simItem('${s.id}',${i},'c',parseMonto(this.value))" ${it.off?"disabled":""}></label>
+        <button type="button" class="sim-x" onclick="DIR._simItem('${s.id}',${i},'off',${!it.off})" title="${it.off?"Volver a sumar":"Quitar"}" aria-label="${it.off?"Volver a sumar":"Quitar"}">${it.off?"↺":"✕"}</button></div>`).join("")}
+      <button type="button" class="sim-add" onclick="DIR._simAddItem('${s.id}')">${icon("plus")}Agregar ítem</button>
+      <div class="sim-tot"><span>Costo operativo por cliente</span><b>${money(costo)}</b></div>
+      <div class="sim-tot"><span>Honorario que cobrás</span><label class="inl-m big"><span>$</span><input class="inl num" ${MONTO_IN} id="si-p" aria-label="Honorario" value="${montoVal(precio)}" onchange="DIR._simCampo('${s.id}','precio',parseMonto(this.value))"></label></div>
+      <div class="sim-k2"><div class="sim-k"><span>Te queda limpio por cliente</span><b class="${queda<0?"neg":"pos"}">${money(queda)}</b></div><div class="sim-k"><span>Margen neto</span><b>${precio?pct(mg):"—"}</b></div></div>
+      <div class="sim-quiero">Quiero ganar <input class="inl num pctin" inputmode="numeric" value="${obj}" id="si-q" aria-label="Margen deseado" onchange="DIR._simCampo('${s.id}','quiero',Math.max(0,Math.min(95,parseInt(this.value)||0)))">% → cobrar <b>${costo?money(sugerido):"—"}</b></div>
+    </section>
+    ${cardAumentos(s,costo,precio)}
+  </div>`;
+}
+function cardAumentos(s,costo,precio){
+  const d=s.datos||{}, aum=(d.aumentos||[]).slice().sort((a,b)=>a.mes.localeCompare(b.mes));
+  const infl=Number(d.infl)||0, objM=Number(d.objetivo)||0, ini=today().slice(0,7);
+  const filas=[]; let p=precio;
+  for(let i=0;i<12;i++){
+    const m=addMes(ini,i); const a=aum.filter(x=>x.mes===m);
+    a.forEach(x=>{ p=Math.round(p*(1+(Number(x.pct)||0)/100)/1000)*1000; });
+    const c=costo*Math.pow(1+infl/100,i), q=p-c, mg=p?q/p:0;
+    filas.push({m,p,c,q,mg,a:a.length>0});
+  }
+  return `<section class="card">
+    <div class="sim-h"><h3 class="sim-t">Aumentos programados</h3></div>
+    <div class="sim-sub">Cómo evoluciona lo que te queda por cliente, mes a mes</div>
+    <div class="sim-aum">${aum.map((x,i)=>`<span class="sim-pill">${MES_C[Number(x.mes.slice(5,7))-1]} ${x.mes.slice(0,4)} · +${x.pct}%<button type="button" onclick="DIR._simAumDel('${s.id}','${x.mes}',${x.pct})" aria-label="Quitar aumento">✕</button></span>`).join("")||`<span class="s">Todavía no cargaste aumentos.</span>`}</div>
+    <div class="sim-aumf"><input type="month" id="saM" value="${addMes(ini,1)}" aria-label="Mes del aumento"><span class="inl-m"><input class="inl num pctin" id="saP" inputmode="decimal" placeholder="10" aria-label="Porcentaje"><span>%</span></span><button class="btn sm" onclick="DIR._simAumAdd('${s.id}')">${icon("plus")}Agregar aumento</button></div>
+    <div class="sim-cfg"><label>Costos suben <input class="inl num pctin" id="si-i" inputmode="decimal" value="${infl}" onchange="DIR._simCampo('${s.id}','infl',parseFloat(String(this.value).replace(',','.'))||0)">% por mes</label>
+      <label>Margen objetivo <input class="inl num pctin" id="si-o" inputmode="numeric" value="${objM||""}" placeholder="—" onchange="DIR._simCampo('${s.id}','objetivo',parseInt(this.value)||0)">%</label></div>
+    ${precio?`<div class="table-wrap sim-tw"><table class="sim-tab"><thead><tr><th>Mes</th><th>Honorario</th><th>Costo</th><th>Te queda</th><th>Margen</th></tr></thead><tbody>
+      ${filas.map(f=>`<tr class="${objM&&f.mg*100<objM?"bajo":""}"><td>${MES_C[Number(f.m.slice(5,7))-1]} ${f.m.slice(2,4)}${f.a?` <i class="sim-tag">aumento</i>`:""}</td><td>${money(f.p)}</td><td>${money(f.c)}</td><td><b>${money(f.q)}</b></td><td><b>${pct(f.mg)}</b></td></tr>`).join("")}
+    </tbody></table></div>${objM?`<div class="s" style="margin-top:8px">Las filas en rojo quedan por debajo de tu margen objetivo: ahí conviene el próximo aumento.</div>`:""}`
+    :`<div class="s" style="margin-top:10px">Cargá el honorario para ver la proyección.</div>`}
+  </section>`;
+}
+
+/* ---------- Promociones ---------- */
+function calcPromo(p){
+  const h=simDe(p.hon); const precio=h?Number(h.datos?.precio)||0:0, costo=h?costoH(h.datos||{}):0;
+  const val=Number(p.valor)||0;
+  const conP = p.tipo==="fijo" ? val : p.tipo==="$" ? Math.max(0,precio-val) : Math.round(precio*(1-val/100));
+  const minM=Number(p.minMargen)||30;
+  const maxPrecio=Math.ceil(costo/(1-minM/100)/1000)*1000;
+  return {h,precio,costo,conP,quedaSin:precio-costo,quedaCon:conP-costo,mgSin:precio?(precio-costo)/precio:0,mgCon:conP?(conP-costo)/conP:0,
+    pierde:precio-conP,meses:Number(p.meses)||0,minM,descMax:precio?Math.max(0,Math.floor((1-maxPrecio/precio)*100)):0,maxPrecio};
+}
+const descTxt = p => p.tipo==="fijo" ? "Precio fijo "+money(p.valor) : p.tipo==="$" ? money(p.valor)+" off" : (Number(p.valor)||0)+"% off";
+const durTxt = n => !Number(n)?"siempre":Number(n)===1?"el primer mes":`los ${n} primeros meses`;
+function msgPromoDef(p,k){
+  const hn=k.h?k.h.nombre:"el servicio";
+  return `Hola {nombre}! 👋 ¿Cómo va todo con {negocio}?\nTe escribo porque abrimos una promo: ${descTxt(p)} ${durTxt(p.meses)} en ${hn}: ${money(k.conP)}/mes${k.meses?`. Después, ${money(k.precio)}`:""}.${p.vence?`\nEs hasta el ${fechaAr(p.vence)}.`:""} ¿Te paso los detalles?`;
+}
+function vSimPromo(){
+  const ls=sims("promo"), hs=sims("honorario");
+  if(!hs.length) return `<section class="card sim-vacio">${emptyMsg("Primero armá un honorario en la pestaña Honorarios: la promo se calcula sobre su precio y su costo.","file")}</section>`;
+  let p=simDe(D.promoSel); if(!p||p.tipo!=="promo") { p=ls[0]||null; D.promoSel=p?p.id:null; }
+  return `<div class="sim-grid">
+    <div class="sim-col">
+      <section class="card"><div class="sim-h"><h3 class="sim-t">Mis promociones</h3><button class="btn sm pri" onclick="DIR._promoNueva()">${icon("plus")}Nueva promo</button></div>
+        ${ls.length?ls.map(x=>{ const d=x.datos||{}, k=calcPromo(d); return `<div class="promo-c ${x.id===(p&&p.id)?"sel":""} ${d.estado==="Pausada"?"paus":""}" onclick="DIR._promoSel('${x.id}')" role="button" tabindex="0">
+          <div class="promo-t"><b>${esc2(x.nombre||"Promo")}</b><button type="button" class="promo-st ${d.estado==="Pausada"?"off":"on"}" onclick="event.stopPropagation();DIR._promoEst('${x.id}')" title="Cambiar estado">${d.estado==="Pausada"?"Pausada":"Activa"}</button></div>
+          <div class="promo-d"><b>${descTxt(d)}</b> ${durTxt(d.meses)} · ${esc2(k.h?k.h.nombre:"sin honorario")}</div>
+          ${d.para||d.vence?`<div class="s">${d.para?"Para: "+esc2(d.para):""}${d.para&&d.vence?" · ":""}${d.vence?"vence "+fechaAr(d.vence):""}</div>`:""}
+          <div class="promo-p"><s>${money(k.precio)}</s> <b>${money(k.conP)}</b></div>
+          <div class="promo-q ${k.quedaCon<0?"neg":""}">Te queda por cliente: <b>${money(k.quedaCon)}</b>${k.quedaCon<0?" · no cubre el costo":""}</div></div>`; }).join("")
+          :`<div class="s" style="padding:6px 0">Todavía no armaste promociones.</div>`}
+      </section>
+      ${p?`<section class="card"><div class="sim-h"><h3 class="sim-t">Mensaje de la promo</h3></div>
+        <textarea class="fdm-msg" id="pmMsg" rows="6" onchange="DIR._promoCampo('${p.id}','msg',this.value)">${esc2((p.datos||{}).msg||msgPromoDef(p.datos||{},calcPromo(p.datos||{})))}</textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" onclick="DIR._promoCopiar()">${icon("copy")}Copiar mensaje</button><button class="btn ghost" onclick="DIR._promoCampo('${p.id}','msg','')">Volver al texto automático</button></div></section>`:""}
+    </div>
+    ${p?cardPromo(p,hs):`<section class="card sim-vacio">${emptyMsg("Tocá “Nueva promo” para armar la primera.","target")}</section>`}
+  </div>`;
+}
+function cardPromo(p,hs){
+  const d=p.datos||{}, k=calcPromo(d);
+  const seg=(campo,ops,val)=>`<div class="seg fdm-seg">${ops.map(([v2,l])=>`<button type="button" class="${String(val)===String(v2)?"on":""}" onclick="DIR._promoCampo('${p.id}','${campo}',${JSON.stringify(v2).replace(/"/g,"&quot;")})">${l}</button>`).join("")}</div>`;
+  return `<section class="card">
+    <div class="sim-h"><h3 class="sim-t">Armar la promo</h3><button class="btn sm ghost danger-t" onclick="DIR._simBorrar('${p.id}')">Borrar</button></div>
+    <div class="form sim-form">
+      <label class="f full" for="pmN">Nombre<input type="text" id="pmN" value="${esc2(p.nombre)}" onchange="DIR._simNom('${p.id}',this.value)"></label>
+      <label class="f" for="pmH">Sobre qué honorario<select id="pmH" onchange="DIR._promoCampo('${p.id}','hon',this.value)">${hs.map(h=>`<option value="${h.id}" ${h.id===d.hon?"selected":""}>${esc2(h.nombre)} · ${money(h.datos?.precio)}</option>`).join("")}</select>
+        <small class="s">Costo operativo ${money(k.costo)} por cliente</small></label>
+      <div class="f full"><span>Descuento</span><div class="sim-desc">${seg("tipo",[["%","%"],["$","$"],["fijo","Precio fijo"]],d.tipo||"%")}
+        <label class="inl-m">${d.tipo==="%"||!d.tipo?"":"<span>$</span>"}<input class="inl num" ${d.tipo==="%"||!d.tipo?'inputmode="decimal"':MONTO_IN} id="pm-val" aria-label="Valor del descuento" value="${d.tipo==="%"||!d.tipo?(d.valor??""):montoVal(d.valor)}" onchange="DIR._promoCampo('${p.id}','valor',${d.tipo==="%"||!d.tipo?"parseFloat(String(this.value).replace(',','.'))||0":"parseMonto(this.value)"})">${d.tipo==="%"||!d.tipo?"<span>%</span>":""}</label></div></div>
+      <div class="f full"><span>Durante</span>${seg("meses",[[1,"1 mes"],[3,"3 meses"],[6,"6 meses"],[0,"Siempre"]],d.meses??3)}</div>
+      <label class="f" for="pmP">Para quién<input type="text" id="pmP" value="${esc2(d.para||"")}" placeholder="Prospectos viejos" onchange="DIR._promoCampo('${p.id}','para',this.value)"></label>
+      <label class="f" for="pmV">Vence<input type="date" id="pmV" value="${esc2(d.vence||"")}" onchange="DIR._promoCampo('${p.id}','vence',this.value)"></label>
+    </div>
+    <div class="sim-cmp">
+      <div class="sim-box"><span class="s">Sin promo</span><div>Cobrás <b>${money(k.precio)}</b></div><div>Te queda <b class="pos">${money(k.quedaSin)}</b> · ${pct(k.mgSin)}</div></div>
+      <div class="sim-box promo"><span class="s">Con promo · ${descTxt(d)}</span><div>Cobrás <b>${money(k.conP)}</b></div><div>Te queda <b class="${k.quedaCon<0?"neg":"pos"}">${money(k.quedaCon)}</b> · ${k.conP?pct(k.mgCon):"—"}</div></div>
+    </div>
+    <div class="sim-k2"><div class="sim-k"><span>Dejás de ganar por cliente</span><b class="neg">${money(k.pierde)} / mes</b>${k.meses?`<small>${money(k.pierde*k.meses)} en ${k.meses===1?"el mes":"los "+k.meses+" meses"}</small>`:""}</div>
+      <div class="sim-k"><span>Precio mínimo (cubre costo)</span><b>${money(k.costo)}</b><small>debajo de eso perdés plata</small></div></div>
+    <div class="fdm-aviso warn">Para no bajar de <input class="inl num pctin" inputmode="numeric" value="${k.minM}" id="pm-min" aria-label="Margen mínimo" onchange="DIR._promoCampo('${p.id}','minMargen',parseInt(this.value)||0)">% de margen, el descuento máximo es <b>${k.descMax}%</b> (cobrar ${money(k.maxPrecio)}).</div>
+    ${k.meses?`<div class="fdm-aviso okk">Desde el mes ${k.meses+1} vuelve a ${money(k.precio)} y te queda ${money(k.quedaSin)} por cliente.</div>`:""}
+  </section>`;
+}
+
+/* ---------- acciones del simulador ---------- */
+const SIM = {
+  _simTab(t){ D.simTab=t; render(); },
+  _simSel(id){ D.simSel=id; render(); },
+  async _simNueva(){
+    const n=sims("honorario").length;
+    const r=await crearSim("honorario", n?"Nuevo honorario":"Sistema Base", {items:ITEMS_BASE.map(x=>({n:x,c:0})),precio:330000,quiero:50,infl:0,objetivo:0,aumentos:[]});
+    if(r){ D.simSel=r.id; render(); }
+  },
+  async _simDup(id){ const s=simDe(id); if(!s) return; const r=await crearSim(s.tipo,(s.nombre||"")+" (copia)",JSON.parse(JSON.stringify(s.datos||{}))); if(r){ if(s.tipo==="promo") D.promoSel=r.id; else D.simSel=r.id; render(); toast("Simulación duplicada"); } },
+  _simBorrar(id){
+    const s=simDe(id); if(!s) return;
+    openModal(`<h2>¿Borrar “${esc2(s.nombre)}”?</h2><p>Se borra solo esta simulación. No se puede deshacer.</p><div class="form"><div class="actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" style="background:var(--danger);border-color:var(--danger)" onclick="DIR._simBorrarOk('${id}')">Borrar</button></div></div>`);
+  },
+  async _simBorrarOk(id){
+    const { error } = await sb.from("fin_sims").delete().eq("id",id);
+    if(error){ toast("No se pudo borrar."); return; }
+    D.fin_sims=D.fin_sims.filter(x=>x.id!==id); closeModal(); render(); toast("Borrado");
+  },
+  _simNom(id,v){ const s=simDe(id); if(!s) return; s.nombre=String(v).trim()||"Sin nombre"; guardarSim(s,true); rs(); },
+  _simCampo(id,k,v){ const s=simDe(id); if(!s) return; s.datos=s.datos||{}; s.datos[k]=v; guardarSim(s); rs(); },
+  _simItem(id,i,k,v){ const s=simDe(id); if(!s) return; const it=(s.datos.items||[])[i]; if(!it) return; it[k]=v; guardarSim(s); rs(); },
+  _simAddItem(id){ const s=simDe(id); if(!s) return; s.datos.items=s.datos.items||[]; s.datos.items.push({n:"Nuevo ítem",c:0}); guardarSim(s); render();
+    setTimeout(()=>{ const ins=document.querySelectorAll(".sim-it:not(.sim-ith) .sim-in"); const last=ins[ins.length-1]; if(last){ last.focus(); last.select(); } },30); },
+  _simAumAdd(id){ const s=simDe(id); if(!s) return; const m=v("saM"), p=parseFloat(String(v("saP")).replace(",","."));
+    if(!m){ toast("Elegí el mes del aumento."); return; } if(!(p>0)){ toast("Poné el porcentaje del aumento."); return; }
+    s.datos.aumentos=(s.datos.aumentos||[]).filter(x=>x.mes!==m).concat([{mes:m,pct:p}]); guardarSim(s); render(); },
+  _simAumDel(id,m,p){ const s=simDe(id); if(!s) return; s.datos.aumentos=(s.datos.aumentos||[]).filter(x=>!(x.mes===m&&Number(x.pct)===Number(p))); guardarSim(s); render(); },
+  async _promoNueva(){
+    const h=sims("honorario")[0]; if(!h) return;
+    const r=await crearSim("promo","Nueva promo",{hon:h.id,tipo:"%",valor:20,meses:3,para:"",vence:"",estado:"Activa",minMargen:30,msg:""});
+    if(r){ D.promoSel=r.id; render(); }
+  },
+  _promoSel(id){ D.promoSel=id; render(); },
+  _promoEst(id){ const s=simDe(id); if(!s) return; s.datos.estado=s.datos.estado==="Pausada"?"Activa":"Pausada"; guardarSim(s,true); render(); },
+  _promoCampo(id,k,v){ const s=simDe(id); if(!s) return; s.datos=s.datos||{}; s.datos[k]=v; if(k==="tipo") s.datos.valor=v==="%"?20:0; guardarSim(s); rs(); },
+  async _promoCopiar(){ const t=v("pmMsg"); try{ await navigator.clipboard.writeText(t); }catch(e){ const ta=$("#pmMsg"); ta.select(); document.execCommand("copy"); } toast("Mensaje copiado"); }
+};
+
 window.DIR = {
   vista,
   tab(k){ D.tab=k; render(); window.scrollTo(0,0); }, sub(k){ D.sub=k; render(); }, anual(b){ D.anual=b; render(); },
@@ -768,7 +1249,9 @@ window.DIR = {
   _deuAll(){ D.deuAll=!D.deuAll; render(); },
   _nv(k,v){ D.nv[k]=v; if(k==="cuenta") render(); },
   async _del(t,id){ if(await run(sb.from(t).delete().eq("id",id),"Borrado")){ if(D[t]) D[t]=D[t].filter(r=>r.id!==id); closeModal(); render(); } },
-  _c(id){ return ultimoMonto(id)??cuenta(id)?.pack; }
+  _c(id){ return ultimoMonto(id)??cuenta(id)?.pack; },
+  recibo, aviso, _pagoRec:pagoRec, _docMedio:docMedio, _docTono:docTono, _docAcc:docAcc,
+  ...SIM
 };
 render();
 })();
