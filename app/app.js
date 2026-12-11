@@ -218,7 +218,18 @@ document.addEventListener("visibilitychange",async()=>{
   }
 });
 async function run(promise, okMsg){
-  const { error } = await promise;
+  // Al crear o editar pedimos la fila guardada y la ponemos en pantalla al instante,
+  // sin depender de que llegue el aviso en vivo (si la conexión en vivo se cae, igual se ve).
+  let tabla=null, tabla_ev="UPDATE";
+  try{
+    const u=promise&&promise.url, m=promise&&promise.method;
+    if(u&&(m==="POST"||m==="PATCH")&&typeof promise.select==="function"){
+      const t=String(u.pathname||u).split("/").pop().split("?")[0];
+      if(TABLES.includes(t)&&!/[?&]select=/.test(String(u.search||""))){ promise=promise.select(); tabla=t; tabla_ev=m==="POST"?"INSERT":"UPDATE"; }
+    }
+  }catch(e){ tabla=null; }
+  const { data, error } = await promise;
+  if(!error && tabla && data){ (Array.isArray(data)?data:[data]).forEach(r=>applyChange(tabla,{eventType:tabla_ev,new:r})); renderSoon(); }
   if(error){
     console.error(error);
     const m = String(error.message||"");
