@@ -813,7 +813,7 @@ function cliAcciones(c){
 }
 function tabResumen(c){
   const ig=String(c.instagram||"").replace(/^@/,""), rec=c.recursos||[], acc=c.accesos||[], mk=c.marca||{};
-  return `<div class="grid g2">
+  return `${window.CAL?CAL.tarjeta(c):""}<div class="grid g2">
     <section class="card"><h2>${icon("file")}Recursos y carpetas</h2>
       <div class="links">${rec.length?rec.map(r=>{const u=safeUrl(r.url);return u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(r.nombre||"Link")}</span><span class="s">Abrir ↗</span></a>`:"";}).join(""):`<div class="empty">Sin links. En "Editar ficha" agregá el Drive de creativos, Canva, logos, fotos.</div>`}</div></section>
     <section class="card"><h2>${icon("briefcase")}Datos</h2><dl class="ficha">

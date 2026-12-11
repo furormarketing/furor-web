@@ -1667,3 +1667,56 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .rec-row .btn{flex-shrink:0}
 .rec-why{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
 @media (max-width:900px){.rec-row{flex-direction:column;align-items:stretch}.rec-row .btn{justify-content:center}.promo-t{flex-wrap:wrap}}
+
+/* ---------- Calendario de trabajo por cliente ---------- */
+.modal.xwide{width:min(1320px,100%)}
+.kc-card{margin-bottom:16px}
+.kcm{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
+.kcm-side{display:flex;flex-direction:column;min-width:0}
+.kcm-prev{min-width:0}.kcm-scale{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.kcm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.kcm-top h2{margin:0;font-size:18px}
+.kcm-lab{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 6px;font-weight:600}
+.kcm-seg{display:flex;width:100%}.kcm-seg button{flex:1;padding-left:4px;padding-right:4px;font-size:13px}
+.kcm-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kcm-2 label{min-width:0}
+.kcm-hint{font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:10px 12px;margin-top:14px;line-height:1.45}
+.kcm-ed{border:1px solid var(--brand-line);background:var(--brand-soft);border-radius:12px;padding:10px 12px 12px;margin-top:14px}
+.kcm-edh{display:flex;justify-content:space-between;align-items:center}
+.kcm-ed .kcm-lab{margin-top:8px}
+.kcm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.kcm-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-2)}
+.kcm-chip i{width:10px;height:10px;border-radius:3px}
+.kcm-chip.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);color:var(--ink)}
+.kcm-chip.on::after{content:"✓";color:var(--brand);font-weight:800}
+.kcm-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kcm-acts .btn{justify-content:center;padding:10px 6px;white-space:normal;text-align:center}
+/* documento (colores y tipos fijos para PDF e imagen) */
+.kc-doc{width:1400px;display:grid;grid-template-columns:300px 1fr;background:#fff;text-align:left;font-family:"Instrument Sans","Segoe UI",Arial,sans-serif}
+.kc-doc *{box-sizing:border-box}
+.kc-sb{background:#185638;color:#fff;padding:0 30px 30px;display:flex;flex-direction:column}
+.kc-logo{width:150px;height:150px;margin:6px 0 0 -18px;display:block}
+.kc-h1{font:800 27px/1.1 Montserrat,Archivo,sans-serif;letter-spacing:.02em;margin-top:8px;color:#fff}
+.kc-h2{font-size:13px;opacity:.75;letter-spacing:.06em;margin-top:4px;color:#fff}
+.kc-cl{margin-top:30px;padding-top:22px;border-top:1px solid rgba(255,255,255,.22)}
+.kc-lab{font-size:10.5px;font-weight:700;letter-spacing:.18em;opacity:.65;margin-bottom:5px;color:#fff}
+.kc-neg{font:800 24px/1.2 Montserrat,Archivo,sans-serif;color:#fff;overflow-wrap:anywhere}
+.kc-dl{display:grid;gap:15px;margin-top:22px}
+.kc-dd{font-size:15px;font-weight:600;color:#fff}
+.kc-sis{display:inline-block;background:#fff;color:#185638;border-radius:99px;padding:3px 12px;font-weight:800;font-size:15px}
+.kc-ley{margin-top:auto;padding-top:26px;display:grid;gap:8px}
+.kc-ley div{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:#fff}.kc-ley i{width:13px;height:13px;border-radius:4px;display:inline-block}
+.kc-mn{padding:34px 36px}
+.kc-gr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.kc-dh{font:800 14px Montserrat,Archivo,sans-serif;letter-spacing:.12em;color:#185638;padding:0 4px 5px;border-bottom:3px solid #185638}
+.kc-wl{grid-column:1/-1;font-size:11.5px;font-weight:700;letter-spacing:.18em;color:#8a9a92;margin:6px 0 -5px}
+.kc-cell{border-radius:12px;border-top:6px solid;min-height:124px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;cursor:pointer;transition:box-shadow .12s}
+.kc-cell:hover{box-shadow:0 0 0 2px rgba(24,86,56,.35)}
+.kc-cell.sel{box-shadow:0 0 0 3px #185638}
+.kc-tk{font-size:21px;font-weight:800;line-height:1.15}
+.kc-sub{font-size:13.5px;font-weight:500;opacity:.85;line-height:1.3}
+.kc-pls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.kc-pl{font-size:14px;font-weight:700;border-radius:99px;padding:5px 14px;line-height:1.2}
+@media (max-width:900px){
+  .kcm{grid-template-columns:1fr;gap:14px}
+  .kcm-side{display:contents}
+  .kcm-top{order:-2}
+  .kcm-prev{order:-1}
+}
