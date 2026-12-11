@@ -1720,3 +1720,4 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
   .kcm-top{order:-2}
   .kcm-prev{order:-1}
 }
+.fdup{background:var(--warn-soft);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}

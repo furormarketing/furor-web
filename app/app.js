@@ -1542,7 +1542,7 @@ async function moverEtapa(id, etapa){
 }
 function formProspecto(id){
   const p=id?S.prospectos.find(x=>x.id===id)||{}:{etapa:"Contactado",setter:S.me.id,sede:S.f.pSede||S.me.sede||""};
-  openModal(`<h2>${id?esc(p.nombre):"Nuevo prospecto"}</h2><form class="form" onsubmit="saveProspecto(event,'${id||""}')">
+  openModal(`<h2>${id?esc(p.nombre):"Nuevo prospecto"}</h2><form class="form" onsubmit="saveProspecto(event,'${id||""}')" oninput="if(event.target.id==='pWa'){S._pDupOk=null;const d=document.getElementById('pDup');if(d)d.hidden=true;}">
     <label class="f" for="pNom">Nombre del contacto<input type="text" id="pNom" required value="${esc(p.nombre)}"></label>
     <label class="f" for="pNeg">Negocio<input type="text" id="pNeg" value="${esc(p.negocio)}"></label>
     <label class="f" for="pWa">Número de contacto (WhatsApp)<input type="tel" id="pWa" value="${esc(p.whatsapp)}" placeholder="381 555 1234" inputmode="tel"></label>
@@ -1553,6 +1553,7 @@ function formProspecto(id){
     <label class="f" for="pSede">Sede<select id="pSede"><option value="">—</option>${opts(SEDES,p.sede)}</select></label>
     <label class="f" for="pPlan">Plan de interés<select id="pPlan"><option value="">—</option>${opts(PLANES,p.plan)}</select></label>
     <label class="f full" for="pNot">Notas<textarea id="pNot" placeholder="Qué necesita, objeciones, presupuesto…">${esc(p.notas)}</textarea></label>
+    <div class="f full fdup" id="pDup" hidden></div>
     ${id&&p.ultimo_contacto?`<p class="full s" style="margin:0">Último contacto: ${esc(new Date(p.ultimo_contacto).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))} · ${p.contactos} en total</p>`:""}
     <div class="actions"><div>${id?`<button type="button" class="btn danger" onclick="askDel('prospectos','${id}','este prospecto')">Borrar</button>`:""}</div><div style="display:flex;gap:8px">${id?`<button type="button" class="btn wa" onclick="usarPlantilla(null,'${id}')">${icon("wa")}Escribir</button>`:""}<button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></div></form>`);
 }
@@ -1561,6 +1562,18 @@ async function saveProspecto(e,id){
   const etapa=v("pEt");
   const data={nombre:v("pNom"),negocio:v("pNeg"),rubro:v("pRub"),whatsapp:v("pWa"),origen:v("pOri"),etapa,sede:v("pSede"),plan:v("pPlan"),notas:v("pNot"),actualizado:new Date().toISOString()};
   if(!id) data.setter=S.me.id; // quien lo carga queda como responsable (para el filtro "Míos")
+  // aviso de repetido: mismo número de WhatsApp ya cargado (se puede cargar igual tocando de nuevo)
+  const dig=String(data.whatsapp||"").replace(/\D/g,"").slice(-10);
+  if(!id && dig.length>=8 && S._pDupOk!==dig){
+    const ya=S.prospectos.find(p=>String(p.whatsapp||"").replace(/\D/g,"").slice(-10)===dig);
+    if(ya){
+      S._pDupOk=dig;
+      const box=$("#pDup"); if(box){ box.hidden=false; box.innerHTML=`Ya está cargado <b>${esc(ya.nombre||"sin nombre")}</b>${ya.negocio?" · "+esc(ya.negocio):""} con este número (${esc(ya.etapa||"")}, ${esc(ya.sede||"")}). Si igual querés cargarlo, tocá Guardar de nuevo.`; box.scrollIntoView({block:"nearest"}); }
+      else toast("Ese número ya está cargado. Tocá Guardar de nuevo para cargarlo igual.");
+      return;
+    }
+  }
+  S._pDupOk=null;
   const ok = id ? await run(sb.from("prospectos").update(data).eq("id",id),"Prospecto actualizado") : await run(sb.from("prospectos").insert(data),"Prospecto cargado");
   if(ok) closeModal();
 }
