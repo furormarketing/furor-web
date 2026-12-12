@@ -1600,7 +1600,7 @@ function pRow(p){
     <span class="pr3-neg" title="${esc([p.negocio,p.rubro].filter(Boolean).join(" · "))}">${p.negocio?esc(p.negocio):`<span class="nodata">Sin negocio</span>`}</span></div>
     <span class="pr3-tel">${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener" title="Abrir WhatsApp">${icon("wa")}${esc(p.whatsapp)}</a>`:`<span class="nodata">Sin número</span>`}</span>
     <span class="pr3-sede">${p.sede?`<span class="sede-dot" style="--sc:${sedeColor(p.sede)}"></span><span title="${esc(p.sede)}">${esc(p.sede==="Santiago del Estero"?"Sgo. del Estero":p.sede)}</span>`:`<span class="nodata">Sin provincia</span>`}</span>
-    <div class="pr3-end">${p.etapa==="Ganado"&&!p.cliente_id?`<button class="btn sm pri pr3-pasar" onclick="pasarACliente('${p.id}')" title="Pasar a cliente" aria-label="Pasar a cliente">${icon("plus")}<span>Cliente</span></button>`:""}<div class="pr-steps">${steps}</div></div>
+    <div class="pr3-end"><div class="pr-steps">${steps}</div></div>
   </div>`;
 }
 function pCard(p){
@@ -1611,7 +1611,7 @@ function pCard(p){
     ${p.negocio||p.rubro?`<div class="s">${esc([p.negocio,p.rubro].filter(Boolean).join(" · "))}</div>`:""}
     <div class="s">${p.sede?`<span class="sede-dot" style="--sc:${sedeColor(p.sede)}"></span>${esc(p.sede)} · `:""}${esc(p.setter?memName(p.setter):"Sin setter")}${p.contactos?` · ${p.contactos} contacto${p.contactos>1?"s":""}`:""}</div>
     ${activeProsp(p)&&p.proximo?`<div><span class="pill ${late?"bad":p.proximo===t?"warn":""}">${icon("clock")}${late?"Atrasado · ":p.proximo===t?"Hoy · ":""}${fmtDate(p.proximo)}</span></div>`:""}
-    ${p.etapa==="Ganado"&&!p.cliente_id?`<button class="btn sm pri" onclick="pasarACliente('${p.id}')">Pasar a cliente</button>`:""}
+
     ${p.etapa==="Perdido"&&p.motivo_perdida?`<div class="s">Motivo: ${esc(p.motivo_perdida)}</div>`:""}
     ${activeProsp(p)?`<div class="acts">${p.whatsapp?`<button class="btn sm wa" onclick="usarPlantilla(null,'${p.id}')">${icon("wa")}Escribir</button>`:`<button class="btn sm" onclick="usarPlantilla(null,'${p.id}')">${icon("message")}Mensaje</button>`}${next&&next!=="Perdido"?`<button class="btn sm" onclick="moverEtapa('${p.id}','${next}')">→ ${next}</button>`:""}</div>`:""}
   </div>`;
@@ -1661,13 +1661,6 @@ async function saveProspecto(e,id){
   S._pDupOk=null;
   const ok = id ? await run(sb.from("prospectos").update(data).eq("id",id),"Prospecto actualizado") : await run(sb.from("prospectos").insert(data),"Prospecto cargado");
   if(ok) closeModal();
-}
-async function pasarACliente(id){
-  const p=S.prospectos.find(x=>x.id===id); if(!p) return;
-  const { data:row, error } = await sb.from("clientes").insert({nombre:p.negocio||p.nombre,rubro:p.rubro,sede:p.sede,estado:"Alta pendiente",alta_token:altaToken(),plan:p.plan,contacto:p.nombre,whatsapp:p.whatsapp,instagram:p.instagram,notas:p.notas}).select().single();
-  if(error){ toast("No se pudo crear el cliente: "+error.message); return; }
-  await sb.from("prospectos").update({cliente_id:row.id}).eq("id",id);
-  S.cliTab="resumen"; toast("Cliente creado en Alta pendiente. Mandale el link del formulario."); location.hash="cliente-"+row.id;
 }
 
 /* ---------- Plantillas ---------- */

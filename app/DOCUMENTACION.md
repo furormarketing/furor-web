@@ -68,12 +68,12 @@ Sin build, sin dependencias, sin `npm`. Es copiar archivos.
 |---|---|
 | Agenda | Tocar un día abre "agregar rápido": Reunión, Llamada, Videollamada, Visita (con cliente), Tarea. Botón rojo "Feriado" marca/quita el feriado del día de un toque. |
 | Clientes | Estado (Activo / Alta pendiente / En pausa / Baja) con un toque. Ficha con pestañas: Ficha, Entregas, Publicados, Ads, Chat, Pauta, Tareas y agenda. Un mismo titular puede tener varios negocios: cada negocio es un cliente aparte. |
-| Alta de clientes | Todo cliente nuevo (o prospecto pasado a cliente) nace en **Alta pendiente** con un link único. La ficha muestra la tarjeta "Alta del cliente": link para copiar o mandar por WhatsApp, "Generar otro link" (anula el anterior), y tres casillas: Formulario completo (se marca solo al enviar), Contrato firmado y Pago recibido (las marca la setter). Con las tres aparece "Listo para activar". **Solo el admin puede pasar de Alta pendiente a Activo** (botón en la app + trigger `trg_cli_activar` en la base). Completar el formulario no activa al cliente. |
+| Alta de clientes | Todo cliente nuevo (cargado desde Clientes → Nuevo cliente) nace en **Alta pendiente** con un link único. La ficha muestra la tarjeta "Alta del cliente": link para copiar o mandar por WhatsApp, "Generar otro link" (anula el anterior), y tres casillas: Formulario completo (se marca solo al enviar), Contrato firmado y Pago recibido (las marca la setter). Con las tres aparece "Listo para activar". **Solo el admin puede pasar de Alta pendiente a Activo** (botón en la app + trigger `trg_cli_activar` en la base). Completar el formulario no activa al cliente. |
 | Pauta | Se marca con un toque y se guarda sola. `clientes.pauta` = `{lun:["Feed","Reel"],…}`. `pauta_desde` = desde cuándo cuenta para el calendario (al cargar la primera pauta, el lunes siguiente). |
 | Contenido | Pestañas **Calendario** (sale de las pautas) y **Links publicados** (los carga la CM; botón "Ya lo envié" y envío por WhatsApp). |
 | Ads clientes | Campañas por cliente (objetivo, inversión diaria, inicio/fin, estado), inversión cargada por el cliente (con "Usado / Sin usar") y **reporte para WhatsApp** con el formato de Marcelo. Cada reporte queda guardado. |
 | Tareas | Pestañas **Mi semana** (solo admin: pizarra lunes a viernes + "para esta semana", tachar, pasar pendientes), **Mías** y **Todas** (tareas asignadas con estados). |
-| Prospectos | Lista agrupada por mes de carga. Etapas: Contactado, Honorarios enviados, Llamada, Reunión, Pendiente avanzar, Cliente nuevo (`Ganado` en la base), Perdido. **Sin alertas de seguimiento** (pedido explícito). La franja de cada prospecto es siempre verde Furor; solo las celdas de etapa llevan color. |
+| Prospectos | Lista agrupada por mes de carga. Etapas: Contactado, Honorarios enviados, Llamada, Reunión, Pendiente avanzar, Cliente nuevo (`Ganado` en la base), Perdido. **Sin alertas de seguimiento** (pedido explícito). Prospectos y clientes **no están unidos**: marcar "Cliente nuevo" solo registra el cierre; la ficha se carga aparte en Clientes (pedido explícito). La franja de cada prospecto es siempre verde Furor; solo las celdas de etapa llevan color. |
 | Material | Separado por servicio: Sistemas MKT, Desarrollo web, Gestión Ads, General. Sin indicador de vigente. |
 | Dirección (solo admin) | Resumen (cobrado, por cobrar, gastos + equipo, **Sueldo Marcelo**), Cobros, Visitas (filmaker; el pago a modelo lo abona el cliente y es solo registro), Gastos, Equipo, Comercial. Edición en línea. Meses pasados muestran solo lo registrado; mes actual suma clientes activos sin pago. |
 
@@ -144,6 +144,5 @@ Copiar `app/` a una carpeta aparte y, en esa copia de `index.html`, reemplazar e
 
 - Copia de seguridad semanal a Google Sheets.
 - Recordatorio de cobros (día de vencimiento y a los 3 días) y resumen de los lunes para el admin.
-- "Pasar a cliente" desde un prospecto ganado que también cree la cuenta en Dirección (pack y día de cobro).
 - Conexión con la API de Meta para completar solos los números del reporte de Ads.
 - Novedades y Entregas casi sin uso: evaluar si se esconden.
