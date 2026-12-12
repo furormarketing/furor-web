@@ -5,7 +5,8 @@
 const CFG = window.FUROR_CONFIG;
 const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth:{ persistSession:false, autoRefreshToken:false } });
 const TOKEN = new URLSearchParams(location.search).get("c") || "";
-const WA_SEDE = { "Tucumán":"5493814953316", "Salta":"5493872260178", "Santiago del Estero":"5493858523537" };
+// WhatsApp personal de Marcelo: ahí sigue el cierre y la contratación con cada cliente
+const WA_CIERRE = "5493816851576";
 const LOGO = "../img/logo-furor.png";
 const $app = document.getElementById("app");
 
@@ -98,14 +99,14 @@ function bienvenida(){
     <div class="foot"><button type="button" class="btn pri" onclick="ALTA.ir(0)">${Object.keys(R).length?"Seguir donde quedé":"Empezar"}</button></div>`;
 }
 function listo(){
-  const wa = WA_SEDE[D.sede];
+  const waTxt = encodeURIComponent(`Hola Marcelo, ya completé el formulario de alta de ${D.nombre}.`);
   $app.innerHTML = `<div class="centro"><div class="brand" style="color:#185638"><img src="${LOGO}" alt="Furor" style="width:26px;height:26px;border-radius:5px">Furor Marketing</div>
     <div class="tc" style="display:flex;flex-direction:column;gap:14px"><div class="okc"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h1 style="margin:0">¡Listo! Recibimos tu información</h1><p>Con esto se inicia la parte administrativa y damos de alta tu ficha de cliente en Furor.</p></div>
     <div class="card"><div class="t">PRÓXIMOS PASOS</div>
       <div class="p"><b>1</b><span>Damos de alta tu ficha de cliente con la información que cargaste.</span></div>
       <div class="p"><b>2</b><span>Con todo confirmado, te avisamos por WhatsApp y arrancamos a trabajar.</span></div></div>
-    ${wa?`<a class="btn pri" style="flex:none" href="https://wa.me/${wa}" target="_blank" rel="noopener">Escribirnos por WhatsApp</a>`:""}
+    <a class="btn pri" style="flex:none" href="https://wa.me/${WA_CIERRE}?text=${waTxt}" target="_blank" rel="noopener">Seguir por WhatsApp</a>
     ${D.abierto?`<div class="tc"><button type="button" class="link" onclick="ALTA.ir(0)">Revisar o corregir mis respuestas</button></div>`:""}</div>`;
   window.scrollTo(0,0);
 }
