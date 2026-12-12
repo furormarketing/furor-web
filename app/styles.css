@@ -1721,3 +1721,22 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
   .kcm-prev{order:-1}
 }
 .fdup{background:var(--warn-soft);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+
+/* ---------- Alta de clientes ---------- */
+.alta-aviso{align-items:center}.alta-aviso span{flex:1}
+.alta-card{border-left:6px solid var(--brand);margin-bottom:16px}
+.alta-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.alta-head h2{margin:0}
+.alta-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}
+.alta-items{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.alta-it{display:flex;gap:12px;align-items:flex-start}
+.alta-it b{display:block;font-size:14px}
+.alta-box{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;color:#fff;padding:0}
+.alta-box.auto{cursor:default;border-style:dashed}
+.alta-it.ok .alta-box{background:var(--brand);border-color:var(--brand);border-style:solid}
+.alta-box .ico{width:16px;height:16px}
+.alta-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.alta-link{display:flex;gap:6px}.alta-link input{flex:1;min-width:0;font-size:13px}
+.alta-listo{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:14px 16px}
+.alta-listo b{display:block;color:var(--ok)}
+@media (max-width:900px){ .alta-grid{grid-template-columns:1fr} }

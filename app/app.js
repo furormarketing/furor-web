@@ -65,7 +65,7 @@ const SEDES = ["Tucumán","Salta","Santiago del Estero","Otra provincia"];
 const SEDE_VAR = {"Tucumán":"--s-tuc","Salta":"--s-sal","Santiago del Estero":"--s-sde"};
 const ROLES = {admin:"Dirección",cm:"Community Manager",setter:"Setter",diseno:"Diseño gráfico",ugc:"UGC",web:"Desarrollo web",otro:"Otro"};
 const AREAS = ["General","Ventas / Setter","Community","Diseño","Ads","Web","Administración"];
-const ESTADOS_CLI = ["Activo","Onboarding","En pausa","Baja"];
+const ESTADOS_CLI = ["Activo","Alta pendiente","En pausa","Baja"];
 const PLANES = ["Plan base","Plan expansión","Solo gestión de ads","Desarrollo web","Otro"];
 const TIPOS_EV = ["Actividad","Reunión","Llamada","Videollamada","Visita","Feriado"];
 const esFer = e => e.tipo==="Feriado";
@@ -492,16 +492,19 @@ function postHtml(n,compact){
   ${!compact&&(isAdmin()||n.autor===S.me.id)?`<div><button class="btn sm ghost" onclick="pinNov('${n.id}')">${n.fijada?"Desfijar":"Fijar"}</button><button class="btn sm ghost danger" onclick="askDel('novedades','${n.id}','esta novedad')">Borrar</button></div>`:""}</div>`;
 }
 const sortNov = () => S.novedades.slice().sort((a,b)=>(b.fijada?1:0)-(a.fijada?1:0) || String(b.creado).localeCompare(String(a.creado)));
-const EST_CLS = {"Activo":"ok","Onboarding":"info","En pausa":"warn","Baja":"bad"};
+const EST_CLS = {"Activo":"ok","Alta pendiente":"info","En pausa":"warn","Baja":"bad"};
 const estSel = c => `<div class="estsel" role="group" aria-label="Estado de ${esc(c.nombre)}" onclick="event.preventDefault();event.stopPropagation()">${ESTADOS_CLI.map(e=>`<button type="button" class="${EST_CLS[e]} ${c.estado===e?"on":""}" ${c.estado===e?'aria-pressed="true"':""} onclick="event.preventDefault();event.stopPropagation();setEstadoCli('${c.id}','${e}')">${esc(e)}</button>`).join("")}</div>`;
 async function setEstadoCli(id, estado){
   const c=cli(id); if(!c||c.estado===estado) return;
-  const prev=c.estado; c.estado=estado; render();
-  const { error } = await sb.from("clientes").update({estado}).eq("id",id);
-  if(error){ c.estado=prev; render(); toast("No se pudo cambiar el estado."); }
+  if(estado==="Activo"&&c.estado==="Alta pendiente"&&!isAdmin()){ toast("Solo Marcelo puede pasar un cliente de Alta pendiente a Activo."); return; }
+  const prev=c.estado, data={estado};
+  if(estado==="Alta pendiente"&&!c.alta_token) data.alta_token=altaToken();
+  Object.assign(c,data); render();
+  const { error } = await sb.from("clientes").update(data).eq("id",id);
+  if(error){ c.estado=prev; render(); toast(/SOLO_ADMIN_ACTIVA/.test(error.message||"")?"Solo Marcelo puede pasar un cliente a Activo.":"No se pudo cambiar el estado."); }
   else toast(`${c.nombre}: ${estado}`+(S.f.cliEstado&&S.f.cliEstado!==estado&&S.view==="clientes"&&!S.cliId?` · ya no se muestra con el filtro "${S.f.cliEstado}"`:""));
 }
-const estPill = e => `<span class="pill ${e==="Activo"?"ok":e==="Onboarding"?"info":e==="En pausa"?"warn":"bad"}">${esc(e||"—")}</span>`;
+const estPill = e => `<span class="pill ${e==="Activo"?"ok":e==="Alta pendiente"?"info":e==="En pausa"?"warn":"bad"}">${esc(e||"—")}</span>`;
 const entPill = e => `<span class="pill ${e==="Publicada"?"ok":e==="Aprobada"||e==="Programada"?"info":e==="Para revisar"?"warn":""}">${esc(e)}</span>`;
 
 /* ---------- Inicio (Mi día) ---------- */
@@ -786,6 +789,7 @@ function vClientes(){
   return `
   <div class="head"><div><div class="eyebrow">Cuentas</div><h1>Clientes</h1><p>Ficha, recursos, entregas y chat de cada cuenta</p></div><button class="btn pri" onclick="formCliente()">${icon("plus")}Nuevo cliente</button></div>
   ${tiles}
+  ${(()=>{ const nA=S.clientes.filter(c=>c.estado==="Alta pendiente").length; return nA&&S.f.cliEstado!=="Alta pendiente"?`<div class="note alta-aviso">${icon("file")}<span><b>${nA} ${nA>1?"clientes":"cliente"} en Alta pendiente</b>${(()=>{const l=S.clientes.filter(c=>c.estado==="Alta pendiente"&&altaListo(c)).length; return l?` · ${l} ${l>1?"listos":"listo"} para activar`:"";})()}</span><button class="btn sm" onclick="S.f.cliEstado='Alta pendiente';render()">Ver</button></div>`:""; })()}
   <div class="toolbar">
     <input type="search" id="cliQ" placeholder="Buscar por nombre, rubro, Instagram…" value="${esc(S.f.cliQ)}" oninput="S.f.cliQ=this.value;render()">
     <select id="cliSede" aria-label="Sede" onchange="S.f.cliSede=this.value;render()"><option value="">Todas las sedes</option>${SEDES.map(s=>`<option ${S.f.cliSede===s?"selected":""}>${s}</option>`).join("")}</select>
@@ -794,10 +798,90 @@ function vClientes(){
   ${S.mobile&&list.length?`<div class="mcards">${list.map(c=>{ const ents=S.entregas.filter(e=>e.cliente_id===c.id&&e.estado!=="Publicada").length; const un=unread(c.id);
     return `<a class="mcard cli" href="#cliente-${c.id}" style="--sc:${sedeColor(c.sede)}"><div class="mc-top">${cliAv(c)}<b class="cn">${esc(c.nombre)}</b></div>${c.contacto&&c.contacto!==c.nombre?`<div class="titular">${icon("users")}${esc(c.contacto)}${hermanos(c).length?` <span class="pill">${hermanos(c).length+1} negocios</span>`:""}</div>`:""}
     <div class="s">${c.sede?`<span class="sede-dot" style="--sc:${sedeColor(c.sede)}"></span>${esc(c.sede)}`:"Sin sede"}${c.rubro?" · "+esc(c.rubro):""}${c.responsable?" · "+esc(memName(c.responsable)):""}</div>
-    ${ents||un?`<div style="display:flex;gap:6px;margin-top:6px">${ents?`<span class="pill info">${ents} pieza${ents>1?"s":""}</span>`:""}${un?`<span class="pill bad">${un} mensajes</span>`:""}</div>`:""}${estSel(c)}</a>`; }).join("")}</div>`
+    ${altaPill(c)?`<div style="margin-top:6px">${altaPill(c)}</div>`:""}${ents||un?`<div style="display:flex;gap:6px;margin-top:6px">${ents?`<span class="pill info">${ents} pieza${ents>1?"s":""}</span>`:""}${un?`<span class="pill bad">${un} mensajes</span>`:""}</div>`:""}${estSel(c)}</a>`; }).join("")}</div>`
   :list.length?`<div class="table-wrap"><table class="cli-tbl"><thead><tr><th>Negocio · Titular</th><th>Sede</th><th>Servicio</th><th>Responsable</th><th>Estado</th><th>Pendiente</th></tr></thead><tbody>
-  ${list.map(c=>{ const ents=S.entregas.filter(e=>e.cliente_id===c.id&&e.estado!=="Publicada").length; const un=unread(c.id); return `<tr class="click cli-tr" style="--sc:${sedeColor(c.sede)}" onclick="location.hash='cliente-${c.id}'"><td><div class="cli-cell">${cliAv(c)}<div><b class="cn">${esc(c.nombre)}</b>${c.contacto&&c.contacto!==c.nombre?`<div class="titular">${icon("users")}${esc(c.contacto)}${hermanos(c).length?` <span class="pill">${hermanos(c).length+1} negocios</span>`:""}</div>`:c.contacto===c.nombre?`<div class="s" style="color:var(--warn)">Falta el nombre del negocio</div>`:""}${c.rubro?`<div class="s">${esc(c.rubro)}</div>`:""}</div></div></td><td>${c.sede?`<span class="sede-dot" style="--sc:${sedeColor(c.sede)}"></span>${esc(c.sede)}`:"—"}</td><td>${esc(c.plan||"—")}</td><td>${esc(c.responsable?memName(c.responsable):"—")}</td><td class="estcell">${estSel(c)}</td><td>${ents?`<span class="pill info">${ents} pieza${ents>1?"s":""}</span> `:""}${un?`<span class="pill bad">${un} mensajes</span>`:""}</td></tr>`; }).join("")}
+  ${list.map(c=>{ const ents=S.entregas.filter(e=>e.cliente_id===c.id&&e.estado!=="Publicada").length; const un=unread(c.id); return `<tr class="click cli-tr" style="--sc:${sedeColor(c.sede)}" onclick="location.hash='cliente-${c.id}'"><td><div class="cli-cell">${cliAv(c)}<div><b class="cn">${esc(c.nombre)}</b>${c.contacto&&c.contacto!==c.nombre?`<div class="titular">${icon("users")}${esc(c.contacto)}${hermanos(c).length?` <span class="pill">${hermanos(c).length+1} negocios</span>`:""}</div>`:c.contacto===c.nombre?`<div class="s" style="color:var(--warn)">Falta el nombre del negocio</div>`:""}${c.rubro?`<div class="s">${esc(c.rubro)}</div>`:""}</div></div></td><td>${c.sede?`<span class="sede-dot" style="--sc:${sedeColor(c.sede)}"></span>${esc(c.sede)}`:"—"}</td><td>${esc(c.plan||"—")}</td><td>${esc(c.responsable?memName(c.responsable):"—")}</td><td class="estcell">${estSel(c)}</td><td>${altaPill(c)}${ents?`<span class="pill info">${ents} pieza${ents>1?"s":""}</span> `:""}${un?`<span class="pill bad">${un} mensajes</span>`:""}</td></tr>`; }).join("")}
   </tbody></table></div>`:`<div class="card"><div class="empty">${S.clientes.length?"No hay clientes con esos filtros.":"Todavía no hay clientes. Cargá el primero."}</div></div>`}`;
+}
+
+/* ---------- Alta de clientes (formulario público con link único) ---------- */
+// Mismos campos que el formulario de app/alta/alta.js
+const ALTA_CAMPOS = [
+  ["El negocio",[["rubro","Qué vende"],["horarios","Días y horarios"],["direccion","Dirección"],["instagram","Instagram"],["web","Web"],["razon","Razón social"],["cuit","CUIT"]]],
+  ["Contactos",[["aprueba_nombre","Aprueba contenidos"],["aprueba_wa","WhatsApp de quien aprueba"],["pagos_nombre","Responsable de pagos"],["pagos_wa","WhatsApp de pagos"],["wa_consultas","WhatsApp para consultas de anuncios"],["mail","Mail"]]],
+  ["Marca",[["logo","Logo"],["colores","Colores"],["drive","Carpeta de fotos y videos"],["referencias","Cuentas de referencia"],["no_mostrar","Lo que no quiere que se muestre"]]],
+  ["Objetivos",[["productos","Qué quiere vender más"],["ticket","Ticket promedio"],["cliente_ideal","Cliente ideal"],["competidores","Competidores"],["diferencial","Diferencial"],["presupuesto","Presupuesto mensual de anuncios"],["consultas_hoy","Consultas por mes hoy"],["objetivo","Objetivo a 3 meses"]]],
+  ["Accesos",[["acc_instagram","Instagram"],["acc_facebook","Página de Facebook"],["acc_cuenta","Cuenta publicitaria con medio de pago"],["acc_bm","Business Manager (Furor como socio)"],["comentarios","Comentarios"]]]
+];
+function altaToken(){ const a=new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a,b=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"[b%57]).join(""); }
+const altaLink = c => c.alta_token ? new URL("alta/?c="+c.alta_token, location.href.split("#")[0]).href : "";
+const altaListo = c => !!(c.alta_form_el&&c.alta_contrato_el&&c.alta_pago_el);
+const altaN = c => [c.alta_form_el,c.alta_contrato_el,c.alta_pago_el].filter(Boolean).length;
+const altaPill = c => c.estado!=="Alta pendiente" ? "" : altaListo(c) ? `<span class="pill ok">Listo para activar</span> ` : `<span class="pill info">Alta ${altaN(c)}/3</span> `;
+const fechaHora = t => { const d=new Date(t); return `${d.getDate()} ${MES_C[d.getMonth()]} · ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function altaCard(c){
+  const link=altaLink(c), listo=altaListo(c);
+  const item=(ok,tit,sub,campo)=>`<div class="alta-it ${ok?"ok":""}">${campo?`<button type="button" class="alta-box" role="checkbox" aria-checked="${ok?"true":"false"}" aria-label="${esc(tit)}" onclick="marcarAlta('${c.id}','${campo}')">${ok?icon("ok"):""}</button>`:`<span class="alta-box auto" aria-hidden="true">${ok?icon("ok"):""}</span>`}<div><b>${tit}</b><span class="s">${ok?fechaHora(ok)+" · ":""}${sub}</span></div></div>`;
+  return `<section class="card alta-card">
+    <div class="alta-head"><h2>${icon("file")}Alta del cliente</h2><span class="pill ${listo?"ok":"info"}">${altaN(c)} de 3</span></div>
+    <div class="alta-grid">
+      <div class="alta-items">
+        ${item(c.alta_form_el,"Formulario completo","se marca solo cuando el cliente lo envía")}
+        ${item(c.alta_contrato_el,"Contrato firmado","lo marca la setter","alta_contrato_el")}
+        ${item(c.alta_pago_el,"Pago recibido","lo marca la setter","alta_pago_el")}
+        ${c.alta_form_el||Object.keys(c.alta_respuestas||{}).length?`<button class="btn sm" onclick="verAlta('${c.id}')">${icon("file")}Ver respuestas${c.alta_form_el?"":" (a medias)"}</button>`:""}
+      </div>
+      <div class="alta-side">
+        ${link?`<div class="f" style="margin:0">Link del formulario</div>
+        <div class="alta-link"><input type="text" readonly value="${esc(link)}" aria-label="Link del formulario" onclick="this.select()"><button class="btn sm" data-v="${esc(link)}" onclick="copyText(this.dataset.v)">${icon("copy")}Copiar</button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${waNumber(c.whatsapp||"")?`<button class="btn sm wa" onclick="enviarAltaWa('${c.id}')">${icon("wa")}Enviar por WhatsApp</button>`:""}<button class="btn sm ghost" onclick="nuevoLinkAlta('${c.id}')">Generar otro link</button></div>
+        <p class="s" style="margin:0">Abre solo el formulario de este cliente. No da acceso al portal ni a datos de otros clientes.</p>`
+        :`<button class="btn sm pri" onclick="nuevoLinkAlta('${c.id}')">Generar link del formulario</button>`}
+      </div>
+    </div>
+    ${listo?`<div class="alta-listo"><div><b>Listo para activar</b><span class="s">Formulario, contrato y pago completos. ${isAdmin()?"":"Lo pasa a Activo Marcelo."}</span></div>${isAdmin()?`<button class="btn pri" onclick="setEstadoCli('${c.id}','Activo')">Pasar a Activo</button>`:""}</div>`:""}
+  </section>`;
+}
+async function marcarAlta(id, campo){
+  const c=cli(id); if(!c) return;
+  const prev=c[campo], val=prev?null:new Date().toISOString();
+  c[campo]=val; render();
+  const { error } = await sb.from("clientes").update({[campo]:val}).eq("id",id);
+  if(error){ c[campo]=prev; render(); toast("No se pudo guardar."); }
+  else if(altaListo(c)) toast(isAdmin()?`${c.nombre} está listo para activar`:`${c.nombre} está listo para activar. Le avisamos a Marcelo.`);
+}
+async function nuevoLinkAlta(id){
+  const c=cli(id); if(!c) return;
+  if(c.alta_token&&!confirm("El link anterior va a dejar de funcionar. ¿Generar uno nuevo?")) return;
+  const prev=c.alta_token; c.alta_token=altaToken(); render();
+  const { error } = await sb.from("clientes").update({alta_token:c.alta_token}).eq("id",id);
+  if(error){ c.alta_token=prev; render(); toast("No se pudo generar el link."); } else toast("Link listo para enviar");
+}
+function enviarAltaWa(id){
+  const c=cli(id); if(!c) return;
+  const nom=String(c.contacto||"").trim().split(" ")[0];
+  const txt=`¡Hola${nom?" "+nom:""}! Bienvenido a Furor Marketing. Para arrancar a trabajar, completá este formulario con los datos de ${c.nombre} (te va a llevar unos 5 minutos):\n${altaLink(c)}`;
+  window.open(`https://wa.me/${waNumber(c.whatsapp)}?text=${encodeURIComponent(txt)}`,"_blank","noopener");
+}
+async function verAlta(id){
+  const c=cli(id); if(!c) return;
+  const r=c.alta_respuestas||{};
+  const val=(k,v)=>{
+    if(k==="logo") return v&&v.path?`<button class="btn sm" onclick="bajarAltaArchivo('${c.id}')">${icon("file")}${esc(v.nombre||"Descargar")}</button>`:"";
+    if(k.startsWith("acc_")) return k==="acc_instagram"||k==="acc_facebook"||k==="acc_cuenta"||k==="acc_bm" ? (v?`<span class="pill ok">Hecho</span>`:`<span class="pill warn">Falta</span>`) : "";
+    if(k==="drive"){ const u=safeUrl(v); return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v||""); }
+    return esc(v||"");
+  };
+  openModal(`<h2>Formulario de alta · ${esc(c.nombre)}</h2>
+    <p class="s" style="margin:-4px 0 14px">${c.alta_form_el?"Enviado el "+fechaHora(c.alta_form_el):"Todavía no lo envió: estas son las respuestas guardadas hasta ahora."}</p>
+    ${ALTA_CAMPOS.map(([g,cs])=>{ const filas=cs.map(([k,l])=>{ const h=k.startsWith("acc_")&&k!=="comentarios"?val(k,r[k]):(r[k]!=null&&r[k]!==""&&r[k]!==false?val(k,r[k]):""); return h?`<div><dt>${esc(l)}</dt><dd style="white-space:pre-wrap;overflow-wrap:anywhere">${h}</dd></div>`:""; }).join(""); return filas?`<h3 style="margin:14px 0 6px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--brand)">${esc(g)}</h3><dl class="ficha">${filas}</dl>`:""; }).join("")}
+    <div class="actions"><span></span><button type="button" class="btn" onclick="closeModal()">Cerrar</button></div>`);
+}
+async function bajarAltaArchivo(id){
+  const c=cli(id), f=c&&(c.alta_respuestas||{}).logo; if(!f||!f.path) return;
+  const { data, error } = await sb.storage.from("altas").createSignedUrl(f.path, 600, { download:f.nombre||true });
+  if(error||!data){ toast("No se pudo abrir el archivo."); return; }
+  window.open(data.signedUrl,"_blank","noopener");
 }
 function cliAv(c){ const ini=String(c.nombre||"?").replace(/[^\p{L}\p{N} ]/gu,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?"; return `<span class="cav" style="--sc:${sedeColor(c.sede)}">${esc(ini)}</span>`; }
 function fichaCliente(c){
@@ -811,6 +895,7 @@ function fichaCliente(c){
     </div>
     <div class="ch-est"><span class="s">Estado</span>${estSel(c)}</div>
     <div class="ch-acts">${cliAcciones(c)}<button class="btn" onclick="formCliente('${c.id}')">${icon("edit")}Editar ficha</button></div></div>
+  ${c.estado==="Alta pendiente"?altaCard(c):""}
   <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.cliTab===k?"on":""}" onclick="S.cliTab='${k}';render()">${l}${k==="chat"&&un?` <span class="badge">${un}</span>`:""}</button>`).join("")}</div>
   ${body(c)}`;
 }
@@ -832,7 +917,8 @@ function tabResumen(c){
       <div><dt>Contacto</dt><dd>${dd(c.contacto||"—")}</dd></div>
       <div><dt>WhatsApp</dt><dd>${dd(c.whatsapp||"—")}</dd></div>
       <div><dt>Cliente desde</dt><dd>${dd(c.inicio?fmtDate(c.inicio)+" "+c.inicio.slice(0,4):"—")}</dd></div>
-      <div><dt>Inversión en ads</dt><dd>${dd(c.inversion||"—")}</dd></div></dl></section>
+      <div><dt>Inversión en ads</dt><dd>${dd(c.inversion||"—")}</dd></div></dl>
+      ${c.alta_form_el?`<div style="margin-top:12px"><button class="btn sm" onclick="verAlta('${c.id}')">${icon("file")}Respuestas del formulario de alta</button></div>`:""}</section>
   </div>`;
 }
 function tabEntregas(c){
@@ -1579,10 +1665,10 @@ async function saveProspecto(e,id){
 }
 async function pasarACliente(id){
   const p=S.prospectos.find(x=>x.id===id); if(!p) return;
-  const { data:row, error } = await sb.from("clientes").insert({nombre:p.negocio||p.nombre,rubro:p.rubro,sede:p.sede,estado:"Onboarding",plan:p.plan,contacto:p.nombre,whatsapp:p.whatsapp,instagram:p.instagram,notas:p.notas}).select().single();
+  const { data:row, error } = await sb.from("clientes").insert({nombre:p.negocio||p.nombre,rubro:p.rubro,sede:p.sede,estado:"Alta pendiente",alta_token:altaToken(),plan:p.plan,contacto:p.nombre,whatsapp:p.whatsapp,instagram:p.instagram,notas:p.notas}).select().single();
   if(error){ toast("No se pudo crear el cliente: "+error.message); return; }
   await sb.from("prospectos").update({cliente_id:row.id}).eq("id",id);
-  toast("Cliente creado. Completá su ficha."); location.hash="cliente-"+row.id;
+  S.cliTab="resumen"; toast("Cliente creado en Alta pendiente. Mandale el link del formulario."); location.hash="cliente-"+row.id;
 }
 
 /* ---------- Plantillas ---------- */
@@ -1954,7 +2040,7 @@ const REC_F=[["nombre","Nombre (Drive creativos, Canva, logos…)"],["url","Link
 const ACC_F=[["plataforma","Plataforma (Meta, IG, Tiendanube…)"],["usuario","Usuario / mail"],["link","Link al ítem del gestor"]];
 const collect = cls => [...document.querySelectorAll("."+cls)].map(r=>{ const o={}; r.querySelectorAll("input").forEach(i=>o[i.dataset.k]=i.value.trim()); return o; }).filter(o=>Object.values(o).some(Boolean));
 function formCliente(id){
-  const c=id?cli(id)||{}:{estado:"Onboarding",sede:S.me.sede||""};
+  const c=id?cli(id)||{}:{estado:"Alta pendiente",sede:S.me.sede||""};
   const mk=c.marca||{}, rec=(c.recursos||[]).length?c.recursos:[{}];
   openModal(`<h2>${id?"Editar ficha":"Nuevo cliente"}</h2><form class="form" onsubmit="saveCliente(event,'${id||""}')">
     <label class="f" for="cNom">Nombre del negocio<input type="text" id="cNom" required value="${esc(c.nombre)}"></label>
@@ -1975,6 +2061,9 @@ async function saveCliente(e,id){
   // ficha simple: solo lo necesario (lo que ya estaba cargado en los campos que se sacaron queda guardado)
   const data={nombre:v("cNom"),rubro:v("cRub"),sede:v("cSede"),estado:v("cEst"),plan:v("cPlan"),responsable:nz(v("cResp")),contacto:v("cCont"),whatsapp:v("cWa"),inicio:nz(v("cIni")),inversion:v("cInv"),
     recursos:collect("rec"),actualizado:new Date().toISOString()};
+  const prevC=id?cli(id):null;
+  if(prevC&&prevC.estado==="Alta pendiente"&&data.estado==="Activo"&&!isAdmin()){ toast("Solo Marcelo puede pasar un cliente de Alta pendiente a Activo."); return; }
+  if(data.estado==="Alta pendiente"&&!(prevC&&prevC.alta_token)) data.alta_token=altaToken();
   if(id){ if(await run(sb.from("clientes").update(data).eq("id",id),"Ficha actualizada")) closeModal(); }
   else {
     const { data:row, error } = await sb.from("clientes").insert(data).select().single();

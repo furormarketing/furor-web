@@ -39,6 +39,7 @@ Celular / compu ──► GitHub Pages (app/) ──► Supabase
 | `app/img/logo-furor.png` | Logo original de Furor. **No modificar, recortar ni recrear.** |
 | `app/_db/schema.sql` | Esquema inicial (histórico; los cambios posteriores se aplicaron como migraciones en Supabase). |
 | `app/_db/functions/notificar/index.ts` | Código de la Edge Function de notificaciones (copia de lo desplegado). |
+| `app/alta/index.html` + `alta.js` | Formulario **público** de alta de clientes. Se abre con `alta/?c=<token>`, sin login. Solo usa las funciones `alta_ver` y `alta_guardar`. |
 
 ## 3. Cómo publicar un cambio
 
@@ -66,7 +67,8 @@ Sin build, sin dependencias, sin `npm`. Es copiar archivos.
 | Sección | Notas |
 |---|---|
 | Agenda | Tocar un día abre "agregar rápido": Reunión, Llamada, Videollamada, Visita (con cliente), Tarea. Botón rojo "Feriado" marca/quita el feriado del día de un toque. |
-| Clientes | Estado (Activo / Onboarding / En pausa / Baja) con un toque. Ficha con pestañas: Ficha, Entregas, Publicados, Ads, Chat, Pauta, Tareas y agenda. Un mismo titular puede tener varios negocios: cada negocio es un cliente aparte. |
+| Clientes | Estado (Activo / Alta pendiente / En pausa / Baja) con un toque. Ficha con pestañas: Ficha, Entregas, Publicados, Ads, Chat, Pauta, Tareas y agenda. Un mismo titular puede tener varios negocios: cada negocio es un cliente aparte. |
+| Alta de clientes | Todo cliente nuevo (o prospecto pasado a cliente) nace en **Alta pendiente** con un link único. La ficha muestra la tarjeta "Alta del cliente": link para copiar o mandar por WhatsApp, "Generar otro link" (anula el anterior), y tres casillas: Formulario completo (se marca solo al enviar), Contrato firmado y Pago recibido (las marca la setter). Con las tres aparece "Listo para activar". **Solo el admin puede pasar de Alta pendiente a Activo** (botón en la app + trigger `trg_cli_activar` en la base). Completar el formulario no activa al cliente. |
 | Pauta | Se marca con un toque y se guarda sola. `clientes.pauta` = `{lun:["Feed","Reel"],…}`. `pauta_desde` = desde cuándo cuenta para el calendario (al cargar la primera pauta, el lunes siguiente). |
 | Contenido | Pestañas **Calendario** (sale de las pautas) y **Links publicados** (los carga la CM; botón "Ya lo envié" y envío por WhatsApp). |
 | Ads clientes | Campañas por cliente (objetivo, inversión diaria, inicio/fin, estado), inversión cargada por el cliente (con "Usado / Sin usar") y **reporte para WhatsApp** con el formato de Marcelo. Cada reporte queda guardado. |
@@ -88,6 +90,12 @@ Sin build, sin dependencias, sin `npm`. Es copiar archivos.
 
 ### Solo servidor (sin políticas; las usa la Edge Function con service role)
 `push_subs` (suscripciones push; cada uno ve solo las suyas), `push_config` (claves VAPID y secreto compartido). **Nunca exponer `push_config`.**
+
+### Alta de clientes (acceso público)
+- Columnas en `clientes`: `alta_token`, `alta_respuestas` (jsonb), `alta_form_el`, `alta_contrato_el`, `alta_pago_el`.
+- `alta_ver(token)` y `alta_guardar(token, respuestas, final)`: `security definer`, con permiso para `anon`. Solo leen y escriben el formulario del cliente de ese token, y solo mientras está en Alta pendiente. El rol `anon` no tiene acceso a ninguna tabla.
+- Al enviar, `alta_guardar` completa en la ficha lo que esté vacío (rubro, Instagram, web, inversión, carpeta de Drive en Recursos) y avisa por push al admin y a las setters de la sede.
+- Bucket `altas` (20 MB, imágenes y PDF): el cliente puede subir solo dentro de la carpeta de su token (`alta_token_ok`); solo el equipo puede leer.
 
 ### Funciones clave
 - `es_miembro()`, `es_admin()`, `mi_id()`: usadas por las políticas RLS.

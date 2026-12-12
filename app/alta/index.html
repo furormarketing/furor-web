@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alta de cliente · Furor Marketing</title>
+<meta name="theme-color" content="#185638">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/logo-furor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#EEF2EF}
+body{font-family:'Montserrat',system-ui,sans-serif;color:#17211C;-webkit-font-smoothing:antialiased}
+.app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;background:#fff;display:flex;flex-direction:column}
+.hero{background:#185638;color:#fff;padding:28px 24px 30px;display:flex;flex-direction:column;gap:26px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.brand img{width:34px;height:34px;border-radius:6px;display:block}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:#CFE3D7}
+h1{margin:8px 0 10px;font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.5px}
+.hero p{margin:0;font-size:14px;line-height:1.55;color:#E4EFE8}
+.body{padding:22px 24px;display:flex;flex-direction:column;gap:16px;flex:1}
+.top{padding:18px 24px 14px;border-bottom:1px solid #E4E9E6;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;background:#fff;z-index:2}
+.top .row{display:flex;justify-content:space-between;align-items:center}
+.top .brand{color:#185638;font-size:13px}.top .brand img{width:26px;height:26px;border-radius:5px}
+.paso{font-size:12px;font-weight:600;color:#4F5C55}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bar i{height:5px;border-radius:3px;background:#DDE3DF}.bar i.on{background:#185638}
+h2{margin:0;font-size:23px;font-weight:800;letter-spacing:-.4px}
+.sub{margin:4px 0 0;font-size:13px;line-height:1.5;color:#4F5C55}
+.grupo{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#185638;margin-top:6px}
+.f{display:flex;flex-direction:column;gap:7px}
+.f>span{font-size:13px;font-weight:700}.f>span em{font-style:normal;font-weight:500;color:#4F5C55}
+.f small{font-size:12px;color:#4F5C55;line-height:1.4}
+input[type=text],input[type=email],input[type=tel],input[type=url],textarea{font:inherit;font-size:16px;color:#17211C;border:1px solid #C9D3CD;border-radius:10px;padding:11px 13px;width:100%;background:#fff}
+textarea{resize:vertical;min-height:72px}
+input:focus,textarea:focus{outline:2px solid #185638;outline-offset:1px;border-color:#185638}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.up{border:1.5px dashed #A9B7AF;border-radius:12px;background:#F5F8F6;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#185638;cursor:pointer;text-align:center;padding:12px}
+.up b{font-size:13px}.up span{font-size:11px;color:#4F5C55}
+.up.ok{border-style:solid;border-color:#185638;background:#E3F0E8}
+.chk{display:flex;gap:12px;align-items:flex-start;border:1px solid #DDE3DF;border-radius:12px;padding:13px 14px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:0;accent-color:#185638;flex-shrink:0}
+.chk b{display:block;font-size:14px}.chk span{font-size:12px;color:#4F5C55;line-height:1.4}
+.nota{background:#F5F8F6;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.5;color:#2F3B35}
+.pasos{display:flex;flex-direction:column;gap:10px}
+.pasos div{display:flex;gap:14px;align-items:center;border:1px solid #DDE3DF;border-radius:12px;padding:13px 16px}
+.pasos i{width:30px;height:30px;border-radius:15px;background:#E8F1EC;color:#185638;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-style:normal}
+.pasos b{display:block;font-size:14px}.pasos span{font-size:12px;color:#4F5C55}
+.foot{padding:14px 24px calc(22px + env(safe-area-inset-bottom));display:flex;gap:10px;border-top:1px solid #E4E9E6;position:sticky;bottom:0;background:#fff}
+.btn{font:inherit;font-weight:700;font-size:15px;height:52px;border-radius:12px;border:1px solid #C9D3CD;background:#fff;color:#17211C;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;flex:1;padding:0 16px}
+.btn.pri{background:#185638;border-color:#185638;color:#fff;flex:2}
+.btn:disabled{opacity:.6;cursor:default}
+.err{background:#FCEBDD;color:#9A3412;border-radius:10px;padding:11px 14px;font-size:13px;font-weight:600}
+.centro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:28px 24px}
+.okc{width:72px;height:72px;border-radius:36px;background:#185638;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.card{border:1px solid #DDE3DF;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card .t{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#185638}
+.card .p{display:flex;gap:12px;font-size:13px;line-height:1.5}.card .p b{color:#185638;width:16px;flex-shrink:0}
+.tc{text-align:center}.tc h1{color:#17211C;font-size:25px}.tc p{margin:0;font-size:14px;line-height:1.55;color:#4F5C55}
+.cargando{flex:1;display:flex;align-items:center;justify-content:center;color:#4F5C55;font-size:14px}
+.link{background:none;border:0;font:inherit;font-size:13px;font-weight:700;color:#185638;text-decoration:underline;cursor:pointer;padding:6px}
+</style>
+</head>
+<body>
+<main class="app" id="app"><div class="cargando">Cargando…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../config.js"></script>
+<script src="alta.js?v=1"></script>
+</body>
+</html>
