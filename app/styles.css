@@ -1740,4 +1740,3 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .alta-listo{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:14px 16px}
 .alta-listo b{display:block;color:var(--ok)}
 @media (max-width:900px){ .alta-grid{grid-template-columns:1fr} }
-.alta-uso{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 14px}

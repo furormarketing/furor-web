@@ -95,7 +95,6 @@ Sin build, sin dependencias, sin `npm`. Es copiar archivos.
 - Columnas en `clientes`: `alta_token`, `alta_respuestas` (jsonb), `alta_form_el`, `alta_contrato_el`, `alta_pago_el`.
 - `alta_ver(token)` y `alta_guardar(token, respuestas, final)`: `security definer`, con permiso para `anon`. Solo leen y escriben el formulario del cliente de ese token, y solo mientras está en Alta pendiente. El rol `anon` no tiene acceso a ninguna tabla.
 - Al enviar, `alta_guardar` completa en la ficha lo que esté vacío (rubro, Instagram, web, inversión, carpeta de Drive en Recursos) y avisa por push al admin y a las setters de la sede.
-- Seguimiento del uso: `alta_abrir(token)` marca `alta_abierto_el` (primera vez) y `alta_actividad` (última) al abrir el link; `alta_guardar` actualiza `alta_actividad`. El formulario guarda `_pasos` (pasos completos) en `alta_respuestas`. En Clientes se ve: Sin abrir · Abrió el link · Completando N/4 · Form. enviado.
 - Bucket `altas` (20 MB, imágenes y PDF): el cliente puede subir solo dentro de la carpeta de su token (`alta_token_ok`); solo el equipo puede leer.
 
 ### Funciones clave
