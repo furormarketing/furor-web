@@ -815,20 +815,21 @@ const ALTA_CAMPOS = [
 ];
 function altaToken(){ const a=new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a,b=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"[b%57]).join(""); }
 const altaLink = c => c.alta_token ? new URL("alta/?c="+c.alta_token, location.href.split("#")[0]).href : "";
-const altaListo = c => !!(c.alta_form_el&&c.alta_contrato_el&&c.alta_pago_el);
-const altaN = c => [c.alta_form_el,c.alta_contrato_el,c.alta_pago_el].filter(Boolean).length;
-const altaPill = c => c.estado!=="Alta pendiente" ? "" : altaListo(c) ? `<span class="pill ok">Listo para activar</span> ` : `<span class="pill info">Alta ${altaN(c)}/3</span> `;
+// Para activar alcanzan formulario + pago. El contrato se registra pero todavía no es obligatorio.
+const altaListo = c => !!(c.alta_form_el&&c.alta_pago_el);
+const altaN = c => [c.alta_form_el,c.alta_pago_el].filter(Boolean).length;
+const altaPill = c => c.estado!=="Alta pendiente" ? "" : altaListo(c) ? `<span class="pill ok">Listo para activar</span> ` : `<span class="pill info">Alta ${altaN(c)}/2</span> `;
 const fechaHora = t => { const d=new Date(t); return `${d.getDate()} ${MES_C[d.getMonth()]} · ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 function altaCard(c){
   const link=altaLink(c), listo=altaListo(c);
   const item=(ok,tit,sub,campo)=>`<div class="alta-it ${ok?"ok":""}">${campo?`<button type="button" class="alta-box" role="checkbox" aria-checked="${ok?"true":"false"}" aria-label="${esc(tit)}" onclick="marcarAlta('${c.id}','${campo}')">${ok?icon("ok"):""}</button>`:`<span class="alta-box auto" aria-hidden="true">${ok?icon("ok"):""}</span>`}<div><b>${tit}</b><span class="s">${ok?fechaHora(ok)+" · ":""}${sub}</span></div></div>`;
   return `<section class="card alta-card">
-    <div class="alta-head"><h2>${icon("file")}Alta del cliente</h2><span class="pill ${listo?"ok":"info"}">${altaN(c)} de 3</span></div>
+    <div class="alta-head"><h2>${icon("file")}Alta del cliente</h2><span class="pill ${listo?"ok":"info"}">${altaN(c)} de 2</span></div>
     <div class="alta-grid">
       <div class="alta-items">
         ${item(c.alta_form_el,"Formulario completo","se marca solo cuando el cliente lo envía")}
-        ${item(c.alta_contrato_el,"Contrato firmado","lo marca la setter","alta_contrato_el")}
         ${item(c.alta_pago_el,"Pago recibido","lo marca la setter","alta_pago_el")}
+        ${item(c.alta_contrato_el,"Contrato firmado (opcional)","por ahora no hace falta para activar","alta_contrato_el")}
         ${c.alta_form_el||Object.keys(c.alta_respuestas||{}).length?`<button class="btn sm" onclick="verAlta('${c.id}')">${icon("file")}Ver respuestas${c.alta_form_el?"":" (a medias)"}</button>`:""}
       </div>
       <div class="alta-side">
@@ -839,7 +840,7 @@ function altaCard(c){
         :`<button class="btn sm pri" onclick="nuevoLinkAlta('${c.id}')">Generar link del formulario</button>`}
       </div>
     </div>
-    ${listo?`<div class="alta-listo"><div><b>Listo para activar</b><span class="s">Formulario, contrato y pago completos. ${isAdmin()?"":"Lo pasa a Activo Marcelo."}</span></div>${isAdmin()?`<button class="btn pri" onclick="setEstadoCli('${c.id}','Activo')">Pasar a Activo</button>`:""}</div>`:""}
+    ${listo?`<div class="alta-listo"><div><b>Listo para activar</b><span class="s">Formulario completo y pago recibido. ${isAdmin()?"":"Lo pasa a Activo Marcelo."}</span></div>${isAdmin()?`<button class="btn pri" onclick="setEstadoCli('${c.id}','Activo')">Pasar a Activo</button>`:""}</div>`:""}
   </section>`;
 }
 async function marcarAlta(id, campo){
