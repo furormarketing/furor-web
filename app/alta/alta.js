@@ -18,11 +18,9 @@ const PASOS = [
     ["direccion","Dirección del local",{opt:1}],
     ["2",[["instagram","Instagram",{ph:"@tunegocio"}],["web","Web",{opt:1,ph:"tunegocio.com"}]]],
     ["2",[["razon","Razón social",{opt:1}],["cuit","CUIT",{opt:1,mode:"numeric"}]]],
-    ["g","Contactos"],
-    ["2",[["aprueba_nombre","Quién aprueba los contenidos",{req:1,ph:"Nombre"}],["aprueba_wa","Su WhatsApp",{req:1,type:"tel"}]]],
-    ["2",[["pagos_nombre","Responsable de pagos",{ph:"Nombre"}],["pagos_wa","Su WhatsApp",{type:"tel"}]]],
-    ["wa_consultas","WhatsApp que recibe las consultas de los anuncios",{type:"tel"}],
-    ["mail","Mail",{type:"email"}]
+    ["g","Contacto del negocio"],
+    ["wa_consultas","WhatsApp donde recibís las consultas de tus clientes",{req:1,type:"tel",ph:"Ej.: 381 555-1234",help:"A este número van a llegar los mensajes de los anuncios."}],
+    ["mail","Mail del negocio",{opt:1,type:"email"}]
   ]},
   { t:"Tu marca", s:"Con esto el diseñador arma tus piezas respetando tu identidad.", c:[
     ["logo","Logo (archivo original)"],
@@ -40,13 +38,13 @@ const PASOS = [
     ["2",[["presupuesto","Presupuesto mensual para anuncios",{ph:"$"}],["consultas_hoy","Consultas por mes hoy",{opt:1,mode:"numeric"}]]],
     ["objetivo","Tu objetivo para los próximos 3 meses",{req:1,area:1}]
   ]},
-  { t:"Accesos", s:"Marcá lo que ya hiciste. Si te falta algo, tu asesora te guía por WhatsApp.", c:[
-    ["chk","acc_instagram","Instagram","Agregué a Furor como colaborador (o por Meta Business Suite)."],
-    ["chk","acc_facebook","Página de Facebook","Le di acceso a Furor a la página."],
-    ["chk","acc_cuenta","Cuenta publicitaria de Meta","Está creada y tiene mi medio de pago cargado."],
-    ["chk","acc_bm","Portafolio comercial (Business Manager)","Agregué a Furor como socio."],
-    ["nota","Por seguridad no pedimos contraseñas en este formulario."],
-    ["comentarios","¿Algo más que quieras contarnos?",{opt:1,area:1}]
+  { t:"Últimos detalles", s:"Para planificar tus anuncios desde el primer día.", c:[
+    ["opc","meta_cuenta","¿Tenés cuenta publicitaria de Meta (Facebook / Instagram)?",["Sí","No","No sé"]],
+    ["opc","publicidad_antes","¿Hiciste publicidad paga antes?",["Sí","No"]],
+    ["experiencia","Si hiciste, ¿cómo te fue?",{opt:1,area:1,ph:"Qué funcionó y qué no"}],
+    ["fechas","Fechas o promociones importantes de los próximos meses",{opt:1,area:1,ph:"Ej.: aniversario en marzo, Día de la Madre"}],
+    ["comentarios","¿Algo más que quieras contarnos?",{opt:1,area:1}],
+    ["nota","Los accesos a tus redes (Instagram, Facebook y Meta) los coordinamos por WhatsApp privado. No cargues usuarios ni contraseñas en este formulario."]
   ]}
 ];
 
@@ -59,12 +57,13 @@ function campo(k, label, o){
   o = o || {};
   const v = esc(R[k]), lab = `<span>${esc(label)}${o.opt?" <em>(opcional)</em>":""}${o.req?" *":""}</span>`;
   const attrs = `id="f_${k}" data-k="${k}" ${o.req?"required":""} ${o.ph?`placeholder="${esc(o.ph)}"`:""} ${o.mode?`inputmode="${o.mode}"`:""}`;
-  return `<label class="f" for="f_${k}">${lab}${o.area?`<textarea ${attrs} rows="2">${v}</textarea>`:`<input type="${o.type||"text"}" ${attrs} value="${v}">`}</label>`;
+  return `<label class="f" for="f_${k}">${lab}${o.help?`<small>${esc(o.help)}</small>`:""}${o.area?`<textarea ${attrs} rows="2">${v}</textarea>`:`<input type="${o.type||"text"}" ${attrs} value="${v}">`}</label>`;
 }
 function bloque(x){
   if(x[0]==="g") return `<div class="grupo">${esc(x[1].toUpperCase())}</div>`;
   if(x[0]==="2") return `<div class="two">${x[1].map(y=>campo(...y)).join("")}</div>`;
   if(x[0]==="nota") return `<div class="nota">${esc(x[1])}</div>`;
+  if(x[0]==="opc") return `<fieldset class="f opc"><legend>${esc(x[2])}</legend><div class="opcs">${x[3].map(v=>`<label><input type="radio" name="r_${x[1]}" data-k="${x[1]}" value="${esc(v)}" ${R[x[1]]===v?"checked":""}><span>${esc(v)}</span></label>`).join("")}</div></fieldset>`;
   if(x[0]==="chk") return `<label class="chk"><input type="checkbox" data-k="${x[1]}" ${R[x[1]]?"checked":""}><div><b>${esc(x[2])}</b><span>${esc(x[3])}</span></div></label>`;
   if(x[0]==="logo"){
     const l = R.logo;
@@ -94,7 +93,7 @@ function bienvenida(){
   $app.innerHTML = `<div class="hero"><div class="brand"><img src="${LOGO}" alt="Furor">Furor Marketing</div>
     <div><div class="eyebrow">ALTA DE CLIENTE</div><h1>Bienvenido a Furor, ${esc(D.nombre)}</h1><p>Completá este formulario para que podamos arrancar a trabajar. Te va a llevar unos 5 minutos.</p></div></div>
     <div class="body"><div class="grupo" style="color:#4F5C55">SON ${PASOS.length} PASOS</div>
-    <div class="pasos">${PASOS.map((p,i)=>`<div><i>${i+1}</i><span><b>${esc(p.t)}</b>${esc(["Datos, horarios y contactos","Logo, colores y referencias","Qué querés vender y a quién","Instagram, Facebook y Meta Ads"][i])}</span></div>`).join("")}</div>
+    <div class="pasos">${PASOS.map((p,i)=>`<div><i>${i+1}</i><span><b>${esc(p.t)}</b>${esc(["Datos, horarios y contactos","Logo, colores y referencias","Qué querés vender y a quién","Publicidad y fechas clave"][i])}</span></div>`).join("")}</div>
     <p class="sub">Tus respuestas se guardan en cada paso: podés cortar y seguir después desde este mismo link.</p></div>
     <div class="foot"><button type="button" class="btn pri" onclick="ALTA.ir(0)">${Object.keys(R).length?"Seguir donde quedé":"Empezar"}</button></div>`;
 }
@@ -112,7 +111,10 @@ function listo(){
 }
 
 function leer(){
-  document.querySelectorAll("#frm [data-k]").forEach(el => { R[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value.trim(); });
+  document.querySelectorAll("#frm [data-k]").forEach(el => {
+    if(el.type === "radio"){ if(el.checked) R[el.dataset.k] = el.value; }
+    else R[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value.trim();
+  });
 }
 function validar(){
   const falta = [...document.querySelectorAll("#frm [required]")].find(el => !el.value.trim());

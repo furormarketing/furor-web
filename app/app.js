@@ -808,10 +808,10 @@ function vClientes(){
 // Mismos campos que el formulario de app/alta/alta.js
 const ALTA_CAMPOS = [
   ["El negocio",[["rubro","Qué vende"],["horarios","Días y horarios"],["direccion","Dirección"],["instagram","Instagram"],["web","Web"],["razon","Razón social"],["cuit","CUIT"]]],
-  ["Contactos",[["aprueba_nombre","Aprueba contenidos"],["aprueba_wa","WhatsApp de quien aprueba"],["pagos_nombre","Responsable de pagos"],["pagos_wa","WhatsApp de pagos"],["wa_consultas","WhatsApp para consultas de anuncios"],["mail","Mail"]]],
+  ["Contacto del negocio",[["wa_consultas","WhatsApp para consultas"],["mail","Mail"],["aprueba_nombre","Aprueba contenidos"],["aprueba_wa","WhatsApp de quien aprueba"],["pagos_nombre","Responsable de pagos"],["pagos_wa","WhatsApp de pagos"]]],
   ["Marca",[["logo","Logo"],["colores","Colores"],["drive","Carpeta de fotos y videos"],["referencias","Cuentas de referencia"],["no_mostrar","Lo que no quiere que se muestre"]]],
   ["Objetivos",[["productos","Qué quiere vender más"],["ticket","Ticket promedio"],["cliente_ideal","Cliente ideal"],["competidores","Competidores"],["diferencial","Diferencial"],["presupuesto","Presupuesto mensual de anuncios"],["consultas_hoy","Consultas por mes hoy"],["objetivo","Objetivo a 3 meses"]]],
-  ["Accesos",[["acc_instagram","Instagram"],["acc_facebook","Página de Facebook"],["acc_cuenta","Cuenta publicitaria con medio de pago"],["acc_bm","Business Manager (Furor como socio)"],["comentarios","Comentarios"]]]
+  ["Últimos detalles",[["meta_cuenta","Tiene cuenta publicitaria de Meta"],["publicidad_antes","Hizo publicidad paga antes"],["experiencia","Cómo le fue"],["fechas","Fechas o promociones importantes"],["comentarios","Comentarios"]]]
 ];
 function altaToken(){ const a=new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a,b=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"[b%57]).join(""); }
 const altaLink = c => c.alta_token ? new URL("alta/?c="+c.alta_token, location.href.split("#")[0]).href : "";
@@ -868,13 +868,12 @@ async function verAlta(id){
   const r=c.alta_respuestas||{};
   const val=(k,v)=>{
     if(k==="logo") return v&&v.path?`<button class="btn sm" onclick="bajarAltaArchivo('${c.id}')">${icon("file")}${esc(v.nombre||"Descargar")}</button>`:"";
-    if(k.startsWith("acc_")) return k==="acc_instagram"||k==="acc_facebook"||k==="acc_cuenta"||k==="acc_bm" ? (v?`<span class="pill ok">Hecho</span>`:`<span class="pill warn">Falta</span>`) : "";
     if(k==="drive"){ const u=safeUrl(v); return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v||""); }
     return esc(v||"");
   };
   openModal(`<h2>Formulario de alta · ${esc(c.nombre)}</h2>
     <p class="s" style="margin:-4px 0 14px">${c.alta_form_el?"Enviado el "+fechaHora(c.alta_form_el):"Todavía no lo envió: estas son las respuestas guardadas hasta ahora."}</p>
-    ${ALTA_CAMPOS.map(([g,cs])=>{ const filas=cs.map(([k,l])=>{ const h=k.startsWith("acc_")&&k!=="comentarios"?val(k,r[k]):(r[k]!=null&&r[k]!==""&&r[k]!==false?val(k,r[k]):""); return h?`<div><dt>${esc(l)}</dt><dd style="white-space:pre-wrap;overflow-wrap:anywhere">${h}</dd></div>`:""; }).join(""); return filas?`<h3 style="margin:14px 0 6px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--brand)">${esc(g)}</h3><dl class="ficha">${filas}</dl>`:""; }).join("")}
+    ${ALTA_CAMPOS.map(([g,cs])=>{ const filas=cs.map(([k,l])=>{ const h=r[k]!=null&&r[k]!==""&&r[k]!==false?val(k,r[k]):""; return h?`<div><dt>${esc(l)}</dt><dd style="white-space:pre-wrap;overflow-wrap:anywhere">${h}</dd></div>`:""; }).join(""); return filas?`<h3 style="margin:14px 0 6px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--brand)">${esc(g)}</h3><dl class="ficha">${filas}</dl>`:""; }).join("")}
     <div class="actions"><span></span><button type="button" class="btn" onclick="closeModal()">Cerrar</button></div>`);
 }
 async function bajarAltaArchivo(id){
