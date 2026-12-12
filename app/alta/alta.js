@@ -162,7 +162,7 @@ window.ALTA = {
 };
 
 (async function init(){
-  if(TOKEN.length < 20){ render(); return; }
+  if(TOKEN.length < 16){ render(); return; }
   const { data, error } = await sb.rpc("alta_ver", { p_token: TOKEN });
   if(error){ $app.innerHTML = `<div class="centro tc"><h1>No pudimos abrir el formulario</h1><p>Revisá tu conexión y volvé a abrir el link.</p></div>`; return; }
   D = data || null;

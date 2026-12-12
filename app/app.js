@@ -813,7 +813,7 @@ const ALTA_CAMPOS = [
   ["Objetivos",[["productos","Qué quiere vender más"],["ticket","Ticket promedio"],["cliente_ideal","Cliente ideal"],["competidores","Competidores"],["diferencial","Diferencial"],["presupuesto","Presupuesto mensual de anuncios"],["consultas_hoy","Consultas por mes hoy"],["objetivo","Objetivo a 3 meses"]]],
   ["Accesos",[["acc_instagram","Instagram"],["acc_facebook","Página de Facebook"],["acc_cuenta","Cuenta publicitaria con medio de pago"],["acc_bm","Business Manager (Furor como socio)"],["comentarios","Comentarios"]]]
 ];
-function altaToken(){ const a=new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a,b=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"[b%57]).join(""); }
+function altaToken(){ const a=new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a,b=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"[b%57]).join(""); }
 const altaLink = c => c.alta_token ? new URL("alta/?c="+c.alta_token, location.href.split("#")[0]).href : "";
 const altaListo = c => !!(c.alta_form_el&&c.alta_contrato_el&&c.alta_pago_el);
 const altaN = c => [c.alta_form_el,c.alta_contrato_el,c.alta_pago_el].filter(Boolean).length;
