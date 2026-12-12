@@ -142,6 +142,7 @@ window.ALTA = {
     leer(); errorMsg = "";
     if(!validar()) return;
     const final = paso === PASOS.length - 1;
+    R._pasos = Math.max(Number(R._pasos)||0, paso + 1); // pasos completos, para el seguimiento en el portal
     guardando = true; render();
     errorMsg = await guardar(final);
     guardando = false;
@@ -169,6 +170,7 @@ window.ALTA = {
   const { data, error } = await sb.rpc("alta_ver", { p_token: TOKEN });
   if(error){ $app.innerHTML = `<div class="centro tc"><h1>No pudimos abrir el formulario</h1><p>Revisá tu conexión y volvé a abrir el link.</p></div>`; return; }
   D = data || null;
+  if(D && D.abierto) sb.rpc("alta_abrir", { p_token: TOKEN }).then(()=>{}, ()=>{});
   if(D){ R = (D.respuestas && typeof D.respuestas === "object") ? D.respuestas : {}; paso = D.completo ? PASOS.length : -1; }
   render();
 })();

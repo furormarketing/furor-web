@@ -817,13 +817,23 @@ function altaToken(){ const a=new Uint8Array(24); crypto.getRandomValues(a); ret
 const altaLink = c => c.alta_token ? new URL("alta/?c="+c.alta_token, location.href.split("#")[0]).href : "";
 const altaListo = c => !!(c.alta_form_el&&c.alta_contrato_el&&c.alta_pago_el);
 const altaN = c => [c.alta_form_el,c.alta_contrato_el,c.alta_pago_el].filter(Boolean).length;
-const altaPill = c => c.estado!=="Alta pendiente" ? "" : altaListo(c) ? `<span class="pill ok">Listo para activar</span> ` : `<span class="pill info">Alta ${altaN(c)}/3</span> `;
+// Cómo va el cliente con su link: sin abrir · abrió · completando (paso N de 4) · enviado
+const altaUso = c => {
+  if(c.alta_form_el) return {txt:"Formulario enviado", cls:"ok"};
+  const r=c.alta_respuestas||{}, n=Number(r._pasos)||0;
+  if(n||Object.keys(r).length) return {txt:`Completando · ${n?n+" de 4 pasos":"empezado"}`, cls:"warn"};
+  if(c.alta_abierto_el) return {txt:"Abrió el link", cls:"info"};
+  return {txt:"Link sin abrir", cls:""};
+};
+const hace = t => { if(!t) return ""; const m=Math.round((Date.now()-new Date(t))/60000); return m<1?"recién":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`; };
+const altaPill = c => { if(c.estado!=="Alta pendiente") return ""; if(altaListo(c)) return `<span class="pill ok">Listo para activar</span> `; const u=altaUso(c), n=Number((c.alta_respuestas||{})._pasos)||0; const corto=c.alta_form_el?"Form. enviado":u.cls==="warn"?(n?`Completando ${n}/4`:"Completando"):c.alta_abierto_el?"Abrió el link":"Sin abrir"; return `<span class="pill ${u.cls}" title="${esc(u.txt)}${c.alta_actividad?" · última actividad "+esc(fechaHora(c.alta_actividad)):""}">${corto}</span>${c.alta_actividad&&!c.alta_form_el?`<span class="s" style="display:block;margin-top:2px">${hace(c.alta_actividad)}</span>`:""} `; };
 const fechaHora = t => { const d=new Date(t); return `${d.getDate()} ${MES_C[d.getMonth()]} · ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 function altaCard(c){
   const link=altaLink(c), listo=altaListo(c);
   const item=(ok,tit,sub,campo)=>`<div class="alta-it ${ok?"ok":""}">${campo?`<button type="button" class="alta-box" role="checkbox" aria-checked="${ok?"true":"false"}" aria-label="${esc(tit)}" onclick="marcarAlta('${c.id}','${campo}')">${ok?icon("ok"):""}</button>`:`<span class="alta-box auto" aria-hidden="true">${ok?icon("ok"):""}</span>`}<div><b>${tit}</b><span class="s">${ok?fechaHora(ok)+" · ":""}${sub}</span></div></div>`;
   return `<section class="card alta-card">
     <div class="alta-head"><h2>${icon("file")}Alta del cliente</h2><span class="pill ${listo?"ok":"info"}">${altaN(c)} de 3</span></div>
+    ${(()=>{ const u=altaUso(c); return `<div class="alta-uso"><span class="pill ${u.cls}">${esc(u.txt)}</span><span class="s">${c.alta_abierto_el?"Abrió el link el "+fechaHora(c.alta_abierto_el):"Todavía no abrió el link"}${c.alta_actividad?" · última actividad "+fechaHora(c.alta_actividad):""}</span></div>`; })()}
     <div class="alta-grid">
       <div class="alta-items">
         ${item(c.alta_form_el,"Formulario completo","se marca solo cuando el cliente lo envía")}
