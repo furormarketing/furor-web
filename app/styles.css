@@ -1723,7 +1723,7 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .fdup{background:var(--warn-soft);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
 
 /* ---------- Alta de clientes ---------- */
-.alta-aviso{align-items:center}.alta-aviso span{flex:1}
+.alta-aviso{align-items:center;width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:filter .15s}.alta-aviso:hover{filter:brightness(.97)}.alta-aviso:focus-visible{outline:2px solid var(--brand);outline-offset:2px}.alta-aviso span{flex:1}.alta-aviso .alta-ir{flex:none;font-size:22px;line-height:1;color:var(--info)}
 .alta-card{border-left:6px solid var(--brand);margin-bottom:16px}
 .alta-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .alta-head h2{margin:0}

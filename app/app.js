@@ -789,7 +789,7 @@ function vClientes(){
   return `
   <div class="head"><div><div class="eyebrow">Cuentas</div><h1>Clientes</h1><p>Ficha, recursos, entregas y chat de cada cuenta</p></div><button class="btn pri" onclick="formCliente()">${icon("plus")}Nuevo cliente</button></div>
   ${tiles}
-  ${(()=>{ const nA=S.clientes.filter(c=>c.estado==="Alta pendiente").length; return nA&&S.f.cliEstado!=="Alta pendiente"?`<div class="note alta-aviso">${icon("file")}<span><b>${nA} ${nA>1?"clientes":"cliente"} en Alta pendiente</b>${(()=>{const l=S.clientes.filter(c=>c.estado==="Alta pendiente"&&altaListo(c)).length; return l?` · ${l} ${l>1?"listos":"listo"} para activar`:"";})()}</span><button class="btn sm" onclick="S.f.cliEstado='Alta pendiente';render()">Ver</button></div>`:""; })()}
+  ${(()=>{ const nA=S.clientes.filter(c=>c.estado==="Alta pendiente").length; return nA&&S.f.cliEstado!=="Alta pendiente"?`<button type="button" class="note alta-aviso" onclick="S.f.cliEstado='Alta pendiente';S.f.cliSede='';render()">${icon("file")}<span><b>${nA} ${nA>1?"clientes":"cliente"} en Alta pendiente</b>${(()=>{const l=S.clientes.filter(c=>c.estado==="Alta pendiente"&&altaListo(c)).length; return l?` · ${l} ${l>1?"listos":"listo"} para activar`:"";})()}</span><span class="alta-ir" aria-hidden="true">›</span></button>`:""; })()}
   <div class="toolbar">
     <input type="search" id="cliQ" placeholder="Buscar por nombre, rubro, Instagram…" value="${esc(S.f.cliQ)}" oninput="S.f.cliQ=this.value;render()">
     <select id="cliSede" aria-label="Sede" onchange="S.f.cliSede=this.value;render()"><option value="">Todas las sedes</option>${SEDES.map(s=>`<option ${S.f.cliSede===s?"selected":""}>${s}</option>`).join("")}</select>
