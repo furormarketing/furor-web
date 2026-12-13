@@ -21,7 +21,7 @@ const docHTML = () => K.html(D.datos, firmaObj());
 const calHTML = () => K.calendario(D.datos && D.datos.calendario);
 const resumen = () => { const d = D.datos || {}; return `<div class="res">
   <div><span>SISTEMA</span><b>${esc(d.sistema || "—")}</b></div>
-  <div><span>HONORARIO</span><b>${K.SISTEMAS[d.sistema] ? K.pesos(K.SISTEMAS[d.sistema]) + " / mes" : "—"}</b></div>
+  <div><span>HONORARIO</span><b>${K.honDe(d) ? K.pesos(K.honDe(d)) + " / mes" : "—"}</b></div>
   <div><span>INICIO Y VENCIMIENTO</span><b>${d.inicio ? "Día " + Number(String(d.inicio).slice(8,10)) + " de cada mes" : "—"}</b></div>
   <div><span>PERÍODO</span><b>${d.periodo ? esc(d.periodo) + " meses" : "—"}</b></div></div>`; };
 

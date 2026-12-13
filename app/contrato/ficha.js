@@ -37,7 +37,7 @@ const fh = t => new Date(t).toLocaleString("es-AR", { dateStyle:"medium", timeSt
 function campo(id, k, lab, val, extra){ return `<label class="f" style="margin:0">${lab}<input id="ctr_${k}" ${/type=/.test(extra||"")?"":'type="text"'} value="${esc(val||"")}" oninput="CTR.set('${id}','${k}',this.value)" ${extra||""}></label>`; }
 
 function bloqueAnticipo(c, d){
-  const a = d.anticipo, hon = K.SISTEMAS[d.sistema] || 0;
+  const a = d.anticipo, hon = K.honDe(d);
   let aviso = "";
   if(a){
     const m = Number(a.monto) || 0;
@@ -72,6 +72,8 @@ function tab(c){
       <div class="ctr-two">${campo(c.id,"c.correo","Correo",cl.correo,'type="email"')}${campo(c.id,"c.whatsapp","WhatsApp",cl.whatsapp,'type="tel"')}</div>
       <div class="ctr-sub">SERVICIO CONTRATADO</div>
       <label class="f" style="margin:0">Sistema<select onchange="CTR.set('${c.id}','sistema',this.value)"><option value="">Elegir…</option>${Object.keys(K.SISTEMAS).map(s => `<option value="${s}" ${d.sistema===s?"selected":""}>Sistema ${s} · ${K.pesos(K.SISTEMAS[s])}</option>`).join("")}</select></label>
+      <label class="f" style="margin:0">Honorario mensual acordado<input id="ctr_honorario" type="text" inputmode="numeric" value="${Number(d.honorario) > 0 ? K.pesos(Number(d.honorario)) : ""}" placeholder="${d.sistema ? K.pesos(K.SISTEMAS[d.sistema]) + " (valor de lista)" : "Elegí el sistema"}" oninput="CTR.set('${c.id}','honorario',this.value)" onblur="if(this.value)this.value=CTR.fmt(this.value)">
+        <small class="s" id="ctr_hon_info">${Number(d.honorario) > 0 && d.sistema && Number(d.honorario) < K.SISTEMAS[d.sistema] ? "Con descuento: " + K.pesos(K.SISTEMAS[d.sistema] - Number(d.honorario)) + " menos que el valor de lista" : "Dejalo vacío para usar el valor de lista del sistema"}</small></label>
       <div class="ctr-two">
         <label class="f" style="margin:0">Período<select onchange="CTR.set('${c.id}','periodo',Number(this.value))">${K.PERIODOS.map(p => `<option value="${p}" ${Number(d.periodo)===p?"selected":""}>${p} meses</option>`).join("")}</select></label>
         <label class="f" style="margin:0">Inicio y vencimiento<input type="date" value="${esc(d.inicio||"")}" onchange="CTR.set('${c.id}','inicio',this.value)"></label>
@@ -104,7 +106,7 @@ function firmado(c){
       <dl class="ficha">
         <div><dt>Firmado el</dt><dd>${fh(c.contrato_firmado_el)}</dd></div>
         <div><dt>Firmó</dt><dd>${esc(f.nombre||"—")} · DNI ${esc(f.dni||"—")}</dd></div>
-        <div><dt>Sistema</dt><dd>${esc((c.contrato_datos||{}).sistema||"—")} · ${esc(String((c.contrato_datos||{}).periodo||"—"))} meses</dd></div>
+        <div><dt>Sistema</dt><dd>${esc((c.contrato_datos||{}).sistema||"—")} · ${esc(String((c.contrato_datos||{}).periodo||"—"))} meses · ${K.pesos(K.honDe(c.contrato_datos||{}))}/mes</dd></div>
         <div><dt>Inicio</dt><dd>${esc(K.fecha((c.contrato_datos||{}).inicio))}</dd></div>
         ${(c.contrato_datos||{}).anticipo ? `<div><dt>Anticipo</dt><dd>${esc(K.pesos(c.contrato_datos.anticipo.monto))} el ${esc(K.fecha(c.contrato_datos.anticipo.fecha))}</dd></div>` : ""}
         <div><dt>Registro</dt><dd class="s" style="overflow-wrap:anywhere">${f.ip ? "IP " + esc(f.ip) + " · " : ""}${esc(String(f.dispositivo||"").slice(0,120))}</dd></div>
@@ -120,11 +122,18 @@ function firmado(c){
 
 window.tabContrato = tab;
 window.CTR = {
+  fmt(v){ const n = Number(String(v).replace(/\D/g, "")) || 0; return n ? K.pesos(n) : ""; },
   set(id, k, val){
     const c = cli(id); if(!c) return; const d = borr(c);
     if(k.startsWith("c.")){ d.cliente = d.cliente || {}; d.cliente[k.slice(2)] = val; }
+    else if(k === "honorario"){ d.honorario = Number(String(val).replace(/\D/g, "")) || 0; if(!d.honorario) delete d.honorario;
+      const p = document.getElementById("ctrPrev"); if(p) p.innerHTML = prev(c);
+      const inf = document.getElementById("ctr_hon_info"), lista = K.SISTEMAS[d.sistema] || 0;
+      if(inf) inf.textContent = d.honorario && lista && d.honorario < lista ? "Con descuento: " + K.pesos(lista - d.honorario) + " menos que el valor de lista" : d.honorario ? "Honorario acordado" : "Dejalo vacío para usar el valor de lista del sistema";
+      const info = document.getElementById("ctr_ant_info"); if(info && d.anticipo){ const box = document.createElement("div"); box.innerHTML = bloqueAnticipo(c, d); const ni = box.querySelector("#ctr_ant_info"); if(ni) info.innerHTML = ni.innerHTML; }
+      return; }
     else if(k.startsWith("ant.")){ d.anticipo = d.anticipo || {}; d.anticipo[k.slice(4)] = k === "ant.monto" ? Number(String(val).replace(/\D/g, "")) || 0 : val; }
-    else d[k] = val;
+    else { d[k] = val; if(k === "sistema") delete d.honorario; }
     const p = document.getElementById("ctrPrev");
     if(p && (k.startsWith("c.") || k === "pauta")) p.innerHTML = prev(c);
     else if(p && k === "ant.monto"){ p.innerHTML = prev(c); const info = document.getElementById("ctr_ant_info"), box = document.createElement("div"); box.innerHTML = bloqueAnticipo(c, d); const ni = box.querySelector("#ctr_ant_info"); if(info && ni) info.innerHTML = ni.innerHTML; }
@@ -132,7 +141,7 @@ window.CTR = {
   },
   anticipo(id, on){
     const c = cli(id); if(!c) return; const d = borr(c);
-    if(on){ const hon = K.SISTEMAS[d.sistema] || 0; d.anticipo = { monto: hon ? Math.round(hon / 2) : 0, fecha: today() }; }
+    if(on){ const hon = K.honDe(d); d.anticipo = { monto: hon ? Math.round(hon / 2) : 0, fecha: today() }; }
     else delete d.anticipo;
     render();
   },
@@ -141,7 +150,7 @@ window.CTR = {
     const d = borr(c), cl = d.cliente || {};
     if(!d.sede || !d.sistema || !d.inicio || !cl.razon || !cl.titular){ toast("Completá sede, sistema, fecha de inicio, razón social y titular."); return; }
     if(d.anticipo){
-      const hon = K.SISTEMAS[d.sistema] || 0, m = Number(d.anticipo.monto) || 0;
+      const hon = K.honDe(d), m = Number(d.anticipo.monto) || 0;
       if(!(m > 0) || m >= hon || !d.anticipo.fecha){ toast("Revisá el anticipo: monto menor al honorario y con fecha."); return; }
       if(d.anticipo.fecha > d.inicio){ toast("La fecha del anticipo no puede ser posterior a la fecha de inicio."); return; }
     }

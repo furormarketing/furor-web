@@ -11,6 +11,8 @@ const SEDES = {
   "Santiago del Estero": { ciudad:"Santiago del Estero", provincia:"Santiago del Estero" }
 };
 const SISTEMAS = { "Base":330000, "Expansión":430000, "Dominio":650000 };
+/* Honorario del contrato: el acordado (si se le hizo descuento) o el de lista del sistema */
+const honDe = d => Number(d && d.honorario) > 0 ? Number(d.honorario) : (SISTEMAS[d && d.sistema] || 0);
 const PERIODOS = [3, 6, 12];
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 
@@ -40,7 +42,7 @@ const ANEXO = [
 function html(d, firma){
   d = d || {}; const c = d.cliente || {};
   const s = SEDES[d.sede] || { ciudad:"[ciudad]", provincia:"[provincia]" };
-  const hon = SISTEMAS[d.sistema];
+  const hon = honDe(d), lista = SISTEMAS[d.sistema] || 0, desc = hon && lista && hon < lista;
   const emit = d.emitido || d.inicio;
   const ant = d.anticipo && Number(d.anticipo.monto) > 0 && hon && Number(d.anticipo.monto) < hon && d.anticipo.fecha ? { monto: Number(d.anticipo.monto), fecha: d.anticipo.fecha } : null;
   const antPct = ant && Number.isInteger(ant.monto * 100 / hon) ? ant.monto * 100 / hon : 0;
@@ -63,7 +65,7 @@ function html(d, firma){
   <p>El trabajo comienza una vez acreditado el primer pago y recibidos la ficha del cliente completa (formulario de alta) y los accesos a las cuentas. La fecha de inicio define el ciclo mensual del servicio.</p>
 
   <h2>TERCERA — Honorarios y forma de pago</h2>
-  <p>EL CLIENTE abonará a LA AGENCIA un honorario mensual de <b>${hon ? pesos(hon) : "[monto]"}</b> por el Sistema ${v(d.sistema, "[sistema]")}.</p>
+  <p>EL CLIENTE abonará a LA AGENCIA un honorario mensual de <b>${hon ? pesos(hon) : "[monto]"}</b> por el Sistema ${v(d.sistema, "[sistema]")}${desc ? `, con un descuento acordado sobre su valor de lista de ${pesos(lista)}` : ""}.</p>
   <ul>
     <li><b>Los honorarios no tienen aumentos:</b> se respeta el mismo valor que EL CLIENTE contrata al inicio durante toda la relación comercial, sin incrementos mensuales, bimestrales, trimestrales, semestrales ni anuales.</li>
     <li>El pago es <b>por adelantado</b> y vence el día <b>${dia(d.inicio)}</b> de cada mes, coincidente con la fecha de inicio del servicio.</li>
@@ -155,7 +157,7 @@ function html(d, firma){
   <p>Sistema contratado: <b>${v(d.sistema, "[sistema]")}</b> · Sede: <b>${v(d.sede, "[sede]")}</b></p>
   <table class="ct-tab"><thead><tr><th>Incluye</th><th>Base</th><th>Expansión</th><th>Dominio</th></tr></thead><tbody>
     ${ANEXO.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map((x,i) => `<td class="${["Base","Expansión","Dominio"][i]===d.sistema ? "ct-sel" : ""}">${x}</td>`).join("")}</tr>`).join("")}
-    <tr><td><b>Honorario mensual</b></td>${["Base","Expansión","Dominio"].map(k => `<td class="${k===d.sistema ? "ct-sel" : ""}"><b>${pesos(SISTEMAS[k])}</b></td>`).join("")}</tr>
+    <tr><td><b>Honorario mensual</b></td>${["Base","Expansión","Dominio"].map(k => `<td class="${k===d.sistema ? "ct-sel" : ""}">${k===d.sistema && desc ? `<s style="font-weight:400;opacity:.7">${pesos(SISTEMAS[k])}</s><br><b>${pesos(hon)}</b>` : `<b>${pesos(SISTEMAS[k])}</b>`}</td>`).join("")}</tr>
   </tbody></table>
   <p class="ct-nota">Valores en pesos argentinos. La publicidad en Meta y Google se abona aparte.</p>
 </article>`;
@@ -174,5 +176,5 @@ function calendario(cal){
     </tbody></table></div></section>`;
 }
 
-window.CONTRATO = { html, calendario, SEDES, SISTEMAS, PERIODOS, pesos, fecha };
+window.CONTRATO = { html, calendario, SEDES, SISTEMAS, PERIODOS, pesos, fecha, honDe };
 })();
