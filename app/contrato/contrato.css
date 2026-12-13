@@ -27,3 +27,5 @@
 @media print{.ct-doc,.ct-cal{padding:0;max-width:none}.ct-doc h2{break-after:avoid}.ct-firmas,.ct-tab tr{break-inside:avoid}.ct-anexo{break-before:page}}
 
 .ct-fimg img.ct-fimg-ag{max-height:84px}
+.ctr-chk{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font-size:14px;cursor:pointer}
+.ctr-chk input{width:18px;height:18px;accent-color:var(--pri,#1f7a4d)}

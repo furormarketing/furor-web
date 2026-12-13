@@ -36,6 +36,25 @@ const fh = t => new Date(t).toLocaleString("es-AR", { dateStyle:"medium", timeSt
 
 function campo(id, k, lab, val, extra){ return `<label class="f" style="margin:0">${lab}<input id="ctr_${k}" ${/type=/.test(extra||"")?"":'type="text"'} value="${esc(val||"")}" oninput="CTR.set('${id}','${k}',this.value)" ${extra||""}></label>`; }
 
+function bloqueAnticipo(c, d){
+  const a = d.anticipo, hon = K.SISTEMAS[d.sistema] || 0;
+  let aviso = "";
+  if(a){
+    const m = Number(a.monto) || 0;
+    if(!hon) aviso = "Elegí el sistema para calcular el saldo.";
+    else if(!(m > 0) || m >= hon) aviso = "El anticipo tiene que ser mayor a $0 y menor al honorario (" + K.pesos(hon) + ").";
+    else if(!a.fecha) aviso = "Poné la fecha del anticipo.";
+    else if(d.inicio && a.fecha > d.inicio) aviso = "El anticipo es posterior a la fecha de inicio: revisá las fechas.";
+    else aviso = "";
+  }
+  const saldo = a && hon && Number(a.monto) > 0 && Number(a.monto) < hon ? hon - Number(a.monto) : 0;
+  return `<label class="ctr-chk"><input type="checkbox" ${a ? "checked" : ""} onchange="CTR.anticipo('${c.id}',this.checked)"> Hubo anticipo (el cliente paga una parte antes del inicio)</label>
+    ${a ? `<div class="ctr-two">
+      <label class="f" style="margin:0">Monto del anticipo<input id="ctr_ant_monto" type="text" inputmode="numeric" value="${esc(a.monto ? K.pesos(a.monto) : "")}" oninput="CTR.set('${c.id}','ant.monto',this.value)"></label>
+      <label class="f" style="margin:0">Fecha del anticipo<input type="date" value="${esc(a.fecha||"")}" onchange="CTR.set('${c.id}','ant.fecha',this.value)"></label>
+    </div>
+    <p class="s" id="ctr_ant_info" style="margin:6px 0 0">${aviso ? `<span style="color:var(--warn)">${esc(aviso)}</span>` : `Saldo de ${K.pesos(saldo)} a pagar hasta la fecha de inicio (${esc(K.fecha(d.inicio))}). Desde ahí vence cada mes ese día.`}</p>` : ""}`;
+}
 function tab(c){
   if(c.contrato_firmado_el) return firmado(c);
   const d = borr(c), cl = d.cliente || {};
@@ -58,6 +77,7 @@ function tab(c){
         <label class="f" style="margin:0">Inicio y vencimiento<input type="date" value="${esc(d.inicio||"")}" onchange="CTR.set('${c.id}','inicio',this.value)"></label>
       </div>
       ${campo(c.id,"pauta","Presupuesto de pauta mensual",d.pauta,'placeholder="$"')}
+      ${bloqueAnticipo(c, d)}
       ${c.calendario && c.calendario.celdas ? `<p class="s" style="margin:10px 0 0">${icon("cal")}Se adjunta el calendario de trabajo de la ficha.</p>` : `<p class="s" style="margin:10px 0 0">${icon("cal")}Sin calendario de trabajo: si lo armás en la ficha, se adjunta al contrato.</p>`}
       ${faltan.length ? `<div class="note" style="margin-top:12px">Falta completar: ${faltan.join(", ")}.</div>` : ""}
       <div class="ctr-acts">
@@ -86,6 +106,7 @@ function firmado(c){
         <div><dt>Firmó</dt><dd>${esc(f.nombre||"—")} · DNI ${esc(f.dni||"—")}</dd></div>
         <div><dt>Sistema</dt><dd>${esc((c.contrato_datos||{}).sistema||"—")} · ${esc(String((c.contrato_datos||{}).periodo||"—"))} meses</dd></div>
         <div><dt>Inicio</dt><dd>${esc(K.fecha((c.contrato_datos||{}).inicio))}</dd></div>
+        ${(c.contrato_datos||{}).anticipo ? `<div><dt>Anticipo</dt><dd>${esc(K.pesos(c.contrato_datos.anticipo.monto))} el ${esc(K.fecha(c.contrato_datos.anticipo.fecha))}</dd></div>` : ""}
         <div><dt>Registro</dt><dd class="s" style="overflow-wrap:anywhere">${f.ip ? "IP " + esc(f.ip) + " · " : ""}${esc(String(f.dispositivo||"").slice(0,120))}</dd></div>
       </dl>
       ${f.imagen ? `<div class="ctr-firma"><img src="${esc(f.imagen)}" alt="Firma de ${esc(f.nombre||"")}"></div>` : ""}
@@ -101,14 +122,29 @@ window.tabContrato = tab;
 window.CTR = {
   set(id, k, val){
     const c = cli(id); if(!c) return; const d = borr(c);
-    if(k.startsWith("c.")){ d.cliente = d.cliente || {}; d.cliente[k.slice(2)] = val; } else d[k] = val;
+    if(k.startsWith("c.")){ d.cliente = d.cliente || {}; d.cliente[k.slice(2)] = val; }
+    else if(k.startsWith("ant.")){ d.anticipo = d.anticipo || {}; d.anticipo[k.slice(4)] = k === "ant.monto" ? Number(String(val).replace(/\D/g, "")) || 0 : val; }
+    else d[k] = val;
     const p = document.getElementById("ctrPrev");
-    if(p && k.startsWith("c.") || p && k === "pauta") p.innerHTML = prev(c); else render();
+    if(p && (k.startsWith("c.") || k === "pauta")) p.innerHTML = prev(c);
+    else if(p && k === "ant.monto"){ p.innerHTML = prev(c); const info = document.getElementById("ctr_ant_info"), box = document.createElement("div"); box.innerHTML = bloqueAnticipo(c, d); const ni = box.querySelector("#ctr_ant_info"); if(info && ni) info.innerHTML = ni.innerHTML; }
+    else render();
+  },
+  anticipo(id, on){
+    const c = cli(id); if(!c) return; const d = borr(c);
+    if(on){ const hon = K.SISTEMAS[d.sistema] || 0; d.anticipo = { monto: hon ? Math.round(hon / 2) : 0, fecha: today() }; }
+    else delete d.anticipo;
+    render();
   },
   async guardar(id, enviar){
     const c = cli(id); if(!c) return;
     const d = borr(c), cl = d.cliente || {};
     if(!d.sede || !d.sistema || !d.inicio || !cl.razon || !cl.titular){ toast("Completá sede, sistema, fecha de inicio, razón social y titular."); return; }
+    if(d.anticipo){
+      const hon = K.SISTEMAS[d.sistema] || 0, m = Number(d.anticipo.monto) || 0;
+      if(!(m > 0) || m >= hon || !d.anticipo.fecha){ toast("Revisá el anticipo: monto menor al honorario y con fecha."); return; }
+      if(d.anticipo.fecha > d.inicio){ toast("La fecha del anticipo no puede ser posterior a la fecha de inicio."); return; }
+    }
     const datos = JSON.parse(JSON.stringify(d)); delete datos.logo;
     datos.emitido = today();
     if(c.calendario && c.calendario.celdas) datos.calendario = c.calendario;

@@ -34,6 +34,7 @@ const ANEXO = [
 ];
 
 /* d = { sede, sistema, periodo, inicio (AAAA-MM-DD), pauta, emitido (AAAA-MM-DD),
+         anticipo: { monto, fecha } (opcional: parte del primer mes pagada antes del inicio),
          cliente: { razon, titular, doc, domicilio, correo, whatsapp } }
    firma = { nombre, dni, imagen, firmado_el } o null */
 function html(d, firma){
@@ -41,6 +42,8 @@ function html(d, firma){
   const s = SEDES[d.sede] || { ciudad:"[ciudad]", provincia:"[provincia]" };
   const hon = SISTEMAS[d.sistema];
   const emit = d.emitido || d.inicio;
+  const ant = d.anticipo && Number(d.anticipo.monto) > 0 && hon && Number(d.anticipo.monto) < hon && d.anticipo.fecha ? { monto: Number(d.anticipo.monto), fecha: d.anticipo.fecha } : null;
+  const antPct = ant && Number.isInteger(ant.monto * 100 / hon) ? ant.monto * 100 / hon : 0;
   const [ey, em, ed] = emit ? String(emit).slice(0,10).split("-").map(Number) : [];
   const fFirma = firma && firma.firmado_el ? new Date(firma.firmado_el) : null;
   const fFirmaTxt = fFirma ? fFirma.toLocaleString("es-AR", { dateStyle:"long", timeStyle:"short", hour12:false, timeZone:"America/Argentina/Buenos_Aires" }) + " hs" : "";
@@ -68,6 +71,7 @@ function html(d, firma){
     <li>Medios de pago: transferencia bancaria, Mercado Pago o tarjeta. Con tarjeta de crédito, hasta 12 cuotas sin interés; con tarjeta de débito, en un solo pago.</li>
     <li>La publicidad en Meta y Google no está incluida en los honorarios (ver cláusula QUINTA).</li>
   </ul>
+  ${ant ? `<p><b>Anticipo.</b> EL CLIENTE abona en concepto de anticipo la suma de <b>${pesos(ant.monto)}</b>${antPct ? ` (${antPct}% del primer honorario mensual)` : ""} el <b>${fecha(ant.fecha)}</b>. El saldo de <b>${pesos(hon - ant.monto)}</b> deberá abonarse a más tardar en la fecha de inicio del servicio, fijada el <b>${fecha(d.inicio)}</b>, a partir de la cual comienza la prestación y se computan los vencimientos mensuales. Si el saldo no se abona en esa fecha, el inicio del servicio queda postergado hasta su pago. El anticipo no es reintegrable en ningún caso.</p>` : ""}
 
   <h2>CUARTA — Atraso en los pagos</h2>
   <p>Si el pago de los honorarios se atrasa, el monto adeudado tendrá un recargo por mora según los días de atraso contados desde el vencimiento:</p>
