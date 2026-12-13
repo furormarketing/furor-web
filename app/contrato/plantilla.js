@@ -85,7 +85,7 @@ function html(d, firma){
   <h2>QUINTA — Inversión publicitaria (pauta)</h2>
   <p>Los honorarios <b>no incluyen</b> la inversión en anuncios. La pauta es a cargo de EL CLIENTE y se abona directamente a Meta (Facebook/Instagram) mediante el medio de pago cargado en su propia cuenta publicitaria.</p>
   <ul>
-    <li>Presupuesto de pauta acordado: <b>${d.pauta ? e(d.pauta) + " mensuales" : "[monto] mensuales"}</b>, distribuidos según la estrategia propuesta por LA AGENCIA.</li>
+    <li>Presupuesto de pauta acordado: <b>${d.pauta ? e(/^\$?\s*\d[\d.]*$/.test(String(d.pauta).trim()) ? "$" + Number(String(d.pauta).replace(/[^\d]/g,"")).toLocaleString("es-AR") : d.pauta) + " mensuales" : "[monto] mensuales"}</b>, distribuidos según la estrategia propuesta por LA AGENCIA.</li>
     <li>Los impuestos y percepciones que apliquen sobre la pauta (IVA, percepciones de ingresos brutos, etc.) son a cargo de EL CLIENTE.</li>
     <li>LA AGENCIA no es responsable por rechazos de anuncios, restricciones o bloqueos de cuentas, ni por cambios en las políticas o el funcionamiento de las plataformas, aunque realizará las gestiones y apelaciones que estén a su alcance.</li>
   </ul>

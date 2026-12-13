@@ -1758,3 +1758,4 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .ctr-firma{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;display:flex;justify-content:center}
 .ctr-firma img{max-width:100%;max-height:110px}
 @media (max-width:1000px){ .ctr-grid,.ctr-okgrid{grid-template-columns:1fr} .ctr-prev{position:static} .ctr-paper{max-height:none} }
+@media (max-width:600px){ .ctr-paper .ct-doc{padding:22px 14px} }
