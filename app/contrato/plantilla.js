@@ -141,7 +141,7 @@ function html(d, firma){
   <h2>Firmas</h2>
   <p>En prueba de conformidad, EL CLIENTE firma digitalmente el presente contrato. Junto con su firma quedan registrados la fecha, la hora y el dispositivo desde el que firmó.</p>
   <div class="ct-firmas">
-    <div class="ct-fbox"><div class="ct-flab">LA AGENCIA</div><div class="ct-fimg ct-fimg-v"></div><div class="ct-fname">Marcelo Isaías Carrizo</div><div class="ct-fsub">Furor Marketing</div></div>
+    <div class="ct-fbox"><div class="ct-flab">LA AGENCIA</div><div class="ct-fimg"><img class="ct-fimg-ag" src="${(d.logo || "../img/logo-furor.png").replace(/logo-furor\.png.*$/, "")}firma-marcelo.png" alt="Firma de Marcelo Isaías Carrizo"></div><div class="ct-fname">Marcelo Isaías Carrizo</div><div class="ct-fsub">Furor Marketing</div></div>
     <div class="ct-fbox"><div class="ct-flab">EL CLIENTE</div><div class="ct-fimg">${firma && firma.imagen ? `<img src="${e(firma.imagen)}" alt="Firma de ${e(firma.nombre)}">` : ""}</div>
       <div class="ct-fname">${firma ? e(firma.nombre) : v(c.titular, "[nombre y apellido]")}</div><div class="ct-fsub">${firma ? "DNI " + e(firma.dni) : "DNI [número]"}</div>
       ${fFirmaTxt ? `<div class="ct-fsub">Firmado el ${e(fFirmaTxt)}</div>` : ""}</div>
