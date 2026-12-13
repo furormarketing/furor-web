@@ -858,7 +858,11 @@ function abrirDoc(){
     <div class="fdm-prev"><div class="fdm-scale" id="fdmScale">${esRec?docRecibo(d):docAviso(d)}</div></div>
     <div class="fdm-side">
       <div class="fdm-top"><h2>${esRec?"Recibo":"Aviso"} · ${esc2(d.negocio)}</h2><button type="button" class="btn ghost ic" onclick="closeModal()" aria-label="Cerrar">✕</button></div>
-      ${esRec?`<div class="fdm-lab">Medio de pago</div><div class="seg fdm-seg">${MEDIOS.map(m=>`<button type="button" class="${(d.medio||"Transferencia")===m?"on":""}" onclick="DIR._docMedio('${m}')">${m}</button>`).join("")}</div>`
+      ${esRec&&!d.saldo?`<div class="fdm-lab">Tipo de pago</div><div class="seg fdm-seg" id="fdTipo"><button type="button" data-t="total" class="${d.resta>0?"":"on"}" onclick="DIR._docTipo('total')">Pago total</button><button type="button" data-t="ant" class="${d.resta>0?"on":""}" onclick="DIR._docTipo('ant')">Anticipo · falta el resto</button></div>
+        <div class="fdm-ant" id="fdAnt" ${d.resta>0?"":"hidden"}><label class="fdm-lab" for="fdAntM">¿Cuánto te dejó? <span>de ${money(d.total)}</span></label>
+          <input ${MONTO_IN} id="fdAntM" value="${d.resta>0?montoVal(d.monto):""}" placeholder="Monto del anticipo" oninput="DIR._docAnt(this.value,false)" onchange="DIR._docAnt(this.value,true)">
+          <div class="s" id="fdAntR">${d.resta>0?`Resta ${money(d.resta)}`:"Poné el monto y se actualiza el recibo."}</div></div>`:""}
+      ${esRec?`<div class="fdm-lab">Medio de pago</div><div class="seg fdm-seg" id="fdMedio">${MEDIOS.map(m=>`<button type="button" class="${(d.medio||"Transferencia")===m?"on":""}" onclick="DIR._docMedio('${m}')">${m}</button>`).join("")}</div>`
              :`<div class="fdm-lab">Tono</div><div class="seg fdm-seg"><button type="button" class="${d.tono!=="cierre"?"on":""}" onclick="DIR._docTono('rec')">Recordatorio</button><button type="button" class="${d.tono==="cierre"?"on":""}" onclick="DIR._docTono('cierre')">Cierre de cuenta</button></div>`}
       <label class="fdm-lab" for="fdmMsg">Mensaje <span>(lo podés editar)</span></label>
       <textarea id="fdmMsg" class="fdm-msg" rows="6">${esc2(d.msg)}</textarea>
@@ -1013,10 +1017,13 @@ function pagoParaRecibo(c,modo){
       : `Queda como <b>Parcial</b> · resta <b>${money(tot-p)}</b>`; };
   if(tipo) tipo.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
     tipo.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
-    const ant=b.dataset.t==="anticipo"; inp.readOnly=!ant;
+    const ant=b.dataset.t==="anticipo";
     inp.value=ant?"":montoVal(tot); if(ant) inp.focus(); upd(); }));
-  if(tipo) inp.readOnly=true;
-  inp.addEventListener("input",upd); upd();
+  inp.addEventListener("input",()=>{
+    // si escribe un monto menor al total, pasa solo a Anticipo
+    if(tipo && parseMonto(inp.value)>0 && parseMonto(inp.value)<tot) tipo.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.t==="anticipo"));
+    upd(); });
+  upd();
 }
 async function pagoRec(e,id,modo){
   e.preventDefault();
@@ -1051,9 +1058,36 @@ function mostrarRecibo(c,rec){
 }
 async function docMedio(m){
   DOC.medio=m; DOC.msg=($("#fdmMsg")?.value)||DOC.msg;
-  document.querySelectorAll(".fdm-seg button").forEach(b=>b.classList.toggle("on",b.textContent===m));
+  document.querySelectorAll("#fdMedio button").forEach(b=>b.classList.toggle("on",b.textContent===m));
   refrescarDoc();
   if(DOC.cobroId){ const c=D.fin_cobros.find(x=>x.id===DOC.cobroId); if(c&&c.medio!==m){ c.medio=m; sb.from("fin_cobros").update({medio:m}).eq("id",DOC.cobroId).then(()=>{}); } }
+}
+
+/* Tipo de pago desde el recibo: pago total o anticipo (queda Parcial con lo que resta) */
+async function guardarTipo(monto){
+  const c=D.fin_cobros.find(x=>x.id===DOC.cobroId); if(!c) return;
+  const total=DOC.total, resta=Math.max(0,total-monto);
+  const upd = resta>0 ? {estado:"Parcial",monto,obs:setResta(c.obs,resta)} : {estado:"Pagado",monto:total,obs:setResta(c.obs,0)};
+  const { error } = await sb.from("fin_cobros").update(upd).eq("id",c.id);
+  if(error){ toast("No se pudo guardar: "+error.message); return; }
+  Object.assign(c,upd); render();
+}
+function aplicarMonto(monto){
+  DOC.monto=monto; DOC.resta=Math.max(0,DOC.total-monto);
+  DOC.msg=msgRecibo(DOC); const ta=$("#fdmMsg"); if(ta) ta.value=DOC.msg;
+  const r=$("#fdAntR"); if(r) r.textContent=DOC.resta>0?`Resta ${money(DOC.resta)}`:"Es el total: queda como pago total.";
+  refrescarDoc();
+}
+function docTipo(t){
+  document.querySelectorAll("#fdTipo button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  const box=$("#fdAnt");
+  if(t==="ant"){ box.hidden=false; const i=$("#fdAntM"); i.value=""; i.focus(); const r=$("#fdAntR"); if(r) r.textContent="Poné el monto y se actualiza el recibo."; return; }
+  box.hidden=true; aplicarMonto(DOC.total); guardarTipo(DOC.total);
+}
+function docAnt(val,guardar){
+  const x=parseMonto(val); if(!(x>0)) return;
+  const m=Math.min(x,DOC.total); aplicarMonto(m);
+  if(guardar){ guardarTipo(m); if(x>=DOC.total) toast("Es el total: queda como pago total."); else toast("Anticipo guardado · resta "+money(DOC.total-m)); }
 }
 
 /* ---------- AVISO DE DEUDA ---------- */
@@ -1329,7 +1363,7 @@ window.DIR = {
   _nv(k,v){ D.nv[k]=v; if(k==="cuenta") render(); },
   async _del(t,id){ if(await run(sb.from(t).delete().eq("id",id),"Borrado")){ if(D[t]) D[t]=D[t].filter(r=>r.id!==id); closeModal(); render(); } },
   _c(id){ return ultimoMonto(id)??cuenta(id)?.pack; },
-  recibo, aviso, _pagoRec:pagoRec, _recAnt(id){ const c=D.fin_cobros.find(x=>x.id===id); if(c) mostrarRecibo(c); }, _recSaldo(id){ const c=D.fin_cobros.find(x=>x.id===id); if(c) pagoParaRecibo(c,"saldo"); }, _docMedio:docMedio, _docTono:docTono, _docAcc:docAcc,
+  recibo, aviso, _pagoRec:pagoRec, _recAnt(id){ const c=D.fin_cobros.find(x=>x.id===id); if(c) mostrarRecibo(c); }, _recSaldo(id){ const c=D.fin_cobros.find(x=>x.id===id); if(c) pagoParaRecibo(c,"saldo"); }, _docMedio:docMedio, _docTipo:docTipo, _docAnt:docAnt, _docTono:docTono, _docAcc:docAcc,
   ...SIM
 };
 render();

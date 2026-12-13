@@ -1764,4 +1764,5 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .rc-b b{font-size:15.5px}.rc-b span{font-size:13.5px;color:var(--muted)}
 .rc-b:hover{border-color:var(--brand-line)}.rc-b.pri{border-color:var(--brand);background:var(--brand-soft)}
 .fd-parc.fd-ok{background:#e3f3e9;color:#185638}
-#prM[readonly]{background:var(--surface-2)}
+.fdm-ant input{width:100%}
+.fdm-ant .s{margin-top:5px;font-size:13px}
