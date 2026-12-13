@@ -205,7 +205,9 @@ async function ponerseAlDia(){
   const { data } = ult ? await q.gt("creado", ult.creado) : await q;
   (data||[]).forEach(m=>applyChange("mensajes",{eventType:"INSERT",new:m}));
   const { data:lec } = await sb.from("lecturas").select("*");
-  if(lec){ S.lecturas=lec; renderSoon(); }
+  // solo se redibuja si cambió algo (antes redibujaba cada 8 segundos y movía lo que estabas leyendo)
+  const firma=a=>(a||[]).map(x=>JSON.stringify(x)).sort().join("|");
+  if(lec && firma(lec)!==firma(S.lecturas)){ S.lecturas=lec; renderSoon(); }
 }
 setInterval(()=>{ if(S.me && !document.hidden) ponerseAlDia(); }, 8000);
 // Al volver a la app después de un rato, se trae todo de nuevo (por si se cortó la conexión)
@@ -403,9 +405,13 @@ function render(){
   const views={inicio:vInicio,agenda:vAgenda,contenido:vContenido,clientes:vClientes,tareas:vTareas,chat:vChat,novedades:vNovedades,equipo:vEquipo,prospectos:vProspectos,plantillas:vPlantillas,material:vMaterial,ads:vAds,direccion:vDireccion};
   const HS=".table-wrap,.week,.etcells,.cdays,.tabs,.serv-tabs";
   const hsPrev=S.view===S._lastView?[...document.querySelectorAll("#main "+HS)].map(e=>e.scrollLeft):[];
+  // cajas con desplazamiento propio (ej. la vista del contrato): se mantiene dónde estabas leyendo
+  const VS=".ctr-paper,[data-keep-scroll]";
+  const vsPrev=S.view===S._lastView?[...document.querySelectorAll("#main "+VS)].map(e=>[e.id||e.className,e.scrollTop]):[];
   $("#main").innerHTML = views[S.view]();
   S._lastView=S.view;
   if(hsPrev.length) document.querySelectorAll("#main "+HS).forEach((e,i)=>{ if(hsPrev[i]) e.scrollLeft=hsPrev[i]; });
+  if(vsPrev.length) document.querySelectorAll("#main "+VS).forEach((e,i)=>{ const p=vsPrev[i]; if(p&&p[1]&&p[0]===(e.id||e.className)) e.scrollTop=p[1]; });
   document.querySelectorAll("body > .daysheet-bg").forEach(x=>x.remove());
   const ds=$("#main .daysheet-bg"); if(ds){ if(S._sheetAnim){ ds.classList.add("anim"); S._sheetAnim=false; } document.body.appendChild(ds); }
   if(aid){ const el=document.getElementById(aid); if(el){ el.focus(); try{ if(sel!=null) el.setSelectionRange(sel,sel); }catch(e){} } }
