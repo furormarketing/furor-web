@@ -39,6 +39,7 @@ Celular / compu ──► GitHub Pages (app/) ──► Supabase
 | `app/img/logo-furor.png` | Logo original de Furor. **No modificar, recortar ni recrear.** |
 | `app/_db/schema.sql` | Esquema inicial (histórico; los cambios posteriores se aplicaron como migraciones en Supabase). |
 | `app/_db/functions/notificar/index.ts` | Código de la Edge Function de notificaciones (copia de lo desplegado). |
+| `app/contrato/` | Contrato con firma digital. `plantilla.js` (texto del contrato por sede: Tucumán, Salta, Santiago del Estero; lo usan la app y la página de firma), `ficha.js` (pestaña **Contrato** de la ficha), `index.html` + `firma.js` (página **pública** de firma, `contrato/?c=<token>`, sin login), `contrato.css`. |
 | `app/alta/index.html` + `alta.js` | Formulario **público** de alta de clientes. Se abre con `alta/?c=<token>`, sin login. Solo usa las funciones `alta_ver` y `alta_guardar`. |
 
 ## 3. Cómo publicar un cambio
@@ -96,6 +97,12 @@ Sin build, sin dependencias, sin `npm`. Es copiar archivos.
 - `alta_ver(token)` y `alta_guardar(token, respuestas, final)`: `security definer`, con permiso para `anon`. Solo leen y escriben el formulario del cliente de ese token, y solo mientras está en Alta pendiente. El rol `anon` no tiene acceso a ninguna tabla.
 - Al enviar, `alta_guardar` completa en la ficha lo que esté vacío (rubro, Instagram, web, inversión, carpeta de Drive en Recursos) y avisa por push al admin y a las setters de la sede.
 - Bucket `altas` (20 MB, imágenes y PDF): el cliente puede subir solo dentro de la carpeta de su token (`alta_token_ok`); solo el equipo puede leer.
+
+### Contrato con firma digital (acceso público)
+- Columnas en `clientes`: `contrato_token`, `contrato_datos` (copia de lo que se envió: sede, sistema, período, inicio = vencimiento, pauta, datos del cliente, calendario), `contrato_enviado_el`, `contrato_firmado_el`, `contrato_firma` (nombre, DNI, imagen PNG de la firma, dispositivo, IP).
+- `contrato_ver(token)` y `contrato_firmar(token, nombre, dni, imagen, acepta, dispositivo)`: `security definer`, con permiso para `anon`; solo tocan el contrato de ese token. Se firma una sola vez (`YA_FIRMADO`). Al firmar se tilda `alta_contrato_el` y se avisa por push al admin y a las setters de la sede.
+- Trigger `trg_contrato_bloqueo`: un contrato firmado no se puede modificar (datos, firma ni link).
+- La copia en PDF se hace con la impresión del navegador (Guardar como PDF) desde el link del contrato.
 
 ### Funciones clave
 - `es_miembro()`, `es_admin()`, `mi_id()`: usadas por las políticas RLS.

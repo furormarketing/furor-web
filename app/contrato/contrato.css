@@ -1,0 +1,27 @@
+/* Furor · Estilos del documento del contrato (app y página de firma) */
+.ct-doc{font-family:'Montserrat',system-ui,sans-serif;color:#26302B;font-size:13px;line-height:1.65;background:#fff;max-width:760px;margin:0 auto;padding:40px 44px}
+.ct-doc p{margin:0 0 10px}
+.ct-doc ul{margin:0 0 10px;padding-left:20px}.ct-doc li{margin-bottom:4px}
+.ct-doc h2{font-size:13px;font-weight:800;color:#17211C;margin:18px 0 6px;letter-spacing:.2px}
+.ct-logo{width:60px;height:60px;border-radius:7px;display:block;margin:0 auto 12px}
+.ct-tit{font-size:15px;font-weight:800;text-align:center;letter-spacing:.4px;color:#17211C;margin:0 0 18px;line-height:1.35}
+.ct-falta{background:#FCEBDD;color:#9A3412;padding:0 3px;border-radius:3px}
+.ct-firmas{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:18px 0 8px}
+.ct-fbox{display:flex;flex-direction:column;align-items:center;text-align:center}
+.ct-flab{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#4F5C55;margin-bottom:6px}
+.ct-fimg{height:90px;width:100%;border-bottom:1px solid #9AA6A0;display:flex;align-items:flex-end;justify-content:center}
+.ct-fimg img{max-height:86px;max-width:100%}
+.ct-fname{font-weight:700;margin-top:6px;color:#17211C}.ct-fsub{font-size:11.5px;color:#4F5C55}
+.ct-tab,.ct-caltab{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 8px}
+.ct-tab th,.ct-tab td,.ct-caltab th,.ct-caltab td{border:1px solid #DDE3DF;padding:6px 8px;text-align:left;vertical-align:top}
+.ct-tab th,.ct-caltab thead th{background:#F1F5F3;font-weight:700}
+.ct-tab td:not(:first-child),.ct-tab th:not(:first-child){text-align:center;width:16%}
+.ct-sel{background:#E3F0E8;font-weight:700;color:#123F29}
+.ct-nota{font-size:11.5px;color:#4F5C55}
+.ct-cal{font-family:'Montserrat',system-ui,sans-serif;color:#26302B;max-width:760px;margin:0 auto;padding:8px 44px 36px;background:#fff}
+.ct-cal h2{font-size:13px;font-weight:800;color:#17211C;margin:18px 0 6px}
+.ct-calscroll{overflow-x:auto}
+.ct-caltab td b{display:block;font-size:11.5px}.ct-caltab td span{display:block;font-size:10.5px;color:#4F5C55}
+.ct-caltab tbody th{white-space:nowrap;background:#F1F5F3;font-size:11px}
+@media (max-width:600px){.ct-doc{padding:24px 18px;font-size:12.5px}.ct-cal{padding:8px 18px 28px}.ct-firmas{gap:14px}}
+@media print{.ct-doc,.ct-cal{padding:0;max-width:none}.ct-doc h2{break-after:avoid}.ct-firmas,.ct-tab tr{break-inside:avoid}.ct-anexo{break-before:page}}

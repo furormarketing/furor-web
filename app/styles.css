@@ -1740,3 +1740,21 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .alta-listo{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:14px 16px}
 .alta-listo b{display:block;color:var(--ok)}
 @media (max-width:900px){ .alta-grid{grid-template-columns:1fr} }
+
+/* ---------- Contrato en la ficha ---------- */
+.ctr-grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
+.ctr-form .card{display:flex;flex-direction:column;gap:10px}
+.ctr-form .card h2{margin-bottom:4px}
+.ctr-sub{font-size:11px;font-weight:700;letter-spacing:1.4px;color:var(--brand);margin-top:6px}
+.ctr-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctr-acts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ctr-acts .btn{justify-content:center}
+.ctr-prev{position:sticky;top:12px;min-width:0}
+.ctr-prev-h{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ctr-paper{border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 6px 24px rgba(23,33,28,.08);max-height:calc(100vh - 140px);overflow:auto}
+.ctr-paper .ct-doc{font-size:12px;padding:32px 36px}
+.ctr-ok{border-left:6px solid var(--ok)}
+.ctr-okgrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:center}
+.ctr-firma{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;display:flex;justify-content:center}
+.ctr-firma img{max-width:100%;max-height:110px}
+@media (max-width:1000px){ .ctr-grid,.ctr-okgrid{grid-template-columns:1fr} .ctr-prev{position:static} .ctr-paper{max-height:none} }
