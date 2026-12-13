@@ -824,7 +824,9 @@ function docRecibo(o){
     <div class="fd-row fd-mut"><span>Furor Marketing M.C · Tucumán</span><span>Fecha: ${fechaAr(o.fecha)}</span></div>
     <div class="fd-mut fd-l">Recibí de</div><div class="fd-who">${esc2(o.negocio)}${o.titular&&o.titular!==o.negocio?" · "+esc2(o.titular):""}</div>
     <div class="fd-mut fd-l">La suma de</div><div class="fd-monto">${money(o.monto)}</div><div class="fd-mut">${montoLetras(o.monto)}</div>
-    ${o.resta>0?`<div class="fd-parc"><b>Pago parcial</b> · total ${money(o.total)} · saldo pendiente <b>${money(o.resta)}</b></div>`:""}
+    ${o.saldo?(o.resta>0?`<div class="fd-parc"><b>Pago a cuenta del saldo</b> · total ${money(o.total)} · saldo pendiente <b>${money(o.resta)}</b></div>`
+                       :`<div class="fd-parc fd-ok"><b>Cancelación del saldo</b> · total del servicio ${money(o.total)} · cuenta saldada</div>`)
+      :o.resta>0?`<div class="fd-parc"><b>Anticipo · pago parcial</b> · total ${money(o.total)} · saldo pendiente <b>${money(o.resta)}</b></div>`:""}
     <div class="fd-det"><span class="fd-mut">Concepto</span><span>Servicios profesionales de marketing digital y publicidad</span>
       <span class="fd-mut">Período</span><span>${esc2(o.periodo)}</span>
       <span class="fd-mut">Medio de pago</span><span>${esc2(o.medio||"Transferencia")}</span></div>
@@ -924,7 +926,7 @@ async function asegurarNumero(){
   try{
     const n=await siguienteNro(DOC.tipo);
     DOC.nro=n;
-    if(DOC.tipo==="recibo" && DOC.cobroId){
+    if(DOC.tipo==="recibo" && DOC.cobroId && !DOC.saldo){
       const hoy=DOC.fecha;
       await sb.from("fin_cobros").update({recibo_nro:n,recibo_fecha:hoy}).eq("id",DOC.cobroId);
       const c=D.fin_cobros.find(x=>x.id===DOC.cobroId); if(c){ c.recibo_nro=n; c.recibo_fecha=hoy; }
@@ -967,49 +969,83 @@ function datosCobro(c){
 }
 function msgRecibo(o){
   const nom=String(o.titular||"").split(" ")[0]||"";
-  return `Hola${nom?" "+nom:""}! Te adjuntamos el recibo N° ${nroRecibo(o.nro||o.prox)} por ${money(o.monto)}, correspondiente a ${o.periodo.toLowerCase()}.`+
-    (o.resta>0?` Saldo pendiente: ${money(o.resta)}.`:"")+` ¡Gracias!`;
+  const que = o.saldo ? (o.resta>0?"a cuenta del saldo de":"que cancela el saldo de") : o.resta>0 ? "como anticipo de" : "correspondiente a";
+  return `Hola${nom?" "+nom:""}! Te adjuntamos el recibo N° ${nroRecibo(o.nro||o.prox)} por ${money(o.monto)}, ${que} ${o.periodo.toLowerCase()}.`+
+    (o.resta>0?` Saldo pendiente: ${money(o.resta)}.`:o.saldo?" Quedó todo saldado.":"")+` ¡Gracias!`;
 }
 function recibo(id){
   const c=D.fin_cobros.find(x=>x.id===id); if(!c) return;
-  if(c.estado==="Pendiente") return pagoParaRecibo(c);
+  if(c.estado==="Pendiente") return pagoParaRecibo(c,"nuevo");
+  if(c.estado==="Parcial"){
+    const {negocio}=datosCobro(c), r=restaDe(c), pag=Number(c.monto)||0;
+    return openModal(`<h2>Recibo · ${esc2(negocio)}</h2>
+      <p class="s" style="margin:-4px 0 14px">Pagó ${money(pag)} de ${money(pag+r)}. Resta <b>${money(r)}</b>.</p>
+      <div class="rc-op">
+        <button type="button" class="rc-b" onclick="DIR._recAnt('${c.id}')"><b>Recibo del anticipo</b><span>Lo que ya pagó: ${money(pag)}</span></button>
+        <button type="button" class="rc-b pri" onclick="DIR._recSaldo('${c.id}')"><b>Registrar pago del saldo</b><span>Te pagó lo que faltaba (o una parte): hasta ${money(r)}</span></button>
+      </div>
+      <div class="form"><div class="actions"><span></span><button type="button" class="btn" onclick="closeModal()">Cancelar</button></div></div>`);
+  }
   mostrarRecibo(c);
 }
-function pagoParaRecibo(c){
-  const {negocio}=datosCobro(c); const late=c.fecha<today();
-  openModal(`<h2>Recibo · ${esc2(negocio)}</h2>
-    <p class="s" style="margin:-4px 0 14px">Este cobro figura ${late?"vencido":"pendiente"}. ¿Cuánto te pagó?</p>
-    <form class="form" onsubmit="DIR._pagoRec(event,'${c.id}')">
-      <label class="f" for="prM">Monto recibido<input ${MONTO_IN} id="prM" required value="${montoVal(Number(c.monto)||0)}"></label>
+function setResta(obs,n){
+  const base=String(obs||"").replace(/\s*·?\s*resta \$\s?[\d.]+/ig,"").replace(/^\s*·\s*|\s*·\s*$/g,"").trim();
+  return n>0 ? (base?base+" · ":"")+"resta "+pesos(n) : base;
+}
+function pagoParaRecibo(c,modo){
+  const {negocio}=datosCobro(c), late=c.fecha<today(), saldo=modo==="saldo";
+  const pagado=saldo?Number(c.monto)||0:0, tot=saldo?restaDe(c):Number(c.monto)||0, total=pagado+tot;
+  openModal(`<h2>${saldo?"Pago del saldo":"Recibo"} · ${esc2(negocio)}</h2>
+    <p class="s" style="margin:-4px 0 14px">${saldo?`Ya pagó ${money(pagado)} de ${money(total)}. ¿Cuánto te pagó ahora?`:`Este cobro figura ${late?"vencido":"pendiente"}. ¿Qué te pagó?`}</p>
+    <form class="form" onsubmit="DIR._pagoRec(event,'${c.id}','${saldo?"saldo":"nuevo"}')">
+      ${saldo?"":`<div class="f full"><span>Tipo de pago</span><div class="seg fdm-seg" id="prTipo"><button type="button" class="on" data-t="total">Pago total</button><button type="button" data-t="anticipo">Anticipo · falta el resto</button></div></div>`}
+      <label class="f" for="prM">${saldo?"Monto que pagó":"Monto recibido"}<input ${MONTO_IN} id="prM" required value="${montoVal(tot)}"></label>
       <label class="f" for="prF">Fecha del pago<input type="date" id="prF" required value="${today()}"></label>
       <div class="f full"><span>Medio de pago</span><div class="seg fdm-seg" id="prMd">${MEDIOS.map((m,i)=>`<button type="button" class="${i===0?"on":""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${m}</button>`).join("")}</div></div>
-      <div class="f full fdm-aviso" id="prRes">Total del mes: <b>${money(c.monto)}</b></div>
+      <div class="f full fdm-aviso" id="prRes"></div>
       <div class="actions"><span></span><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Registrar pago y generar recibo</button></div></div>
     </form>`);
-  const inp=$("#prM"), res=$("#prRes");
-  const upd=()=>{ const p=parseMonto(inp.value), tot=Number(c.monto)||0;
-    res.innerHTML = p>=tot ? `Queda como <b>Pagado</b>.` : p>0 ? `Queda como <b>Parcial</b> · saldo pendiente <b>${money(tot-p)}</b>` : `Total del mes: <b>${money(tot)}</b>`; };
+  const inp=$("#prM"), res=$("#prRes"), tipo=$("#prTipo");
+  const upd=()=>{ const p=parseMonto(inp.value);
+    if(tipo && tipo.querySelector(".on").dataset.t==="total"){ res.innerHTML=`Total: <b>${money(tot)}</b> · queda como <b>Pagado</b>.`; return; }
+    res.innerHTML = !(p>0) ? `Poné cuánto te dejó${saldo?"":" de anticipo"}.`
+      : p>=tot ? `Queda como <b>Pagado</b>${saldo?" · cuenta saldada":""}.`
+      : `Queda como <b>Parcial</b> · resta <b>${money(tot-p)}</b>`; };
+  if(tipo) tipo.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    tipo.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    const ant=b.dataset.t==="anticipo"; inp.readOnly=!ant;
+    inp.value=ant?"":montoVal(tot); if(ant) inp.focus(); upd(); }));
+  if(tipo) inp.readOnly=true;
   inp.addEventListener("input",upd); upd();
 }
-async function pagoRec(e,id){
+async function pagoRec(e,id,modo){
   e.preventDefault();
   const c=D.fin_cobros.find(x=>x.id===id); if(!c) return;
-  const pago=parseMonto(v("prM")), tot=Number(c.monto)||0;
+  const saldo=modo==="saldo", pago=parseMonto(v("prM"));
   if(!(pago>0)){ toast("Poné el monto que pagó."); return; }
   const medio=[...document.querySelectorAll("#prMd button")].find(b=>b.classList.contains("on"))?.textContent||"Transferencia";
-  const upd = pago>=tot ? {estado:"Pagado",monto:pago,medio,recibo_fecha:v("prF")}
-                        : {estado:"Parcial",monto:pago,medio,recibo_fecha:v("prF"),obs:((c.obs||"").replace(/\s*·?\s*resta \$\s?[\d.]+/i,"").trim()+(c.obs?" · ":"")+"resta "+pesos(tot-pago)).trim()};
+  let upd, rec;
+  if(saldo){
+    const antes=Number(c.monto)||0, r=restaDe(c), total=antes+r, falta=Math.max(0,r-pago);
+    upd={estado:falta>0?"Parcial":"Pagado",monto:antes+Math.min(pago,r),medio,obs:setResta(c.obs,falta)};
+    rec={monto:pago,resta:falta,total,saldo:true,fecha:v("prF")};
+  }else{
+    const tot=Number(c.monto)||0;
+    upd = pago>=tot ? {estado:"Pagado",monto:pago,medio,recibo_fecha:v("prF"),obs:setResta(c.obs,0)}
+                    : {estado:"Parcial",monto:pago,medio,recibo_fecha:v("prF"),obs:setResta(c.obs,tot-pago)};
+  }
   const { error } = await sb.from("fin_cobros").update(upd).eq("id",id);
   if(error){ toast("No se pudo guardar: "+error.message); return; }
   Object.assign(c,upd); render();
-  mostrarRecibo(c);
+  mostrarRecibo(c,rec);
 }
-function mostrarRecibo(c){
+function mostrarRecibo(c,rec){
   const {negocio,titular,cl}=datosCobro(c);
   const resta=c.estado==="Parcial"?restaDe(c):0, monto=Number(c.monto)||0;
   Object.keys(DOC).forEach(k=>delete DOC[k]);
   Object.assign(DOC,{tipo:"recibo",cobroId:c.id,nro:c.recibo_nro||null,fecha:c.recibo_fecha||today(),negocio,titular,monto,resta,total:monto+resta,
     periodo:periodoDe(c.fecha),medio:MEDIOS.includes(c.medio)?c.medio:"Transferencia",wa:cl.whatsapp||"",firma:_firma});
+  if(rec) Object.assign(DOC,rec,{nro:null});   // recibo del pago del saldo: número nuevo
   DOC.msg=msgRecibo(DOC);
   abrirDoc();
 }
@@ -1293,7 +1329,7 @@ window.DIR = {
   _nv(k,v){ D.nv[k]=v; if(k==="cuenta") render(); },
   async _del(t,id){ if(await run(sb.from(t).delete().eq("id",id),"Borrado")){ if(D[t]) D[t]=D[t].filter(r=>r.id!==id); closeModal(); render(); } },
   _c(id){ return ultimoMonto(id)??cuenta(id)?.pack; },
-  recibo, aviso, _pagoRec:pagoRec, _docMedio:docMedio, _docTono:docTono, _docAcc:docAcc,
+  recibo, aviso, _pagoRec:pagoRec, _recAnt(id){ const c=D.fin_cobros.find(x=>x.id===id); if(c) mostrarRecibo(c); }, _recSaldo(id){ const c=D.fin_cobros.find(x=>x.id===id); if(c) pagoParaRecibo(c,"saldo"); }, _docMedio:docMedio, _docTono:docTono, _docAcc:docAcc,
   ...SIM
 };
 render();
