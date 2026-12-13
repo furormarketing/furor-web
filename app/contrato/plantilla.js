@@ -42,9 +42,10 @@ const ANEXO = [
 function html(d, firma){
   d = d || {}; const c = d.cliente || {};
   const s = SEDES[d.sede] || { ciudad:"[ciudad]", provincia:"[provincia]" };
+  const ag = d.agencia || {};
   const hon = honDe(d), lista = SISTEMAS[d.sistema] || 0, desc = hon && lista && hon < lista;
   const emit = d.emitido || d.inicio;
-  const ant = d.anticipo && Number(d.anticipo.monto) > 0 && hon && Number(d.anticipo.monto) < hon && d.anticipo.fecha ? { monto: Number(d.anticipo.monto), fecha: d.anticipo.fecha } : null;
+  const ant = d.anticipo && Number(d.anticipo.monto) > 0 && hon && Number(d.anticipo.monto) < hon && d.anticipo.fecha ? { monto: Number(d.anticipo.monto), fecha: d.anticipo.fecha, saldo: d.anticipo.saldoFecha || d.inicio } : null;
   const antPct = ant && Number.isInteger(ant.monto * 100 / hon) ? ant.monto * 100 / hon : 0;
   const [ey, em, ed] = emit ? String(emit).slice(0,10).split("-").map(Number) : [];
   const fFirma = firma && firma.firmado_el ? new Date(firma.firmado_el) : null;
@@ -53,7 +54,7 @@ function html(d, firma){
   <img class="ct-logo" src="${d.logo || "../img/logo-furor.png"}" alt="Furor Marketing">
   <h1 class="ct-tit">CONTRATO DE PRESTACIÓN DE SERVICIOS DE MARKETING DIGITAL</h1>
   <p>En la ciudad de ${e(s.ciudad)}, provincia de ${e(s.provincia)}, a los ${emit ? ed : "[día]"} días del mes de ${emit ? MESES[em-1] : "[mes]"} de ${emit ? ey : "[año]"}, se celebra el presente contrato entre:</p>
-  <p><b>FUROR MARKETING</b>, representada por su titular, <b>Marcelo Isaías Carrizo</b>, correo furoragencia@gmail.com, en adelante <b>"LA AGENCIA"</b>; y</p>
+  <p><b>FUROR MARKETING</b>, representada por su titular, <b>Marcelo Isaías Carrizo</b>${ag.dni ? `, DNI/CUIT ${e(ag.dni)}` : ""}${ag.domicilio ? `, con domicilio en ${e(ag.domicilio)}` : ""}${ag.celular ? `, celular ${e(ag.celular)}` : ""}, correo furoragencia@gmail.com, en adelante <b>"LA AGENCIA"</b>; y</p>
   <p><b>${v(c.razon && String(c.razon).toUpperCase(), "[razón social o nombre del cliente]")}</b>, representada por ${v(c.titular, "[nombre y apellido]")}, DNI/CUIT ${v(c.doc, "[número]")}, con domicilio en ${v(c.domicilio, "[dirección]")}, correo ${v(c.correo, "[email]")} y WhatsApp ${v(c.whatsapp, "[número]")}, en adelante <b>"EL CLIENTE"</b>.</p>
   <p>Ambas partes, en conjunto "LAS PARTES", acuerdan celebrar el presente contrato sujeto a las siguientes cláusulas:</p>
 
@@ -73,7 +74,7 @@ function html(d, firma){
     <li>Medios de pago: transferencia bancaria, Mercado Pago o tarjeta. Con tarjeta de crédito, hasta 12 cuotas sin interés; con tarjeta de débito, en un solo pago.</li>
     <li>La publicidad en Meta y Google no está incluida en los honorarios (ver cláusula QUINTA).</li>
   </ul>
-  ${ant ? `<p><b>Anticipo.</b> EL CLIENTE abona en concepto de anticipo la suma de <b>${pesos(ant.monto)}</b>${antPct ? ` (${antPct}% del primer honorario mensual)` : ""} el <b>${fecha(ant.fecha)}</b>. El saldo de <b>${pesos(hon - ant.monto)}</b> deberá abonarse a más tardar en la fecha de inicio del servicio, fijada el <b>${fecha(d.inicio)}</b>, a partir de la cual comienza la prestación y se computan los vencimientos mensuales. Si el saldo no se abona en esa fecha, el inicio del servicio queda postergado hasta su pago. El anticipo no es reintegrable en ningún caso.</p>` : ""}
+  ${ant ? `<p><b>Anticipo.</b> EL CLIENTE abona en concepto de anticipo la suma de <b>${pesos(ant.monto)}</b>${antPct ? ` (${antPct}% del primer honorario mensual)` : ""} el <b>${fecha(ant.fecha)}</b>. El saldo de <b>${pesos(hon - ant.monto)}</b> será abonado por EL CLIENTE el <b>${fecha(ant.saldo)}</b>, fecha acordada entre LAS PARTES. ${!ant.saldo || !d.inicio || ant.saldo <= d.inicio ? `El servicio comienza el <b>${fecha(d.inicio)}</b>, fecha a partir de la cual se computan los vencimientos mensuales. Si el saldo no se abona en la fecha acordada, el inicio del servicio queda postergado hasta su pago.` : `El servicio comienza igualmente el <b>${fecha(d.inicio)}</b>, fecha a partir de la cual se computan los vencimientos mensuales. Si el saldo no se abona en la fecha acordada, se aplican los recargos de la cláusula CUARTA y LA AGENCIA podrá suspender el servicio hasta su pago.`} El anticipo no es reintegrable en ningún caso.</p>` : ""}
 
   <h2>CUARTA — Atraso en los pagos</h2>
   <p>Si el pago de los honorarios se atrasa, el monto adeudado tendrá un recargo por mora según los días de atraso contados desde el vencimiento:</p>

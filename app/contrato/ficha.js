@@ -29,6 +29,8 @@ function inicial(c){
     }
   };
 }
+/* Datos de la agencia (DNI, domicilio, celular): viven en la base, no en el código público */
+const datosAgencia = () => (typeof cfg === "function" && cfg("agencia")) || null;
 const borr = c => BORR[c.id] || (BORR[c.id] = inicial(c));
 const link = c => c.contrato_token ? new URL("contrato/?c=" + c.contrato_token, location.href.split("#")[0]).href : "";
 function token(){ const a = new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a, b => "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"[b % 57]).join(""); }
@@ -45,6 +47,7 @@ function bloqueAnticipo(c, d){
     else if(!(m > 0) || m >= hon) aviso = "El anticipo tiene que ser mayor a $0 y menor al honorario (" + K.pesos(hon) + ").";
     else if(!a.fecha) aviso = "Poné la fecha del anticipo.";
     else if(d.inicio && a.fecha > d.inicio) aviso = "El anticipo es posterior a la fecha de inicio: revisá las fechas.";
+    else if(a.saldoFecha && a.saldoFecha < a.fecha) aviso = "La fecha del saldo no puede ser anterior a la del anticipo.";
     else aviso = "";
   }
   const saldo = a && hon && Number(a.monto) > 0 && Number(a.monto) < hon ? hon - Number(a.monto) : 0;
@@ -53,7 +56,9 @@ function bloqueAnticipo(c, d){
       <label class="f" style="margin:0">Monto del anticipo<input id="ctr_ant_monto" type="text" inputmode="numeric" value="${esc(a.monto ? K.pesos(a.monto) : "")}" oninput="CTR.set('${c.id}','ant.monto',this.value)"></label>
       <label class="f" style="margin:0">Fecha del anticipo<input type="date" value="${esc(a.fecha||"")}" onchange="CTR.set('${c.id}','ant.fecha',this.value)"></label>
     </div>
-    <p class="s" id="ctr_ant_info" style="margin:6px 0 0">${aviso ? `<span style="color:var(--warn)">${esc(aviso)}</span>` : `Saldo de ${K.pesos(saldo)} a pagar hasta la fecha de inicio (${esc(K.fecha(d.inicio))}). Desde ahí vence cada mes ese día.`}</p>` : ""}`;
+    <label class="f" style="margin:10px 0 0">Fecha acordada para pagar el saldo<input type="date" value="${esc(a.saldoFecha||d.inicio||"")}" onchange="CTR.set('${c.id}','ant.saldoFecha',this.value)">
+      <small class="s">La que elige el cliente para completar el pago. Puede ser distinta del inicio y vencimiento.</small></label>
+    <p class="s" id="ctr_ant_info" style="margin:6px 0 0">${aviso ? `<span style="color:var(--warn)">${esc(aviso)}</span>` : `Saldo de ${K.pesos(saldo)} a pagar el ${esc(K.fecha(a.saldoFecha||d.inicio))}. El servicio inicia el ${esc(K.fecha(d.inicio))} y desde ahí vence cada mes ese día.`}</p>` : ""}`;
 }
 function tab(c){
   if(c.contrato_firmado_el) return firmado(c);
@@ -97,7 +102,7 @@ function tab(c){
     <div class="ctr-paper" id="ctrPrev">${prev(c)}</div></div>
   </div>`;
 }
-function prev(c){ const d = Object.assign({}, borr(c), { logo: "img/logo-furor.png" }); return K.html(d, null) + K.calendario(c.calendario); }
+function prev(c){ const d = Object.assign({}, borr(c), { logo: "img/logo-furor.png", agencia: datosAgencia() }); return K.html(d, null) + K.calendario(c.calendario); }
 
 function firmado(c){
   const f = c.contrato_firma || {}, lk = link(c);
@@ -153,9 +158,12 @@ window.CTR = {
       const hon = K.honDe(d), m = Number(d.anticipo.monto) || 0;
       if(!(m > 0) || m >= hon || !d.anticipo.fecha){ toast("Revisá el anticipo: monto menor al honorario y con fecha."); return; }
       if(d.anticipo.fecha > d.inicio){ toast("La fecha del anticipo no puede ser posterior a la fecha de inicio."); return; }
+      if(!d.anticipo.saldoFecha) d.anticipo.saldoFecha = d.inicio;
+      if(d.anticipo.saldoFecha < d.anticipo.fecha){ toast("La fecha del saldo no puede ser anterior a la del anticipo."); return; }
     }
     const datos = JSON.parse(JSON.stringify(d)); delete datos.logo;
     datos.emitido = today();
+    const ag = datosAgencia(); if(ag) datos.agencia = ag;
     if(c.calendario && c.calendario.celdas) datos.calendario = c.calendario;
     const upd = { contrato_datos: datos };
     if(!c.contrato_token) upd.contrato_token = token();
