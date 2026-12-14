@@ -509,7 +509,11 @@ async function setEstadoCli(id, estado){
   Object.assign(c,data); render();
   const { error } = await sb.from("clientes").update(data).eq("id",id);
   if(error){ c.estado=prev; render(); toast(/SOLO_ADMIN_ACTIVA/.test(error.message||"")?"Solo Marcelo puede pasar un cliente a Activo.":"No se pudo cambiar el estado."); }
-  else toast(`${c.nombre}: ${estado}`+(S.f.cliEstado&&S.f.cliEstado!==estado&&S.view==="clientes"&&!S.cliId?` · ya no se muestra con el filtro "${S.f.cliEstado}"`:""));
+  else if(S.f.cliEstado&&S.f.cliEstado!==estado&&S.view==="clientes"&&!S.cliId){
+    // estaba mirando otro filtro (por ej. "Alta pendiente"): paso al estado nuevo para que no "desaparezca"
+    S.f.cliEstado=estado; S.f.cliSede=""; render(); toast(`${c.nombre} ya está en ${estado==="Activo"?"Activos":estado}`);
+  }
+  else toast(`${c.nombre}: ${estado}`);
 }
 const estPill = e => `<span class="pill ${e==="Activo"?"ok":e==="Alta pendiente"?"info":e==="En pausa"?"warn":"bad"}">${esc(e||"—")}</span>`;
 const entPill = e => `<span class="pill ${e==="Publicada"?"ok":e==="Aprobada"||e==="Programada"?"info":e==="Para revisar"?"warn":""}">${esc(e)}</span>`;
