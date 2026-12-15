@@ -104,7 +104,7 @@ const mrr = () => D.fin_cuentas.filter(c=>c.activo && !c.cobro_con).reduce((a,c)
 function vista(){
   if(!isAdmin()) return `<div class="card">${emptyMsg("Esta sección es privada.","alert")}</div>`;
   if(!D.loaded){ cargar(); return `<div class="card">${emptyMsg("Cargando Dirección…","clock")}</div>`; }
-  syncCuentas();
+  // Clientes Furor se carga a mano: no se sincroniza con Clientes ni con Prospectos.
   const tabs=[["resumen","Resumen"],["cobros","Cobros"],["visitas","Visitas"],["gastos","Gastos"],["equipo","Equipo"],["comercial","Comercial"],["simulador","Simulador"]];
   const body={resumen:vResumen,cobros:vCobros,gastos:vGastos,equipo:vEquipo,comercial:vComercial,visitas:vVisitas,simulador:vSimulador}[D.tab]();
   return `<div class="dir">
@@ -636,8 +636,6 @@ async function saveCobro(e,id){
   if(cid==="nuevo"){
     const negocio=v("cbNN").trim(); if(!negocio){ toast("Escribí el nombre del negocio"); return; }
     const nueva={negocio,titular:v("cbNT").trim()||negocio,sede:v("cbNS"),pack:parseMonto(v("cbM")),alta:v("cbF"),activo:true,responsable:"MC"};
-    const { data:cl } = await sb.from("clientes").insert({nombre:negocio,contacto:nueva.titular,sede:nueva.sede,estado:"Activo",inicio:nueva.alta}).select().single();
-    if(cl){ nueva.cliente_id=cl.id; _syncHecho.add(cl.id+cl.estado); if(typeof applyChange==="function") applyChange("clientes",{eventType:"INSERT",new:cl}); }
     const { data:row, error } = await sb.from("fin_cuentas").insert(nueva).select().single();
     if(error){ toast("No se pudo crear el cliente: "+error.message); return; }
     if(!D.fin_cuentas.some(x=>x.id===row.id)) D.fin_cuentas.push(row);
@@ -664,17 +662,12 @@ function formCuenta(id){
     <label class="f full" for="cuCon">Se cobra junto con (mismo titular, un solo pago)<select id="cuCon"><option value="">— Se cobra por separado —</option>${D.fin_cuentas.filter(x=>x.id!==c.id&&!x.cobro_con).sort((a,b)=>((b.titular===c.titular)-(a.titular===c.titular))||(b.activo-a.activo)||a.negocio.localeCompare(b.negocio)).map(x=>`<option value="${x.id}" ${c.cobro_con===x.id?"selected":""}>${esc(x.negocio)} · ${esc(x.titular||"")}${x.titular&&x.titular===c.titular?" (mismo titular)":""}</option>`).join("")}</select></label>
     <label class="f full" for="cuNo">Notas<input type="text" id="cuNo" value="${esc(c.notas)}"></label>
     <label class="check full"><input type="checkbox" id="cuAc" ${c.activo?"checked":""}><span>Sigue siendo cliente (destildalo para darlo de baja)</span></label>
-    ${!id?`<label class="check full"><input type="checkbox" id="cuEq" checked><span>Crear también la ficha en Clientes para el equipo (sin montos)</span></label>`:""}
     <div class="actions"><div>${id?`<button type="button" class="btn danger" onclick="DIR.borrar('fin_cuentas','${id}')">Borrar</button>`:""}</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></div></form>`);
 }
 async function saveCuenta(e,id){
   e.preventDefault();
   const data={negocio:v("cuN"),titular:v("cuT"),pack:parseMonto(v("cuP")),alta:nz(v("cuA")),sede:v("cuS"),responsable:(v("cuR")||"MC").trim(),notas:v("cuNo"),activo:$("#cuAc").checked,cobro_con:nz(v("cuCon"))};
   if(id){ if(await run(sb.from("fin_cuentas").update(data).eq("id",id),"Cliente actualizado")) closeModal(); return; }
-  if($("#cuEq")?.checked){
-    const { data:cl } = await sb.from("clientes").insert({nombre:data.negocio,contacto:data.titular,sede:data.sede,estado:"Activo",inicio:data.alta}).select().single();
-    if(cl){ data.cliente_id=cl.id; _syncHecho.add(cl.id+cl.estado); }
-  }
   const { data:row, error } = await sb.from("fin_cuentas").insert(data).select().single();
   if(error){ toast("No se pudo guardar: "+error.message); return; }
   if(row && !D.fin_cuentas.some(x=>x.id===row.id)) D.fin_cuentas.push(row);
