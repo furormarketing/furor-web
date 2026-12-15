@@ -1321,7 +1321,9 @@ function vMiSemana(){
   const pend=S.notas_semana.filter(n=>n.semana===sem&&!n.hecho&&n.texto.trim()).length;
   const head = S.mobile ? `<div class="m-head"><div><div class="eyebrow">Operación</div><h1>Tareas</h1></div></div><div class="m-filters">${tScopeSeg()}</div>`
     : `<div class="head"><div><div class="eyebrow">Operación</div><h1>Tareas</h1><p>Tu pizarra de la semana. Escribí lo de cada día y borralo con ✕ cuando esté. Solo la ves vos.</p></div></div><div class="toolbar">${tScopeSeg()}</div>`;
-  return `${head}
+  // la pizarra es de cada cuenta: se muestra con qué cuenta estás, para que no se mezclen dispositivos
+  const cuenta=`<div class="ns-cuenta">${icon("users")}Pizarra de <b>${esc(S.me.nombre||"")}</b>${S.me.email?` · ${esc(S.me.email)}`:""}</div>`;
+  return `${head}${cuenta}
   <div class="ns-bar"><button class="btn" onclick="S.nsOff--;render()" aria-label="Semana anterior">‹</button><b>${fmtDate(sem)} – ${fmtDate(addDays(sem,4))}</b><button class="btn" onclick="S.nsOff++;render()" aria-label="Semana siguiente">›</button>
     ${S.nsOff?`<button class="btn" onclick="S.nsOff=0;render()">Esta semana</button>`:""}<span style="flex:1"></span>
     ${pend?`<button class="btn" onclick="nsPasar('${sem}')">${icon("send")}Pasar lo pendiente a la semana que viene (${pend})</button>`:""}</div>

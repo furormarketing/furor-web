@@ -1766,3 +1766,5 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .fd-parc.fd-ok{background:#e3f3e9;color:#185638}
 .fdm-ant input{width:100%}
 .fdm-ant .s{margin-top:5px;font-size:13px}
+.ns-cuenta{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:-4px 0 10px}
+.ns-cuenta svg{width:14px;height:14px}.ns-cuenta b{color:var(--ink)}
