@@ -1024,24 +1024,37 @@ async function setEstEnt(id, estado){ await run(sb.from("entregas").update({esta
 async function copyText(v){ try{ await navigator.clipboard.writeText(v); toast("Copiado"); }catch(e){ toast("No se pudo copiar"); } }
 
 /* ---------- Chat ---------- */
+const CHAT_F=[["todos","Todos"],["noleidos","No leídos"],["pedidos","Pedidos"],["Tucumán","Tucumán"],["Salta","Salta"],["Santiago del Estero","Santiago"]];
+function chatHora(iso){
+  if(!iso) return ""; const d=new Date(iso), k=ymd(d), t=today();
+  if(k===t) return pad(d.getHours())+":"+pad(d.getMinutes());
+  if(k===addDays(t,-1)) return "Ayer";
+  if(k>addDays(t,-6)) return ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][d.getDay()];
+  return pad(d.getDate())+"/"+pad(d.getMonth()+1);
+}
 function vChat(){
-  const q=S.f.chatQ.toLowerCase();
-  const chs=[{id:"general",n:"General del equipo"}].concat(S.clientes.filter(c=>c.estado!=="Baja").map(c=>({id:c.id,n:c.nombre})));
+  const q=S.f.chatQ.toLowerCase(), f=S.f.chatF||"todos";
+  const chs=[{id:"general",n:"General del equipo",sede:""}].concat(S.clientes.filter(c=>c.estado!=="Baja").map(c=>({id:c.id,n:c.nombre,sede:c.sede||""})));
   const last = id => (S.mensajes.filter(m=>chKey(m)===id).slice(-1)[0]||{}).creado||"";
-  const sorted=chs.filter(c=>!q||c.n.toLowerCase().includes(q)).sort((a,b)=>a.id==="general"?-1:b.id==="general"?1:String(last(b.id)).localeCompare(String(last(a.id))) || a.n.localeCompare(b.n));
+  const pedCh = id => S.mensajes.some(m=>chKey(m)===id&&m.pedido&&!m.resuelto);
+  const cnt={noleidos:chs.filter(c=>unread(c.id)).length, pedidos:chs.filter(c=>pedCh(c.id)).length};
+  const pasa = c => f==="todos" || (f==="noleidos"?unread(c.id)>0 : f==="pedidos"?pedCh(c.id) : c.sede===f || c.id==="general");
+  const busca = c => !q || c.n.toLowerCase().includes(q) || S.mensajes.some(m=>chKey(m)===c.id&&String(m.texto||"").toLowerCase().includes(q));
+  const sorted=chs.filter(c=>pasa(c)&&busca(c)).sort((a,b)=>a.id==="general"?-1:b.id==="general"?1:String(last(b.id)).localeCompare(String(last(a.id))) || a.n.localeCompare(b.n));
+  const filtros=`<div class="ch-f">${CHAT_F.map(([k,l])=>`<button type="button" class="${f===k?"on":""}" onclick="S.f.chatF='${k}';render()">${l}${cnt[k]?` <b>${cnt[k]}</b>`:""}</button>`).join("")}</div>`;
+  const lista=`<div class="channels"><input type="search" id="chatQ" placeholder="Buscar cliente o mensaje…" value="${esc(S.f.chatQ)}" oninput="S.f.chatQ=this.value;render()">${filtros}<div class="ch-list">${canales(sorted)||`<div class="s" style="padding:16px">No hay chats con ese filtro.</div>`}</div></div>`;
+  const ped=openPedidos().length;
   if(S.mobile){
     if(S.chatOpen) return `<div class="chat mthread">${thread(S.chatCh)}</div>`;
-    return `<div class="m-head"><div><div class="eyebrow">Operación</div><h1>Chat</h1></div><span class="pill ${openPedidos().length?"warn":"ok"}">${openPedidos().length} pedidos abiertos</span></div>
-    <div class="chat mlist"><div class="channels"><input type="search" id="chatQ" placeholder="Buscar cliente…" value="${esc(S.f.chatQ)}" oninput="S.f.chatQ=this.value;render()">${canales(sorted)}</div></div>`;
+    return `<div class="m-head"><div><div class="eyebrow">Operación</div><h1>Chat</h1></div><span class="pill ${ped?"warn":"ok"}">${ped} pedidos abiertos</span></div>
+    <div class="chat mlist">${lista}</div>`;
   }
   return `<div class="head"><div><div class="eyebrow">Operación</div><h1>Chat</h1><p>Pedidos y conversaciones del equipo, por cliente o generales</p></div>
-    <span class="pill ${openPedidos().length?"warn":"ok"}">${openPedidos().length} pedidos abiertos</span></div>
-  <div class="chat"><div class="channels"><input type="search" id="chatQ" placeholder="Buscar cliente…" value="${esc(S.f.chatQ)}" oninput="S.f.chatQ=this.value;render()">
-    ${canales(sorted)}</div>
-    ${thread(S.chatCh)}</div>`;
+    <span class="pill ${ped?"warn":"ok"}">${ped} pedidos abiertos</span></div>
+  <div class="chat">${lista}${thread(S.chatCh)}</div>`;
 }
 function canales(sorted){ return sorted.map(c=>{const u=unread(c.id), g=c.id==="general", lm=S.mensajes.filter(m=>chKey(m)===c.id).slice(-1)[0];
-      return `<button class="${S.chatCh===c.id?"on":""} ${g?"ch-gen":""}" onclick="S.chatCh='${c.id}';S.chatOpen=true;render();if(S.mobile)window.scrollTo(0,0)">${g?`<span class="gen-ic sm">${icon("users")}</span>`:`<span class="ch-av">${esc(initials(c.n))}</span>`}<span class="ch-txt"><span class="ch-n">${esc(c.n)}</span>${lm?`<span class="ch-l">${esc((lm.autor===S.me.id?"Vos":memName(lm.autor).split(" ")[0])+": "+msgPreview(lm))}</span>`:""}</span>${u?`<span class="badge">${u}</span>`:""}</button>`;}).join(""); }
+      return `<button class="${S.chatCh===c.id?"on":""} ${g?"ch-gen":""}" onclick="S.chatCh='${c.id}';S.chatOpen=true;render();if(S.mobile)window.scrollTo(0,0)">${g?`<span class="ch-av gen">${icon("users")}</span>`:`<span class="ch-av" style="--sc:${sedeColor(c.sede||"Tucumán")}">${esc(initials(c.n))}</span>`}<span class="ch-txt"><span class="ch-n"><span>${esc(c.n)}</span>${lm?`<small class="${u?"nu":""}">${chatHora(lm.creado)}</small>`:""}</span><span class="ch-l"><span>${lm?esc((lm.autor===S.me.id?"Vos":memName(lm.autor).split(" ")[0])+": "+msgPreview(lm)):"Sin mensajes"}</span>${u?`<span class="badge">${u}</span>`:""}</span></span></button>`;}).join(""); }
 function chatBox(ch){ return `<div class="chat solo">${thread(ch)}</div>`; }
 function lectoresDe(ch){
   // Quiénes deberían leer este canal
@@ -1077,30 +1090,65 @@ function thread(ch){
     const cont = m.autor===lastAut && (d-lastT)<5*60000;
     lastAut=m.autor; lastT=d;
     const vistoPor = (myLast && m===myLast) ? lectoresDe(ch).filter(id=>id!==m.autor && vistoHasta(ch,id)>=m.creado) : [];
-    html+=`<div class="mrow ${me?"me":""} ${cont?"cont":""}">
+    const orig=m.responde_a?S.mensajes.find(x=>x.id===m.responde_a):null;
+    const reac=Object.entries(m.reacciones||{}).filter(([,l])=>(l||[]).length);
+    html+=`<div class="mrow ${me?"me":""} ${cont?"cont":""}" id="m-${m.id}">
       ${me?"":`<div class="mav" style="--mc:${col}" title="${esc(nm)}">${cont?"":esc(initials(nm))}</div>`}
-      <div class="msg ${me?"me":""} ${m.pedido?"pedido":""} ${m.resuelto?"ok":""}" style="--mc:${col}">
+      <div class="msg ${me?"me":""} ${m.pedido?"pedido":""} ${m.resuelto?"ok":""}" style="--mc:${col}" onclick="if(matchMedia('(hover:none)').matches&&!event.target.closest('button,a,.audio')){document.querySelectorAll('.mrow.sel').forEach(x=>{if(x!==this.parentElement)x.classList.remove('sel')});this.parentElement.classList.toggle('sel')}">
         ${!me&&!cont?`<div class="who"><b style="color:${col}">${esc(nm)}</b>${mem(m.autor)?` <span>${esc(ROLES[mem(m.autor).rol]||"")}${mem(m.autor).sede?" · "+esc(mem(m.autor).sede):""}</span>`:""}</div>`:""}
-        ${attHtml(m)}
-        ${m.texto?`<div class="b">${esc(m.texto)}</div>`:""}
+        ${(()=>{ const q=orig?`<button type="button" class="mq" onclick="event.stopPropagation();irMsg('${orig.id}')"><b style="color:${me?"inherit":memColor(orig.autor)}">${esc(orig.autor===S.me.id?"Vos":memName(orig.autor).split(" ")[0])}</b><span>${esc(msgPreview(orig).slice(0,90))}</span></button>`:"";
+          return m.texto ? `${attHtml(m)}<div class="b">${q}${conMenciones(m.texto)}</div>` : `${q}${attHtml(m)}`; })()}
+        ${String(m.id).startsWith("tmp")?"":`<div class="m-acts"><button type="button" onclick="responder('${ch}','${m.id}')" title="Responder" aria-label="Responder">↩</button><button type="button" onclick="reacMenu(event,'${m.id}')" title="Reaccionar" aria-label="Reaccionar">☺</button></div>`}
+        ${reac.length?`<div class="reacs">${reac.map(([e,l])=>`<button type="button" class="${l.includes(S.me.id)?"mia":""}" onclick="reaccionar('${m.id}','${e}')" title="${esc(l.map(id=>memName(id).split(" ")[0]).join(", "))}">${e} ${l.length}</button>`).join("")}</div>`:""}
         <div class="meta-m">${pad(d.getHours())}:${pad(d.getMinutes())}${me?" "+ticks(m,ch):""}</div>
         ${m.pedido?`<div class="tag">${m.resuelto?`<span style="color:var(--ok)">✓ Resuelto</span>`:`<span style="color:var(--warn)">Pedido pendiente</span><button class="btn sm ghost" onclick="resolver('${m.id}')">Marcar resuelto</button>`}</div>`:""}
         ${vistoPor.length?`<div class="visto">Visto por ${esc(vistoPor.map(id=>memName(id).split(" ")[0]).join(", "))}</div>`:""}
       </div></div>`;
   });
   const dk="d-"+ch, rec=S.rec&&S.rec.ch===ch;
-  return `<div class="thread ${isGen?"gen":""}"><div class="top">${S.mobile&&S.view==="chat"?`<button class="btn sm ghost back" onclick="S.chatOpen=false;render()" aria-label="Volver a los chats">‹ Chats</button>`:""}${isGen?`<div class="gen-ic">${icon("users")}</div>`:""}<div style="flex:1;min-width:0"><b>${esc(title)}</b>${isGen?`<div class="s">${S.miembros.filter(m=>m.activo).length} integrantes</div>`:""}</div>${!isGen&&!isTask&&S.view==="chat"?`<a class="btn sm" href="#cliente-${ch}">Ver cliente</a>`:""}</div>
+  const cl=!isGen&&!isTask?cli(ch):null, drive=cl?(cl.recursos||[]).map(r=>safeUrl(r.url)).find(Boolean):null;
+  const peds=msgs.filter(m=>m.pedido&&!m.resuelto);
+  const sub = isGen ? `${S.miembros.filter(m=>m.activo).length} integrantes` : cl ? [cl.sede,cl.plan].filter(Boolean).join(" · ") : "";
+  const rep=(S.reply||{})[ch], repM=rep?S.mensajes.find(x=>x.id===rep):null;
+  return `<div class="thread ${isGen?"gen":""}"><div class="top">${S.mobile&&S.view==="chat"?`<button class="btn sm ghost back" onclick="S.chatOpen=false;render()" aria-label="Volver a los chats">‹</button>`:""}${isGen?`<div class="gen-ic">${icon("users")}</div>`:cl?`<span class="ch-av top-av" style="--sc:${sedeColor(cl.sede||"Tucumán")}">${esc(initials(cl.nombre))}</span>`:""}<div style="flex:1;min-width:0"><b>${esc(title)}</b>${sub?`<div class="s">${esc(sub)}</div>`:""}</div>
+      ${cl&&S.view==="chat"?`<div class="top-acts">${drive?`<a class="btn sm" href="${esc(drive)}" target="_blank" rel="noopener">${icon("file")}<span>Drive</span></a>`:""}${window.CAL?`<button type="button" class="btn sm" onclick="CAL.abrir('${ch}')">${icon("cal")}<span>Calendario</span></button>`:""}<a class="btn sm" href="#cliente-${ch}">${icon("users")}<span>Ficha</span></a></div>`:""}</div>
+    ${peds.length&&!isTask?`<div class="pin-ped"><span>📌</span><b>${peds.length} ${peds.length>1?"pedidos abiertos":"pedido abierto"}:</b><span class="pin-t">${esc((peds[0].texto||msgPreview(peds[0])).slice(0,110))} · ${esc(memName(peds[0].autor).split(" ")[0])}</span><button type="button" onclick="irMsg('${peds[0].id}')">Ver</button></div>`:""}
     <div class="msgs">${html||`<div class="empty" style="align-self:center">${isTask?"Dejá acá las referencias, fotos y comentarios de esta tarea.":"Todavía no hay mensajes. Escribí el primero."}</div>`}</div>
     ${(S.pendAtt[ch]||[]).length?`<div class="pend">${S.pendAtt[ch].map((p,i)=>`<div class="pthumb"><img src="${p.url}" alt=""><button type="button" onclick="quitarAdj('${ch}',${i})" aria-label="Quitar">✕</button></div>`).join("")}</div>`:""}
     ${rec?`<div class="recbar"><span class="dotrec"></span><b>Grabando</b><span id="recT">${fmtDur(S.rec.seg||0)}</span><span style="flex:1"></span><button type="button" class="btn sm ghost" onclick="cancelarAudio()">Cancelar</button><button type="button" class="btn sm pri" onclick="detenerAudio(true)">${icon("send")}Enviar audio</button></div>`
-    :`<form class="composer" onsubmit="sendMsg(event,'${ch}')">
-      <label class="btn attach" title="Adjuntar fotos" aria-label="Adjuntar fotos">${icon("image")}<input type="file" hidden accept="image/*" multiple onchange="agregarAdj('${ch}',this.files);this.value=''"></label>
-      <textarea id="msg-${ch}" placeholder="${isTask?"Escribí una indicación o pegá una foto…":"Escribí un mensaje…"}" rows="1" oninput="S.drafts['${dk}']=this.value" onpaste="pegarAdj(event,'${ch}')" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!S.mobile){event.preventDefault();this.form.requestSubmit();}">${esc(S.drafts[dk]||"")}</textarea>
-      ${isTask?"":`<label class="opt"><input type="checkbox" id="ped-${ch}" ${S.pedido?"checked":""} onchange="S.pedido=this.checked"> Pedido</label>`}
+    :`${repM?`<div class="rep-bar"><div><b style="color:${memColor(repM.autor)}">Respondiendo a ${esc(repM.autor===S.me.id?"vos":memName(repM.autor).split(" ")[0])}</b><span>${esc(msgPreview(repM).slice(0,100))}</span></div><button type="button" onclick="responder('${ch}',null)" aria-label="Cancelar respuesta">✕</button></div>`:""}<form class="composer" onsubmit="sendMsg(event,'${ch}')">
+      <label class="btn attach" title="Adjuntar fotos" aria-label="Adjuntar fotos">${icon("plus")}<input type="file" hidden accept="image/*" multiple onchange="agregarAdj('${ch}',this.files);this.value=''"></label>
+      <textarea id="msg-${ch}" placeholder="${isTask?"Escribí una indicación o pegá una foto…":"Escribí un mensaje… (@ para mencionar)"}" rows="1" oninput="S.drafts['${dk}']=this.value" onpaste="pegarAdj(event,'${ch}')" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!S.mobile){event.preventDefault();this.form.requestSubmit();}">${esc(S.drafts[dk]||"")}</textarea>
+      ${isTask?"":`<button type="button" class="ped-chip ${S.pedido?"on":""}" onclick="S.pedido=!S.pedido;this.classList.toggle('on',S.pedido)" title="Marcar como pedido (queda fijado hasta que se resuelva)">📌<span>Pedido</span></button>`}
       <button type="button" class="btn attach mic" onclick="grabarAudio('${ch}')" title="Grabar audio" aria-label="Grabar audio" ${S.sending?"disabled":""}>${icon("mic")}</button>
       <button class="btn pri" ${S.sending?"disabled":""}>${S.sending?"…":"Enviar"}</button></form>`}</div>`;
 }
 
+/* ---------- respuestas, reacciones y menciones ---------- */
+function conMenciones(t){ return esc(t).replace(/(^|\s)@([A-Za-zÁÉÍÓÚáéíóúÑñ]{2,})/g,(x,a,n)=>`${a}<span class="mn">@${n}</span>`); }
+function responder(ch,id){ S.reply=S.reply||{}; if(id) S.reply[ch]=id; else delete S.reply[ch]; render(); setTimeout(()=>{ const t=document.getElementById("msg-"+ch); if(t&&id) t.focus(); },20); }
+function irMsg(id){ const el=document.getElementById("m-"+id); if(!el){ toast("Ese mensaje es más viejo y no está cargado."); return; } el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+const REACS=["👍","❤️","🔥","✅","😂","👀"];
+function reacMenu(e,id){
+  e.stopPropagation(); document.querySelectorAll(".reac-pop").forEach(x=>x.remove());
+  const pop=document.createElement("div"); pop.className="reac-pop";
+  pop.innerHTML=REACS.map(r=>`<button type="button">${r}</button>`).join("");
+  pop.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{ pop.remove(); reaccionar(id,REACS[i]); });
+  document.body.appendChild(pop);
+  const r=e.currentTarget.getBoundingClientRect(), w=pop.offsetWidth;
+  pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left-w/2))+"px"; pop.style.top=Math.max(8,r.top-pop.offsetHeight-6)+"px";
+  setTimeout(()=>document.addEventListener("click",()=>pop.remove(),{once:true}),0);
+}
+async function reaccionar(id,emoji){
+  const m=S.mensajes.find(x=>x.id===id); if(!m) return;
+  const prev=JSON.parse(JSON.stringify(m.reacciones||{})), l=new Set((m.reacciones||{})[emoji]||[]);
+  l.has(S.me.id)?l.delete(S.me.id):l.add(S.me.id);
+  m.reacciones=Object.assign({},m.reacciones||{},{[emoji]:[...l]}); if(!l.size) delete m.reacciones[emoji];
+  render();
+  const { data, error } = await sb.rpc("reaccionar",{p_mensaje:id,p_emoji:emoji});
+  if(error){ m.reacciones=prev; render(); toast("No se pudo reaccionar."); return; }
+  if(data) m.reacciones=data;
+}
 /* ---------- Reproductor de audios ---------- */
 // Un solo reproductor fuera de la pantalla: los cambios de la app no lo cortan.
 const AUD={el:new Audio(),path:null,playing:false,loading:false,t:0,dur:0,blobs:{}};
@@ -1205,6 +1253,7 @@ async function sendMsg(e, ch){
   if(!txt && !pend.length) return;
   const isTask=ch.startsWith("t-");
   const row={texto:txt,autor:S.me.id,cliente_id:(ch==="general"||isTask)?null:ch,tarea_id:isTask?ch.slice(2):null,pedido:!isTask&&!!S.pedido,adjuntos:[]};
+  const rp=(S.reply||{})[ch]; if(rp) row.responde_a=rp;
   S.sending=true; render();
   for(const p of pend){
     try{
@@ -1216,7 +1265,7 @@ async function sendMsg(e, ch){
     }catch(err){ toast("No se pudo subir una imagen: "+(err.message||err)); S.sending=false; render(); return; }
   }
   pend.forEach(p=>URL.revokeObjectURL(p.url));
-  S.pendAtt[ch]=[]; S.drafts["d-"+ch]=""; S.pedido=false; el.value="";
+  S.pendAtt[ch]=[]; S.drafts["d-"+ch]=""; S.pedido=false; el.value=""; if(S.reply) delete S.reply[ch];
   const tmp=Object.assign({id:"tmp-"+Date.now(),creado:new Date().toISOString(),resuelto:false},row);
   S.mensajes.push(tmp); S.sending=false; render();
   const { data:ins, error } = await sb.from("mensajes").insert(row).select().single();
