@@ -1768,3 +1768,5 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .fdm-ant .s{margin-top:5px;font-size:13px}
 .ns-cuenta{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:-4px 0 10px}
 .ns-cuenta svg{width:14px;height:14px}.ns-cuenta b{color:var(--ink)}
+/* Chat en compu: la página no se desplaza; solo se mueven la lista y la conversación */
+@media (min-width:901px){ main:has(> .chat:not(.solo)){padding-bottom:0} }
