@@ -364,7 +364,7 @@ function unread(ch){
   const seen=vistoHasta(ch);
   return S.mensajes.filter(m=>chKey(m)===ch && m.autor!==S.me?.id && m.creado>seen).length;
 }
-function unreadTotal(){ const chs=new Set(S.mensajes.filter(m=>!m.tarea_id).map(chKey)); let n=0; chs.forEach(c=>n+=unread(c)); return n; }
+function unreadTotal(){ const act=new Set(["general",...S.clientes.filter(c=>c.estado==="Activo").map(c=>c.id)]); const chs=new Set(S.mensajes.filter(m=>!m.tarea_id).map(chKey).filter(k=>act.has(k))); let n=0; chs.forEach(c=>n+=unread(c)); return n; }
 const _seenQ={};
 function markSeen(ch){
   const last=S.mensajes.filter(m=>chKey(m)===ch && !String(m.id).startsWith("tmp")).slice(-1)[0]; if(!last) return;
@@ -1034,12 +1034,13 @@ function chatHora(iso){
 }
 function vChat(){
   const q=S.f.chatQ.toLowerCase(), f=S.f.chatF||"todos";
-  const chs=[{id:"general",n:"General del equipo",sede:""}].concat(S.clientes.filter(c=>c.estado!=="Baja").map(c=>({id:c.id,n:c.nombre,sede:c.sede||""})));
+  const chs=[{id:"general",n:"General del equipo",sede:""}].concat(S.clientes.filter(c=>c.estado==="Activo").map(c=>({id:c.id,n:c.nombre,sede:c.sede||""})) /* solo clientes activos: con los que se trabaja */);
   const last = id => (S.mensajes.filter(m=>chKey(m)===id).slice(-1)[0]||{}).creado||"";
   const pedCh = id => S.mensajes.some(m=>chKey(m)===id&&m.pedido&&!m.resuelto);
   const cnt={noleidos:chs.filter(c=>unread(c.id)).length, pedidos:chs.filter(c=>pedCh(c.id)).length};
   const pasa = c => f==="todos" || (f==="noleidos"?unread(c.id)>0 : f==="pedidos"?pedCh(c.id) : c.sede===f || c.id==="general");
   const busca = c => !q || c.n.toLowerCase().includes(q) || S.mensajes.some(m=>chKey(m)===c.id&&String(m.texto||"").toLowerCase().includes(q));
+  if(!chs.some(c=>c.id===S.chatCh)) S.chatCh="general"; // si el cliente ya no está activo, vuelve al general
   const sorted=chs.filter(c=>pasa(c)&&busca(c)).sort((a,b)=>a.id==="general"?-1:b.id==="general"?1:String(last(b.id)).localeCompare(String(last(a.id))) || a.n.localeCompare(b.n));
   const filtros=`<div class="ch-f">${CHAT_F.map(([k,l])=>`<button type="button" class="${f===k?"on":""}" onclick="S.f.chatF='${k}';render()">${l}${cnt[k]?` <b>${cnt[k]}</b>`:""}</button>`).join("")}</div>`;
   const lista=`<div class="channels"><input type="search" id="chatQ" placeholder="Buscar cliente o mensaje…" value="${esc(S.f.chatQ)}" oninput="S.f.chatQ=this.value;render()">${filtros}<div class="ch-list">${canales(sorted)||`<div class="s" style="padding:16px">No hay chats con ese filtro.</div>`}</div></div>`;
