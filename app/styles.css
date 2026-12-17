@@ -1840,3 +1840,19 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .b .mq{display:flex;margin:-2px -4px 6px;white-space:normal}
 .msg.me .b .mq{background:rgba(255,255,255,.14);border-left-color:#bff0d2;color:#e6f5ec}
 .mq,.mq *{text-decoration:none!important}
+
+/* ---------- Contenido v2: compacto, encabezado marcado, hoy resaltado, arrastrar ---------- */
+.week thead th{background:color-mix(in srgb,var(--brand) 11%,var(--surface));color:var(--brand);font-size:12.5px;font-weight:800;letter-spacing:.08em;padding:11px 12px;border-bottom:2px solid color-mix(in srgb,var(--brand) 35%,var(--surface))}
+.week thead th.today{background:color-mix(in srgb,var(--brand) 26%,var(--surface));color:var(--brand);box-shadow:inset 0 -3px 0 var(--brand)}
+.hoy-tag{display:inline-block;margin-left:7px;font-style:normal;font-size:10px;letter-spacing:.06em;background:var(--brand);color:#fff;border-radius:99px;padding:2px 7px;vertical-align:1px}
+.week td{padding:5px 30px 5px 8px;position:relative;vertical-align:top}
+.week td.today,.week tbody tr:nth-child(even) td.today{background:color-mix(in srgb,var(--brand) 13%,var(--surface));box-shadow:inset 1px 0 0 color-mix(in srgb,var(--brand) 30%,var(--surface)),inset -1px 0 0 color-mix(in srgb,var(--brand) 30%,var(--surface))}
+.week td.cli{padding:7px 12px;min-width:200px}
+.week td.cli a{color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
+.week td.cli a:hover{color:var(--brand);text-decoration:underline}
+.week .chip{margin:2px 0;padding:4px 8px}
+.week .pz-add{position:absolute;top:50%;right:5px;transform:translateY(-50%);width:20px;height:22px;padding:0;display:grid;place-items:center;font-size:14px}
+.week .pzc .chip[draggable="true"]{cursor:grab}
+.week .pzc.dragging{opacity:.35}
+.week td.drop{background:color-mix(in srgb,var(--brand) 20%,var(--surface))!important;box-shadow:inset 0 0 0 2px var(--brand)}
+.pz-quitar{width:100%;justify-content:center}

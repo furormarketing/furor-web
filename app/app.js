@@ -713,19 +713,19 @@ function vCalendarioCont(){
   const ws=weekStart(S.weekOff), days=[...Array(5)].map((_,i)=>addDays(ws,i)), t=today();
   let list=pautaClients();
   const late=lateThisWeek();
-  const rows=list.map(c=>`<tr><td class="cli"><a href="#cliente-${c.id}" onclick="S.cliTab='pauta'"><b>${esc(c.nombre)}</b></a><div class="s">${esc(c.instagram||"")}${c.responsable?" · "+esc(memName(c.responsable)):""}</div></td>
+  const rows=list.map(c=>`<tr><td class="cli"><a href="#cliente-${c.id}" onclick="S.cliTab='pauta'" title="Abrir la ficha de ${esc(c.nombre)}">${esc(c.nombre)}</a></td>
     ${days.map(d=>{
       const exp=expected(c,d).map(f=>pzChip(c,d,f,t)).join("");
       const ents=S.entregas.filter(e=>e.cliente_id===c.id&&e.fecha_pub===d).map(e=>`<button class="chip ent" onclick="formEntrega('${e.id}')" title="${esc(e.estado)}">${esc(e.titulo)}</button>`).join("");
-      return `<td class="${d===t?"today":""}">${exp}${ents}<button class="pz-add" onclick="pzAgregar('${c.id}','${d}')" title="Agregar publicación este día" aria-label="Agregar publicación">+</button></td>`;
+      return `<td class="${d===t?"today":""}" ondragover="pzOver(event,'${c.id}','${d}')" ondragleave="this.classList.remove('drop')" ondrop="pzDrop(event,'${c.id}','${d}')">${exp}${ents}<button class="pz-add" onclick="pzAgregar('${c.id}','${d}')" title="Agregar publicación este día" aria-label="Agregar publicación">+</button></td>`;
     }).join("")}</tr>`).join("");
   return `
-  <div class="head"><div><div class="eyebrow">Cuentas</div><h1>Contenido</h1><p>Tocá cada casilla para marcarla como publicada. Con ⇄ la pasás a otro día y con + agregás una extra.</p></div>
+  <div class="head"><div><div class="eyebrow">Cuentas</div><h1>Contenido</h1><p>Tocá cada pieza para marcarla como publicada. Arrastrala para pasarla a otro día; con ⋯ la quitás y con + agregás una extra.</p></div>
     <div class="acts"><button class="btn" onclick="S.weekOff--;render()" aria-label="Semana anterior">‹</button><h2 style="min-width:170px;text-align:center">${fmtDate(days[0])} – ${fmtDate(days[4])}</h2><button class="btn" onclick="S.weekOff++;render()" aria-label="Semana siguiente">›</button><button class="btn" onclick="S.weekOff=0;render()">Esta semana</button></div></div>
   ${ctTabs()}<div class="toolbar">
     ${late?`<span class="pill bad">${late} publicaciones atrasadas esta semana</span>`:`<span class="pill ok">Semana al día</span>`}
     <span class="s">Verde: publicado · Rojo: atrasado · Línea punteada: pieza programada</span></div>
-  ${list.length&&(S.mobile||innerWidth<=1250)?ctMobile(list,days,t):list.length?`<div class="week"><table><thead><tr><th>Cuenta</th>${days.map((d,i)=>{ const f=feriadosDe(d); return `<th class="${d===t?"today":""} ${f.length?"ferth":""}">${DIAS[i]} ${parseYmd(d).getDate()}${f.length?`<span class="pill bad" title="${esc(f.map(x=>x.titulo+(x.sede?" ("+x.sede+")":"")).join(" · "))}">Feriado</span>`:""}</th>`; }).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`
+  ${list.length&&(S.mobile||innerWidth<=1250)?ctMobile(list,days,t):list.length?`<div class="week"><table><thead><tr><th>Cuenta</th>${days.map((d,i)=>{ const f=feriadosDe(d); return `<th class="${d===t?"today":""} ${f.length?"ferth":""}">${DIAS[i]} ${parseYmd(d).getDate()}${d===t?`<i class="hoy-tag">Hoy</i>`:""}${f.length?`<span class="pill bad" title="${esc(f.map(x=>x.titulo+(x.sede?" ("+x.sede+")":"")).join(" · "))}">Feriado</span>`:""}</th>`; }).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`
     :`<div class="card"><div class="empty">Ninguna cuenta tiene pauta cargada. Entrá a un cliente → pestaña <b>Pauta</b> y marcá qué se publica cada día.</div></div>`}`;
 }
 function ctMobile(list,days,t){
@@ -749,7 +749,8 @@ async function togglePub(cid,fecha,formato){
 
 function pzChip(c,d,f,t,mob){
   const done=pubDone(c.id,d,f), isLate=!done&&d<t, ex=esExtra(c,d,f);
-  return `<span class="pzc ${done?"done":isLate?"late":""} ${ex?"extra":""}"><button class="chip ${done?"done":isLate?"late":""}" onclick="togglePub('${c.id}','${d}','${f}')" title="${done?"Marcar como no publicado":"Marcar como publicado"}">${mob&&done?icon("ok"):""}${esc(f)}</button>${done?"":`<button class="pz-mv" onclick="pzMover('${c.id}','${d}','${f}')" title="Mover a otro día" aria-label="Mover ${esc(f)} a otro día">⇄</button>`}</span>`;
+  const arr = !mob&&!done ? ` draggable="true" ondragstart="pzDrag(event,'${c.id}','${d}','${f}')" ondragend="pzDragEnd(event)"` : "";
+  return `<span class="pzc ${done?"done":isLate?"late":""} ${ex?"extra":""}"><span role="button" tabindex="0" class="chip ${done?"done":isLate?"late":""}"${arr} onclick="togglePub('${c.id}','${d}','${f}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" title="${done?"Marcar como no publicado":"Marcar como publicado"+(mob?"":" · arrastrala para cambiar de día")}">${mob&&done?icon("ok"):""}${esc(f)}</span>${done?"":`<button class="pz-mv" onclick="pzMover('${c.id}','${d}','${f}')" title="Opciones: pasar a otro día o no hacerla" aria-label="Opciones de ${esc(f)}">⋯</button>`}</span>`;
 }
 function pzDias(d){ // días hábiles desde hoy hasta 2 semanas
   const out=[]; let x=today(); for(let i=0;out.length<10&&i<20;i++,x=addDays(x,1)){ const w=parseYmd(x).getDay(); if(w>0&&w<6&&x!==d) out.push(x); } return out;
@@ -757,11 +758,24 @@ function pzDias(d){ // días hábiles desde hoy hasta 2 semanas
 const DIA_CORTO=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
 const pzBtnDia = (x,fn) => `<button type="button" class="pz-dia" onclick="${fn}">${DIA_CORTO[parseYmd(x).getDay()]} <b>${parseYmd(x).getDate()}</b></button>`;
 function pzMover(cid,d,f){
-  const c=cli(cid); if(!c) return;
-  openModal(`<h2>Mover ${esc(f)}</h2><p class="s" style="margin:-4px 0 12px">${esc(c.nombre)} · estaba para el ${DIA_CORTO[parseYmd(d).getDay()].toLowerCase()} ${parseYmd(d).getDate()}. ¿Para qué día la pasamos?</p>
+  const c=cli(cid); if(!c) return; const ex=esExtra(c,d,f);
+  openModal(`<h2>${esc(f)} · ${esc(c.nombre)}</h2><p class="s" style="margin:-4px 0 12px">Programada para el ${DIA_CORTO[parseYmd(d).getDay()].toLowerCase()} ${parseYmd(d).getDate()}.</p>
+    <button type="button" class="btn danger pz-quitar" onclick="pzAplicar('${cid}','${d}','${f}',null)">${ex?"Borrar esta publicación":"No se hace esta vez"}</button>
+    <p class="s" style="margin:6px 0 14px">${ex?"Era una publicación extra: se borra de ese día.":"Se quita solo de ese día. La pauta semanal del cliente no cambia."}</p>
+    <h3 style="margin:0 0 8px;font-size:13px">O pasala a otro día</h3>
     <div class="pz-dias">${pzDias(d).map(x=>pzBtnDia(x,`pzAplicar('${cid}','${d}','${f}','${x}')`)).join("")}</div>
     <label class="f full" style="margin-top:10px" for="pzOtra">Otra fecha<input type="date" id="pzOtra" onchange="if(this.value) pzAplicar('${cid}','${d}','${f}',this.value)"></label>
-    <div class="actions pz-act"><div><button type="button" class="btn danger" onclick="pzAplicar('${cid}','${d}','${f}',null)">No se hace esta vez</button></div><button type="button" class="btn" onclick="closeModal()">Cancelar</button></div>`);
+    <div class="actions pz-act"><div></div><button type="button" class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+/* arrastrar una pieza a otro día (solo dentro de la fila del mismo cliente) */
+function pzDrag(e,cid,d,f){ S._pzDrag={cid,d,f}; try{ e.dataTransfer.setData("text/plain",f); e.dataTransfer.effectAllowed="move"; }catch(_){} e.currentTarget.closest(".pzc")?.classList.add("dragging"); }
+function pzDragEnd(e){ S._pzDrag=null; e.currentTarget.closest(".pzc")?.classList.remove("dragging"); document.querySelectorAll(".week td.drop").forEach(x=>x.classList.remove("drop")); }
+function pzOver(e,cid,d){ const g=S._pzDrag; if(!g||g.cid!==cid||g.d===d) return; e.preventDefault(); try{ e.dataTransfer.dropEffect="move"; }catch(_){} e.currentTarget.classList.add("drop"); }
+function pzDrop(e,cid,d){
+  e.preventDefault(); e.currentTarget.classList.remove("drop");
+  const g=S._pzDrag; S._pzDrag=null; if(!g||g.cid!==cid||g.d===d) return;
+  const c=cli(cid); if(c&&expected(c,d).includes(g.f)){ toast("Ese día ya tiene "+g.f); return; }
+  pzAplicar(cid,g.d,g.f,d);
 }
 function pzAgregar(cid,d){
   const c=cli(cid); if(!c) return; const ya=expected(c,d);
