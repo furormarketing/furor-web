@@ -464,7 +464,7 @@ const cardH = (title, right) => `<div class="card-h"><h2>${title}</h2>${right||"
 const emptyMsg = (txt, ic) => `<div class="empty">${icon(ic||"ok")}<span>${txt}</span></div>`;
 
 /* ---------- Piezas comunes ---------- */
-function evRow(e){
+function evRow(e,mv){
   if(esFer(e)){ const d=parseYmd(e.fecha); return `<div class="row ferrow"><div class="when" style="--sc:var(--danger)"><b>${d.getDate()}</b><span>${MES_C[d.getMonth()]}</span></div>
   <div class="main"><div class="t">${!e.titulo||e.titulo==="Feriado"?`<span class="pill bad">Feriado</span>`:`${esc(e.titulo)} <span class="pill bad">Feriado</span>`}</div><div class="s">${esc([relDays(e.fecha), e.notas].filter(Boolean).join(" · "))}</div></div>
   <button class="btn sm ghost" onclick="formEvento('${e.id}')">Editar</button></div>`; }
@@ -474,7 +474,7 @@ function evRow(e){
   <div class="s">${esc([e.tipo, hhmm(e.hora)?hhmm(e.hora)+" hs":"", relDays(e.fecha), e.cliente_id?cliName(e.cliente_id):e.contacto].filter(Boolean).join(" · "))}</div>
   ${parts?`<div class="s">Con: ${esc(parts)}</div>`:""}
   ${link?`<div class="s"><a href="${esc(link)}" target="_blank" rel="noopener">Unirse a la videollamada</a></div>`:(e.lugar?`<div class="s">${esc(e.lugar)}</div>`:"")}
-  </div><button class="btn sm ghost" onclick="formEvento('${e.id}')">Editar</button></div>`;
+  </div>${mv?`<button type="button" class="mv-h" onpointerdown="agTouch(event,'e','${e.id}')" onclick="event.preventDefault()" aria-label="Arrastrar a otro día" title="Mantené apretado y arrastrá hasta el día nuevo"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>Mover</button>`:""}<button class="btn sm ghost" onclick="formEvento('${e.id}')">Editar</button></div>`;
 }
 const ckHecho = e => `<button type="button" class="ckh ${e.hecho?"on":""}" onclick="event.stopPropagation();toggleHecho('${e.id}')" title="${e.hecho?"Hecho · tocá para desmarcar":"Marcar como hecho"}" aria-label="${e.hecho?"Desmarcar":"Marcar como hecho"}">${icon("ok")}</button>`;
 async function toggleHecho(id){
@@ -482,14 +482,14 @@ async function toggleHecho(id){
   const { error } = await sb.from("eventos").update({hecho:e.hecho}).eq("id",id);
   if(error){ e.hecho=!e.hecho; render(); toast("No se pudo guardar."); }
 }
-function taskRow(t){
+function taskRow(t,mv){
   if(t.estado==="hecha") return `<div class="row evrow hecho"><div class="main"><a class="t" href="#tarea-${t.id}" style="color:inherit;text-decoration:none;display:block">${esc(t.titulo)}</a>
   <div class="s">${esc(["Tarea hecha", t.asignado?memName(t.asignado):"", t.cliente_id?cliName(t.cliente_id):""].filter(Boolean).join(" · "))}</div></div></div>`;
   const late=t.vence&&t.vence<today();
   return `<div class="row"><div class="main"><a class="t" href="#tarea-${t.id}" style="color:inherit;text-decoration:none;display:block">${esc(t.titulo)}</a>
   <div class="s">${esc([memName(t.asignado), t.cliente_id?cliName(t.cliente_id):"", t.area].filter(Boolean).join(" · "))}</div></div>
   ${t.vence?`<span class="pill ${late?"bad":t.vence===today()?"warn":""}">${esc(late?"Venció "+fmtDate(t.vence):fmtDate(t.vence))}</span>`:""}
-  <button class="btn sm" onclick="advance('${t.id}')">${t.estado==="curso"?"Terminar":"Empezar"}</button></div>`;
+  ${mv&&t.vence?`<button type="button" class="mv-h" onpointerdown="agTouch(event,'t','${t.id}')" onclick="event.preventDefault()" aria-label="Arrastrar a otro día" title="Mantené apretado y arrastrá hasta el día nuevo"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>Mover</button>`:""}<button class="btn sm" onclick="advance('${t.id}')">${t.estado==="curso"?"Terminar":"Empezar"}</button></div>`;
 }
 function postHtml(n,compact){
   const d=new Date(n.creado);
@@ -589,6 +589,28 @@ function agendaPorDia(){
 }
 const agArr = (tipo,id) => S.mobile ? "" : ` draggable="true" ondragstart="agDrag(event,'${tipo}','${id}')" ondragend="agDragEnd(event)"`;
 const evChip = e => `<div class="ev gc" style="--tc:${tcol(e.tipo)}" title="${esc(e.tipo+": "+e.titulo)}${S.mobile?"":" · arrastralo para cambiar de día"}"${agArr("e",e.id)}>${esc((hhmm(e.hora)?hhmm(e.hora)+" ":"")+e.titulo)}</div>`;
+/* Celular: mantener apretado "Mover" en la lista del día y arrastrar con el dedo sobre el calendario */
+function agTouch(ev,tipo,id){
+  const h=ev.currentTarget; if(ev.button>0) return;
+  const it=(tipo==="t"?S.tareas:S.eventos).find(x=>x.id===id); if(!it) return;
+  const x0=ev.clientX, y0=ev.clientY; let on=false, ghost=null, timer=null, sobre=null;
+  try{ h.setPointerCapture(ev.pointerId); }catch(_){}
+  const empezar=()=>{ if(on) return; on=true; document.body.classList.add("ag-mov");
+    ghost=document.createElement("div"); ghost.className="ag-ghost"; ghost.style.setProperty("--tc",tcol(tipo==="t"?"Tarea":it.tipo)); ghost.textContent=it.titulo; document.body.appendChild(ghost);
+    if(navigator.vibrate) try{ navigator.vibrate(15); }catch(_){}
+    mover(x0,y0); };
+  const mover=(x,y)=>{ if(!ghost) return; ghost.style.left=x+"px"; ghost.style.top=y+"px";
+    const el=document.elementFromPoint(x,y), d=el&&el.closest(".cal .day[data-k]");
+    if(sobre&&sobre!==d) sobre.classList.remove("drop"); sobre=d; if(d) d.classList.add("drop"); };
+  timer=setTimeout(empezar,260);
+  const fin=e2=>{ clearTimeout(timer); h.removeEventListener("pointermove",pm); h.removeEventListener("pointerup",fin); h.removeEventListener("pointercancel",fin);
+    if(ghost) ghost.remove(); document.body.classList.remove("ag-mov"); if(sobre) sobre.classList.remove("drop");
+    if(!on){ toast("Mantené apretado y arrastrá hasta el día nuevo"); return; }
+    const k=e2.type==="pointerup"&&sobre?sobre.dataset.k:null;
+    if(k){ S.diaSheet=false; agMover({tipo,id},k); } };
+  const pm=e2=>{ if(!on){ if(Math.hypot(e2.clientX-x0,e2.clientY-y0)>8) empezar(); else return; } e2.preventDefault(); mover(e2.clientX,e2.clientY); };
+  h.addEventListener("pointermove",pm); h.addEventListener("pointerup",fin); h.addEventListener("pointercancel",fin);
+}
 /* Arrastrar eventos y tareas a otro día del mes (como el calendario de Dirección) */
 function agDrag(e,tipo,id){ e.stopPropagation(); S._agDrag={tipo,id}; try{ e.dataTransfer.setData("text/plain",id); e.dataTransfer.effectAllowed="move"; }catch(_){} e.currentTarget.classList.add("dragging"); }
 function agDragEnd(e){ S._agDrag=null; e.currentTarget.classList.remove("dragging"); document.querySelectorAll(".cal .day.drop").forEach(x=>x.classList.remove("drop")); }
@@ -596,6 +618,9 @@ function agOver(e){ if(!S._agDrag) return; e.preventDefault(); try{ e.dataTransf
 async function agDrop(e,fecha){
   e.preventDefault(); e.currentTarget.classList.remove("drop");
   const g=S._agDrag; S._agDrag=null; if(!g) return;
+  agMover(g,fecha);
+}
+async function agMover(g,fecha){
   const tabla=g.tipo==="t"?"tareas":"eventos", campo=g.tipo==="t"?"vence":"fecha";
   const it=(g.tipo==="t"?S.tareas:S.eventos).find(x=>x.id===g.id); if(!it||it[campo]===fecha) return;
   const prev=it[campo]; it[campo]=fecha; S.f.calSel=fecha; render();
@@ -617,7 +642,7 @@ function vAgenda(){
     const evs=it.e.filter(e=>!esFer(e)).sort((a,b)=>String(a.hora||"").localeCompare(String(b.hora||"")));
     const ts=it.t;
     const list=[...evs.map(evChip), ...ts.map(x=>`<div class="ev gc" style="--tc:${tcol("Tarea")}" title="${esc("Tarea: "+x.titulo)}"${x.vence&&x.estado!=="hecha"?agArr("t",x.id):""}>${esc(x.titulo)}</div>`)];
-    cells+=`<div class="day ${d.getMonth()!==m?"out":""} ${k===t?"today":""} ${S.f.calSel===k?"sel":""} ${fer.length?"feriado":""}" tabindex="0" onclick="abrirDia('${k}')" onkeydown="if(event.key==='Enter')abrirDia('${k}')" ondragover="agOver(event)" ondragleave="this.classList.remove('drop')" ondrop="agDrop(event,'${k}')"><div class="num">${d.getDate()}</div>${fer.length?`<div class="ev gc" style="--tc:${tcol("Feriado")}" title="Feriado">${esc(fer[0].titulo||"Feriado")}</div>`:""}${list.slice(0,4).join("")}${list.length>4?`<div class="ev more">+${list.length-4} más</div>`:""}</div>`;
+    cells+=`<div class="day ${d.getMonth()!==m?"out":""} ${k===t?"today":""} ${S.f.calSel===k?"sel":""} ${fer.length?"feriado":""}" tabindex="0" onclick="abrirDia('${k}')" onkeydown="if(event.key==='Enter')abrirDia('${k}')" data-k="${k}" ondragover="agOver(event)" ondragleave="this.classList.remove('drop')" ondrop="agDrop(event,'${k}')"><div class="num">${d.getDate()}</div>${fer.length?`<div class="ev gc" style="--tc:${tcol("Feriado")}" title="Feriado">${esc(fer[0].titulo||"Feriado")}</div>`:""}${list.slice(0,4).join("")}${list.length>4?`<div class="ev more">+${list.length-4} más</div>`:""}</div>`;
   }
   const sel=S.f.calSel||t, si=by[sel]||{e:[],t:[]};
   return `
@@ -671,8 +696,8 @@ function dayPanel(sel, si){
   </form>
   <div class="dp-list">
   ${si.e.length||si.t.length?"":`<div class="empty">Nada para este día todavía.</div>`}
-  ${si.e.length?`<div class="list">${si.e.map(evRow).join("")}</div>`:""}
-  ${si.t.length?`<h3 style="margin:14px 0 4px">Tareas</h3><div class="list">${si.t.slice().sort((a,b)=>(a.estado==="hecha")-(b.estado==="hecha")).map(taskRow).join("")}</div>`:""}</div>`;
+  ${si.e.length?`<div class="list">${si.e.map(e=>evRow(e,S.mobile)).join("")}</div>`:""}
+  ${si.t.length?`<h3 style="margin:14px 0 4px">Tareas</h3><div class="list">${si.t.slice().sort((a,b)=>(a.estado==="hecha")-(b.estado==="hecha")).map(t=>taskRow(t,S.mobile)).join("")}</div>`:""}</div>`;
 }
 async function toggleFeriado(fecha){
   const ex=S.eventos.filter(e=>esFer(e)&&e.fecha===fecha);
