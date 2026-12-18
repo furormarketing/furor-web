@@ -2179,7 +2179,7 @@ const MET_ADS = {
 };
 const MET_TXT = {prospectos:"PROSPECTOS",visitas:"VISITAS AL PERFIL",seguidores:"SEGUIDORES NUEVOS",ventas:"VENTAS",alcance:"PERSONAS ALCANZADAS",resultado:"RESULTADOS"};
 const OBJ_TXT = {
-  "Mensajes":"Con la campaña de mensajes se busca que nuevos clientes potenciales escriban directo al WhatsApp para consultar y comprar.",
+  "Mensajes":"",
   "Tráfico":"Con la campaña de tráfico se busca en puntual poder colocar datos orgánicos a través de Instagram, donde podamos aumentar la comunidad como así también la tasa de mensajes por ese medio.",
   "Ventas":"Con la campaña de ventas se busca generar compras directas en la tienda.",
   "Alcance":"Con la campaña de alcance se busca que más personas de la zona conozcan la marca.",
@@ -2500,7 +2500,7 @@ function armarMsg(){
   const princ=mets.find(m=>COSTO[m]&&tot[m]>0);
   if(princ&&invM[princ]) lineas.push(`${COSTO[princ]}: ${pesos(Math.max(1,Math.round(invM[princ]*dias/tot[princ]/10)*10))} PESOS APROX`);
   if(inv) lineas.push(`INVERSIÓN X DÍA: ${pesos(inv)} PESOS`);
-  const textos=[...new Set(camps.map(k=>(k.texto_objetivo||"").trim()).filter(Boolean))];
+  const textos=[...new Set(camps.map(k=>(k.texto_objetivo||"").trim()).filter(x=>x&&!/^Con la campa[ñn]a de mensajes se busca que nuevos clientes potenciales/i.test(x)))];
   return `${tit} | Adjunto reporte de cómo van las campañas en el período del ${fmtDate(r.desde)} al ${fmtDate(r.hasta)}.\n\n${lineas.join("\n")}${textos.length?"\n\n"+textos.join("\n\n"):""}`;
 }
 function textoReporte(){ const t=document.getElementById("rMsg"); return t?t.value:armarMsg(); }
