@@ -1856,3 +1856,56 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .week .pzc.dragging{opacity:.35}
 .week td.drop{background:color-mix(in srgb,var(--brand) 20%,var(--surface))!important;box-shadow:inset 0 0 0 2px var(--brand)}
 .pz-quitar{width:100%;justify-content:center}
+
+/* ---------- Ads clientes · tabla estilo Administrador de anuncios ---------- */
+.ad-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.ad-tabs{display:flex;gap:4px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+.ad-tabs > button:not(.btn){display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:8px 14px;border-radius:8px;font:700 13.5px var(--font-body);color:var(--ink-2);cursor:pointer}
+.ad-tabs > button:not(.btn) .ico{width:16px;height:16px}
+.ad-tabs > button:not(.btn) span{font-size:11.5px;background:var(--surface-2);border-radius:99px;padding:1px 7px;color:var(--muted)}
+.ad-tabs > button.on{background:var(--brand-soft);color:var(--brand)}
+.ad-tabs > button.on span{background:var(--surface);color:var(--brand)}
+.ad-sp{flex:1}
+.ad-scroll{overflow-x:auto}
+.ad-t{width:100%;min-width:1080px;border-collapse:collapse;font-size:13.5px}
+.ad-t th{background:var(--surface);color:var(--ink);text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:800;padding:10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap}
+.ad-t td{padding:8px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle;background:var(--surface)}
+.ad-t th:last-child,.ad-t td:last-child{border-right:0}
+.ad-t td small{display:block;color:var(--muted);font-size:11.5px;font-weight:500;margin-top:1px}
+.ad-t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ad-ck{width:34px;text-align:center;padding:4px!important}.ad-act{width:52px;text-align:center}
+.ad-acc{width:1%;white-space:nowrap}
+.ad-accs{display:flex;gap:6px;justify-content:flex-end}
+.ad-cli td{background:color-mix(in srgb,var(--brand) 5%,var(--surface))}
+.ad-cli.alerta td:nth-child(3){box-shadow:inset 3px 0 0 var(--danger)}
+.ad-cn{font-weight:800;font-size:14px;color:var(--ink);text-decoration:none}.ad-cn:hover{color:var(--brand);text-decoration:underline}
+.ad-exp{width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;margin:auto}
+.ad-exp:hover{background:var(--brand-soft);color:var(--brand)}
+.ad-exp svg{transition:transform .15s}.ad-cli.open .ad-exp svg{transform:rotate(90deg)}
+.ad-camp.ind td:nth-child(3){padding-left:30px}
+.ad-nom{border:0;background:none;padding:0;font:600 13.5px var(--font-body);color:#1d5fd1;cursor:pointer;text-align:left}.ad-nom:hover{text-decoration:underline}
+[data-theme="dark"] .ad-nom{color:#7fb0ff}
+.ad-sw{width:36px;height:20px;border-radius:99px;border:0;background:#cfd6d2;position:relative;cursor:pointer;padding:0;transition:background .15s;vertical-align:middle}
+.ad-sw::after{content:"";position:absolute;width:16px;height:16px;border-radius:99px;background:#fff;top:2px;left:2px;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.ad-sw.on{background:var(--ok)}.ad-sw.on::after{left:18px}
+.ad-sw:disabled{opacity:.4;cursor:not-allowed}
+.ad-st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--ink-2)}.ad-st i{width:8px;height:8px;border-radius:99px;background:#aab3ae}
+.ad-st.ok i{background:var(--ok)}.ad-st.pau i{background:var(--warn)}.ad-st.pro i{background:#2457c5}
+.ad-st.bad{color:var(--danger);font-weight:700}.ad-st.bad i{background:var(--danger)}
+.ad-sal b{font-variant-numeric:tabular-nums}.ad-sal small{display:inline!important;margin-left:6px}.ad-sal small.bad{color:var(--danger);font-weight:700}
+.ad-bar{height:5px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:5px;width:120px}.ad-bar i{display:block;height:100%;background:var(--ok)}.ad-bar i.w{background:var(--warn)}.ad-bar i.b{background:var(--danger)}
+.ad-t tfoot td{background:var(--surface-2);font-weight:800;border-bottom:0}
+.ad-nota{margin:0;padding:9px 14px;border-top:1px solid var(--line);font-size:12px}
+.ad-t th:nth-child(3),.ad-t td:nth-child(3){min-width:240px}
+.ad-add{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line);background:transparent;border-radius:8px;padding:5px 10px;font:600 12.5px var(--font-body);color:var(--muted);cursor:pointer}
+.ad-add:hover{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}.ad-add .ico{width:14px;height:14px}
+.ad-addr td{padding-top:6px;padding-bottom:6px}
+.ad-t th:nth-child(3),.ad-t td:nth-child(3){min-width:210px}
+.ad-bar{width:90px}
+.ad-accs .btn.sm{padding:5px 9px;font-size:12.5px}
+.ad-t td{padding:8px 9px}
+.ad-inv{display:block;border:0;background:none;padding:0;margin-top:4px;font:700 11.5px var(--font-body);color:var(--brand);cursor:pointer}.ad-inv:hover{text-decoration:underline}
+.ads-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px}
+.ads-top h1{margin:0;font-size:26px;margin-right:6px}
+.ads-top .ads-nueva{margin-left:auto}
+@media (max-width:760px){ .ads-top{gap:10px} .ads-top h1{font-size:22px;width:100%} .ads-top .seg{width:100%} .ads-top .seg button{flex:1} }
