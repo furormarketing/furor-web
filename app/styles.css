@@ -1971,3 +1971,23 @@ body.ag-mov{user-select:none;-webkit-user-select:none}
   table.rtable.rt-cob td.acts-td{grid-column:3/-1!important;display:flex;gap:4px;align-items:center;justify-content:flex-end}
   table.rtable.rt-cob td.acts-td .rec-btn{padding:6px 10px}
 }
+/* Visitas en el celular: tarjeta compacta en dos columnas */
+@media (max-width:900px){
+  table.rtable.vtbl tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px 12px 12px}
+  table.rtable.vtbl td.rt-cli{grid-column:1/-1;padding-right:40px}
+  table.rtable.vtbl td.rt-cli b{font-size:16px}
+  table.rtable.vtbl td[data-l]::before{font-size:10.5px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.rtable.vtbl td[data-l="Modelo (lo paga el cliente)"]::before{content:"Modelo (cliente)"}
+  table.rtable.vtbl td[data-l="Pago"]{grid-column:auto}
+  table.rtable.vtbl td[data-l="Pago"] .estsel{display:flex;width:100%;height:40px}
+  table.rtable.vtbl td[data-l="Pago"] .estsel button{flex:1;padding:4px 2px;font-size:13px}
+  table.rtable.vtbl .vchecks{display:flex;align-items:center;gap:6px;height:40px}
+  table.rtable.vtbl .vchecks > button{width:36px;height:36px}
+  table.rtable.vtbl .vcant{opacity:1;display:inline-flex;gap:4px;margin-left:auto}
+  table.rtable.vtbl .vcant button{width:32px;height:32px}
+  table.rtable.vtbl input.inl,table.rtable.vtbl .inl.num{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;height:40px;font-size:15px;padding:6px 10px;text-align:left}
+  table.rtable.vtbl input.inl[type=date]{-webkit-appearance:none;appearance:none;display:block}
+  table.rtable.vtbl .inl-m{display:flex;align-items:center;gap:4px}
+  table.rtable.vtbl .inl.num{font-weight:700}
+  table.rtable.vtbl tr > td:last-child:not([data-l]){position:absolute;top:8px;right:8px;grid-column:auto!important;display:block!important}
+}

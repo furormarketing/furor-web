@@ -469,7 +469,7 @@ function vVisitas(){
   const nombres=[...new Set(D.fin_visitas.map(v=>v.filmaker).filter(Boolean))];
   const activos=D.fin_cuentas.filter(c=>c.activo).sort((a,b)=>a.negocio.localeCompare(b.negocio));
   // visitas que el equipo agendó en la Agenda este mes y todavía no están acá
-  return `<div class="toolbar"><span class="s">Producciones con clientes: cuántas visitas, cuándo, y cuánto se le paga al filmaker. El pago a la modelo lo abona el cliente: queda solo como registro y no cuenta como gasto.</span></div>
+  return `
   <form class="vadd card" onsubmit="DIR.nuevaVisita(event)">
     <b>Agregar visita</b>
     <select id="nvCu" aria-label="Cliente" onchange="DIR._nv('cuenta',this.value)"><option value="">Elegí el cliente…</option>${activos.map(c=>`<option value="${c.id}" ${D.nv.cuenta===c.id?"selected":""}>${esc(c.negocio)}</option>`).join("")}<option value="otro" ${D.nv.cuenta==="otro"?"selected":""}>Otro (escribir)…</option></select>
