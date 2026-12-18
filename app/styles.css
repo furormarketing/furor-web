@@ -1991,3 +1991,12 @@ body.ag-mov{user-select:none;-webkit-user-select:none}
   table.rtable.vtbl .inl.num{font-weight:700}
   table.rtable.vtbl tr > td:last-child:not([data-l]){position:absolute;top:8px;right:8px;grid-column:auto!important;display:block!important}
 }
+/* Revisión 18/12: el hilo del chat no debe empujar la grilla en notebooks */
+@media (min-width:901px){ .chat{grid-template-columns:320px minmax(0,1fr)} .chat .thread{min-width:0} }
+@media (min-width:901px) and (max-width:1200px){ .chat{grid-template-columns:260px minmax(0,1fr)} }
+/* Revisión 18/12: grillas que en celulares chicos (320px) forzaban un ancho mínimo mayor a la pantalla */
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.atiles{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.ent-grid{grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))}
+.people{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}

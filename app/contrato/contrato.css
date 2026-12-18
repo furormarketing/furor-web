@@ -36,3 +36,10 @@
   .ct-tab td:not(:first-child),.ct-tab th:not(:first-child){width:19%}
   .ct-tab th{font-size:10px}
 }
+/* vista previa angosta (notebooks): la tabla de sistemas entra completa */
+@media (max-width:1250px){
+  .ctr-paper .ct-tab{font-size:10.5px;table-layout:fixed}
+  .ctr-paper .ct-tab th,.ctr-paper .ct-tab td{padding:5px 4px;overflow-wrap:anywhere;hyphens:auto}
+  .ctr-paper .ct-tab td:not(:first-child),.ctr-paper .ct-tab th:not(:first-child){width:19%}
+  .ctr-paper .ct-tab th{font-size:10px}
+}
