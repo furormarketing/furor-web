@@ -1877,12 +1877,12 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .ad-acc{width:1%;white-space:nowrap}
 .ad-accs{display:flex;gap:6px;justify-content:flex-end}
 .ad-cli td{background:color-mix(in srgb,var(--brand) 5%,var(--surface))}
-.ad-cli.alerta td:nth-child(3){box-shadow:inset 3px 0 0 var(--danger)}
+.ad-cli.alerta td:nth-child(2){box-shadow:inset 3px 0 0 var(--danger)}
 .ad-cn{font-weight:800;font-size:14px;color:var(--ink);text-decoration:none}.ad-cn:hover{color:var(--brand);text-decoration:underline}
 .ad-exp{width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;margin:auto}
 .ad-exp:hover{background:var(--brand-soft);color:var(--brand)}
 .ad-exp svg{transition:transform .15s}.ad-cli.open .ad-exp svg{transform:rotate(90deg)}
-.ad-camp.ind td:nth-child(3){padding-left:30px}
+.ad-camp.ind td:nth-child(2){padding-left:30px}
 .ad-nom{border:0;background:none;padding:0;font:600 13.5px var(--font-body);color:#1d5fd1;cursor:pointer;text-align:left}.ad-nom:hover{text-decoration:underline}
 [data-theme="dark"] .ad-nom{color:#7fb0ff}
 .ad-sw{width:36px;height:20px;border-radius:99px;border:0;background:#cfd6d2;position:relative;cursor:pointer;padding:0;transition:background .15s;vertical-align:middle}
@@ -1896,11 +1896,11 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .ad-bar{height:5px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:5px;width:120px}.ad-bar i{display:block;height:100%;background:var(--ok)}.ad-bar i.w{background:var(--warn)}.ad-bar i.b{background:var(--danger)}
 .ad-t tfoot td{background:var(--surface-2);font-weight:800;border-bottom:0}
 .ad-nota{margin:0;padding:9px 14px;border-top:1px solid var(--line);font-size:12px}
-.ad-t th:nth-child(3),.ad-t td:nth-child(3){min-width:240px}
+.ad-t th:nth-child(2),.ad-t td:nth-child(2){min-width:240px}
 .ad-add{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line);background:transparent;border-radius:8px;padding:5px 10px;font:600 12.5px var(--font-body);color:var(--muted);cursor:pointer}
 .ad-add:hover{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}.ad-add .ico{width:14px;height:14px}
 .ad-addr td{padding-top:6px;padding-bottom:6px}
-.ad-t th:nth-child(3),.ad-t td:nth-child(3){min-width:210px}
+.ad-t th:nth-child(2),.ad-t td:nth-child(2){min-width:210px}
 .ad-bar{width:90px}
 .ad-accs .btn.sm{padding:5px 9px;font-size:12.5px}
 .ad-t td{padding:8px 9px}
@@ -1909,3 +1909,4 @@ tr.g-pend td.rt-cli b{color:var(--ink)}
 .ads-top h1{margin:0;font-size:26px;margin-right:6px}
 .ads-top .ads-nueva{margin-left:auto}
 @media (max-width:760px){ .ads-top{gap:10px} .ads-top h1{font-size:22px;width:100%} .ads-top .seg{width:100%} .ads-top .seg button{flex:1} }
+.ad-ent{display:flex;align-items:center;gap:9px}

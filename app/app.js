@@ -2244,7 +2244,7 @@ function campRes(k){
   const uno={prospectos:"prospecto",visitas:"visita",seguidores:"seguidor",ventas:"venta",alcance:"persona",resultado:"resultado"}[m[0]]||"resultado";
   return {res, lab:m[1].replace(/\s*\(.*\)/,""), uno, cpr: res>0&&gasto>0 ? gasto/res : null, ult};
 }
-const ADS_COLS=`<th class="ad-ck"></th><th class="ad-act">Act.</th><th>NOMBRE</th><th class="num">Resultados</th><th>Entrega</th><th class="num">Costo por resultado</th><th class="num">Presupuesto</th><th class="num">Gastado</th><th>Saldo del cliente</th><th class="ad-acc"></th>`;
+const ADS_COLS=`<th class="ad-ck"></th><th>NOMBRE</th><th class="num">Resultados</th><th>Entrega</th><th class="num">Costo por resultado</th><th class="num">Presupuesto</th><th class="num">Gastado</th><th>Saldo del cliente</th><th class="ad-acc"></th>`;
 function adsEntrega(k,p){
   if(k.estado==="Activa" && p.porDia>0 && p.queda<=0) return `<span class="ad-st bad"><i></i>Sin saldo</span>`;
   if(k.estado==="Activa" && k.inicio>today()) return `<span class="ad-st pro"><i></i>Programada</span>`;
@@ -2259,10 +2259,9 @@ function adsSaldoCel(c){
 function adsFilaCamp(k,conCli){
   const c=cli(k.cliente_id), p=plataCli(k.cliente_id), r=campRes(k), on=k.estado==="Activa";
   return `<tr class="ad-camp ${conCli?"":"ind"}"><td class="ad-ck"></td>
-    <td class="ad-act"><button type="button" class="ad-sw ${on?"on":""}" role="switch" aria-checked="${on}" onclick="setCampAds('${k.id}','estado','${on?"Pausada":"Activa"}')" title="${on?"Pausar campaña":"Activar campaña"}" ${k.estado==="Terminada"?"disabled":""}></button></td>
     <td><button type="button" class="ad-nom" onclick="formCampAds('${k.id}')" title="Editar campaña">${esc(k.nombre||k.objetivo||"Campaña")}</button><small>${conCli&&c?esc(c.nombre)+" · ":""}${esc([k.plataforma,k.objetivo].filter(Boolean).join(" · "))}</small></td>
     <td class="num">${r.res!=null?`<b>${Number(r.res).toLocaleString("es-AR")}</b><small>${esc(r.lab)}</small>`:`<span class="s">—</span>`}</td>
-    <td>${adsEntrega(k,p)}</td>
+    <td><div class="ad-ent"><button type="button" class="ad-sw ${on?"on":""}" role="switch" aria-checked="${on}" onclick="setCampAds('${k.id}','estado','${on?"Pausada":"Activa"}')" title="${on?"Pausar campaña":"Activar campaña"}" ${k.estado==="Terminada"?"disabled":""}></button>${adsEntrega(k,p)}</div></td>
     <td class="num">${r.cpr!=null?`<b>${pesos(Math.round(r.cpr))}</b><small>por ${r.uno}</small>`:`<span class="s">—</span>`}</td>
     <td class="num">${pesos(k.inversion_diaria)}<small>Diario</small></td>
     <td class="num">${pesos(consumoCamp(k))}</td>
@@ -2274,8 +2273,7 @@ function adsFilaCli(c){
   let res=0,gasto=0,hay=false; camps.forEach(k=>{ const r=campRes(k); if(r.res!=null){ hay=true; res+=r.res; if(r.cpr!=null) gasto+=r.cpr*r.res; } });
   const ult=repsDe(c.id)[0], gast=camps.reduce((a,k)=>a+consumoCamp(k),0), sinSal=p.porDia>0&&p.queda<=0;
   return `<tr class="ad-cli ${open?"open":""} ${p.poco||sinSal?"alerta":""}"><td class="ad-ck"><button type="button" class="ad-exp" onclick="S.adsOpen['${c.id}']=!S.adsOpen['${c.id}'];render()" aria-expanded="${open}" aria-label="${open?"Cerrar":"Ver"} campañas de ${esc(c.nombre)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td>
-    <td class="ad-act"></td>
-    <td><a class="ad-cn" href="#cliente-${c.id}" onclick="S.cliTab='ads'">${esc(c.nombre)}</a><small>${camps.length} campaña${camps.length===1?"":"s"}${act.length?` · ${act.length} activa${act.length===1?"":"s"}`:""}${ult?` · último reporte ${fmtDate(ult.hasta)}`:""}</small></td>
+    <td><a class="ad-cn" href="#cliente-${c.id}" onclick="S.cliTab='ads'">${esc(c.nombre)}</a><small>${camps.length} campaña${camps.length===1?"":"s"}${ult?` · último reporte ${fmtDate(ult.hasta)}`:""}</small></td>
     <td class="num">${hay?`<b>${res.toLocaleString("es-AR")}</b>`:`<span class="s">—</span>`}</td>
     <td>${sinSal?`<span class="ad-st bad"><i></i>Sin saldo</span>`:act.length?`<span class="ad-st ok"><i></i>${act.length} activa${act.length===1?"":"s"}</span>`:`<span class="ad-st"><i></i>Sin activas</span>`}</td>
     <td class="num">${hay&&res>0&&gasto>0?`<b>${pesos(Math.round(gasto/res))}</b><small>promedio</small>`:`<span class="s">—</span>`}</td>
@@ -2283,7 +2281,7 @@ function adsFilaCli(c){
     <td class="num"><b>${pesos(gast)}</b></td>
     <td>${adsSaldoCel(c)}<button type="button" class="ad-inv" onclick="formSaldoAds('${c.id}')" title="Cargar inversión del cliente">+ Cargar inversión</button></td>
     <td class="ad-acc"><div class="ad-accs"><button class="btn sm" onclick="abrirReporte('${c.id}')" ${camps.length?"":"disabled"} title="Armar reporte">${icon("send")}Reporte</button></div></td></tr>
-    ${open?camps.map(k=>adsFilaCamp(k,false)).join("")+`<tr class="ad-camp ind ad-addr"><td></td><td></td><td colspan="8"><button type="button" class="ad-add" onclick="formCampAds(null,'${c.id}')">${icon("plus")}Agregar campaña${camps.length?"":" · todavía no tiene"}</button></td></tr>`:""}`;
+    ${open?camps.map(k=>adsFilaCamp(k,false)).join("")+`<tr class="ad-camp ind ad-addr"><td></td><td colspan="8"><button type="button" class="ad-add" onclick="formCampAds(null,'${c.id}')">${icon("plus")}Agregar campaña${camps.length?"":" · todavía no tiene"}</button></td></tr>`:""}`;
 }
 function adsTabla(cids,fil){
   const tab=S.adsTab||"cli", ids=new Set(cids.map(c=>c.id));
@@ -2296,8 +2294,8 @@ function adsTabla(cids,fil){
     <div class="ad-tabs"><button class="${tab==="cli"?"on":""}" onclick="S.adsTab='cli';render()">${icon("users")}Clientes <span>${cids.length}</span></button><button class="${tab==="camp"?"on":""}" onclick="S.adsTab='camp';render()">${icon("mega")}Campañas <span>${tab==="camp"?camps.length:allC.filter(k=>fil!=="activas"||k.estado==="Activa").length}</span></button>
       <span class="ad-sp"></span>${tab==="cli"?`<button class="btn sm ghost" onclick="${abiertos?`S.adsOpen={}`:`S.adsOpen=Object.fromEntries(${JSON.stringify(cids.map(c=>c.id)).replace(/"/g,"'")}.map(x=>[x,1]))`};render()">${abiertos?"Cerrar todos":"Desplegar todos"}</button>`:""}</div>
     <div class="ad-scroll"><table class="ad-t"><thead><tr>${ADS_COLS.replace("NOMBRE",tab==="cli"?"Cliente / campaña":"Campaña")}</tr></thead><tbody>
-    ${tab==="cli"?cids.map(adsFilaCli).join(""):camps.map(k=>adsFilaCamp(k,true)).join("")||`<tr><td colspan="10" class="s">No hay campañas.</td></tr>`}
-    </tbody><tfoot><tr><td></td><td></td><td>${tab==="cli"?cids.length+" cliente"+(cids.length===1?"":"s"):camps.length+" campaña"+(camps.length===1?"":"s")}</td><td class="num">${res?res.toLocaleString("es-AR"):"—"}<small>resultados</small></td><td></td><td class="num">${res>0&&cr>0?pesos(Math.round(cr/res)):"—"}<small>promedio</small></td><td class="num">${pesos(invDiaTot(cids))}<small>por día</small></td><td class="num">${pesos(gas)}</td><td></td><td></td></tr></tfoot></table></div>
+    ${tab==="cli"?cids.map(adsFilaCli).join(""):camps.map(k=>adsFilaCamp(k,true)).join("")||`<tr><td colspan="9" class="s">No hay campañas.</td></tr>`}
+    </tbody><tfoot><tr><td></td><td>${tab==="cli"?cids.length+" cliente"+(cids.length===1?"":"s"):camps.length+" campaña"+(camps.length===1?"":"s")}</td><td class="num">${res?res.toLocaleString("es-AR"):"—"}<small>resultados</small></td><td></td><td class="num">${res>0&&cr>0?pesos(Math.round(cr/res)):"—"}<small>promedio</small></td><td class="num">${pesos(invDiaTot(cids))}<small>por día</small></td><td class="num">${pesos(gas)}</td><td></td><td></td></tr></tfoot></table></div>
     <p class="ad-nota s">Resultados y costo por resultado salen de los reportes que guardás. Gastado es el estimado de la app (inversión por día × días activa).</p>
   </div>`;
 }
