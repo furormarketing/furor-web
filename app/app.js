@@ -587,7 +587,22 @@ function agendaPorDia(){
   S.tareas.forEach(x=>{ const f=tareaFecha(x); if(f) (by[f]=by[f]||{e:[],t:[]}).t.push(x); });
   return by;
 }
-const evChip = e => `<div class="ev gc" style="--tc:${tcol(e.tipo)}" title="${esc(e.tipo+": "+e.titulo)}">${esc((hhmm(e.hora)?hhmm(e.hora)+" ":"")+e.titulo)}</div>`;
+const agArr = (tipo,id) => S.mobile ? "" : ` draggable="true" ondragstart="agDrag(event,'${tipo}','${id}')" ondragend="agDragEnd(event)"`;
+const evChip = e => `<div class="ev gc" style="--tc:${tcol(e.tipo)}" title="${esc(e.tipo+": "+e.titulo)}${S.mobile?"":" · arrastralo para cambiar de día"}"${agArr("e",e.id)}>${esc((hhmm(e.hora)?hhmm(e.hora)+" ":"")+e.titulo)}</div>`;
+/* Arrastrar eventos y tareas a otro día del mes (como el calendario de Dirección) */
+function agDrag(e,tipo,id){ e.stopPropagation(); S._agDrag={tipo,id}; try{ e.dataTransfer.setData("text/plain",id); e.dataTransfer.effectAllowed="move"; }catch(_){} e.currentTarget.classList.add("dragging"); }
+function agDragEnd(e){ S._agDrag=null; e.currentTarget.classList.remove("dragging"); document.querySelectorAll(".cal .day.drop").forEach(x=>x.classList.remove("drop")); }
+function agOver(e){ if(!S._agDrag) return; e.preventDefault(); try{ e.dataTransfer.dropEffect="move"; }catch(_){} e.currentTarget.classList.add("drop"); }
+async function agDrop(e,fecha){
+  e.preventDefault(); e.currentTarget.classList.remove("drop");
+  const g=S._agDrag; S._agDrag=null; if(!g) return;
+  const tabla=g.tipo==="t"?"tareas":"eventos", campo=g.tipo==="t"?"vence":"fecha";
+  const it=(g.tipo==="t"?S.tareas:S.eventos).find(x=>x.id===g.id); if(!it||it[campo]===fecha) return;
+  const prev=it[campo]; it[campo]=fecha; S.f.calSel=fecha; render();
+  const { error } = await sb.from(tabla).update({[campo]:fecha}).eq("id",g.id);
+  if(error){ it[campo]=prev; render(); toast("No se pudo mover: "+error.message); return; }
+  const d=parseYmd(fecha); toast(`${g.tipo==="t"?"Tarea movida":"Evento movido"} al ${DIA_CORTO[d.getDay()].toLowerCase()} ${d.getDate()}`);
+}
 function agVistaSeg(){ return `<div class="seg"><button class="${S.agVista!=="lista"?"on":""}" onclick="S.agVista='mes';render()">Mes</button><button class="${S.agVista==="lista"?"on":""}" onclick="S.agVista='lista';render()">Lista</button></div>`; }
 function vAgenda(){
   if(S.agVista==="lista") return vAgendaLista();
@@ -601,12 +616,12 @@ function vAgenda(){
     const k=ymd(d), it=by[k]||{e:[],t:[]}, fer=it.e.filter(esFer);
     const evs=it.e.filter(e=>!esFer(e)).sort((a,b)=>String(a.hora||"").localeCompare(String(b.hora||"")));
     const ts=it.t;
-    const list=[...evs.map(evChip), ...ts.map(x=>`<div class="ev gc" style="--tc:${tcol("Tarea")}" title="${esc("Tarea: "+x.titulo)}">${esc(x.titulo)}</div>`)];
-    cells+=`<div class="day ${d.getMonth()!==m?"out":""} ${k===t?"today":""} ${S.f.calSel===k?"sel":""} ${fer.length?"feriado":""}" tabindex="0" onclick="abrirDia('${k}')" onkeydown="if(event.key==='Enter')abrirDia('${k}')"><div class="num">${d.getDate()}</div>${fer.length?`<div class="ev gc" style="--tc:${tcol("Feriado")}" title="Feriado">${esc(fer[0].titulo||"Feriado")}</div>`:""}${list.slice(0,4).join("")}${list.length>4?`<div class="ev more">+${list.length-4} más</div>`:""}</div>`;
+    const list=[...evs.map(evChip), ...ts.map(x=>`<div class="ev gc" style="--tc:${tcol("Tarea")}" title="${esc("Tarea: "+x.titulo)}"${x.vence&&x.estado!=="hecha"?agArr("t",x.id):""}>${esc(x.titulo)}</div>`)];
+    cells+=`<div class="day ${d.getMonth()!==m?"out":""} ${k===t?"today":""} ${S.f.calSel===k?"sel":""} ${fer.length?"feriado":""}" tabindex="0" onclick="abrirDia('${k}')" onkeydown="if(event.key==='Enter')abrirDia('${k}')" ondragover="agOver(event)" ondragleave="this.classList.remove('drop')" ondrop="agDrop(event,'${k}')"><div class="num">${d.getDate()}</div>${fer.length?`<div class="ev gc" style="--tc:${tcol("Feriado")}" title="Feriado">${esc(fer[0].titulo||"Feriado")}</div>`:""}${list.slice(0,4).join("")}${list.length>4?`<div class="ev more">+${list.length-4} más</div>`:""}</div>`;
   }
   const sel=S.f.calSel||t, si=by[sel]||{e:[],t:[]};
   return `
-  <div class="head"><div><div class="eyebrow">Operación</div><h1>Agenda Furor</h1><p>Actividades, reuniones, visitas y feriados. Todo queda registrado para revisar después.</p></div>
+  <div class="head"><div><div class="eyebrow">Operación</div><h1>Agenda Furor</h1></div>
     <div class="acts"><button class="btn" onclick="calMove(-1)" aria-label="Mes anterior">‹</button><h2 style="min-width:150px;text-align:center;text-transform:capitalize">${MESES[m]} ${y}</h2><button class="btn" onclick="calMove(1)" aria-label="Mes siguiente">›</button><button class="btn" onclick="calToday()">Hoy</button><button class="btn" onclick="toggleFeriado('${sel}')">${(by[sel]||{e:[]}).e.some(esFer)?"Quitar feriado":"Marcar feriado"}</button><button class="btn pri" onclick="formEvento(null,'${sel}')">${icon("plus")}Agendar</button></div></div>
   <div class="toolbar">${agVistaSeg()}
     <div class="legend">${Object.keys(TIPO_COL).map(t=>`<span><span class="sede-dot" style="background:${tcol(t)}"></span>${t}</span>`).join("")}</div></div>
