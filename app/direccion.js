@@ -380,10 +380,10 @@ function vCobros(){
     ${sinGen?`<button class="btn" onclick="DIR.generar()">${icon("plus")}Generar ${sinGen} cobro${sinGen>1?"s":""} pendiente${sinGen>1?"s":""}</button>`:""}
     <button class="btn pri" onclick="DIR.formCobro()">${icon("plus")}Registrar cobro</button></div>
   <div class="kpis k2" style="margin-bottom:14px"><div class="kpi"><div class="v" style="color:var(--ok)">${money(t.cobrado)}</div><div class="l">Cobrado</div></div><div class="kpi"><div class="v">${list.filter(c=>c.estado!=="Pendiente").length} / ${list.length}</div><div class="l">Pagos realizados</div></div></div>
-  <div class="table-wrap"><table class="rtable"><thead><tr><th>Fecha</th><th>Cliente</th><th>Monto</th><th>Estado</th><th>Observaciones</th><th></th></tr></thead><tbody>
+  <div class="table-wrap"><table class="rtable rt-cob"><thead><tr><th>Fecha</th><th>Cliente</th><th>Monto</th><th>Estado</th><th>Observaciones</th><th></th></tr></thead><tbody>
   ${list.map(c=>{ const cu=cuenta(c.cuenta_id); const late=c.estado==="Pendiente"&&c.fecha<today(); return `<tr>
     <td class="rt-fecha">${fmtDate(c.fecha)}</td><td class="rt-cli"><b>${esc(cu?cu.negocio:c.titular)}</b><div class="s">${esc(c.titular||cu?.titular||"")}${cu&&incluyeTxt(cu)?" · "+esc(incluyeTxt(cu)):""}</div></td><td class="num" data-l="Monto">${inlMonto("fin_cobros",c.id,"monto",c.monto)}</td>
-    <td data-l="Estado" class="rt-full">${segEstado(c.id,c.estado,late)}</td><td class="rt-full"><input class="inl obs" type="text" maxlength="60" aria-label="Observaciones" value="${esc(c.obs||"")}" onkeydown="if(event.key==='Enter')this.blur()" onchange="DIR.campo('fin_cobros','${c.id}','obs',this.value.trim())"></td>
+    <td data-l="Estado" class="rt-full rt-est">${segEstado(c.id,c.estado,late)}</td><td class="rt-full rt-obs"><input class="inl obs" type="text" maxlength="60" aria-label="Observaciones" placeholder="Observación" value="${esc(c.obs||"")}" onkeydown="if(event.key==='Enter')this.blur()" onchange="DIR.campo('fin_cobros','${c.id}','obs',this.value.trim())"></td>
     <td class="acts-td"><button class="btn sm rec-btn" onclick="DIR.recibo('${c.id}')" title="Generar recibo">${icon("file")}Recibo</button><button class="btn sm ghost ic" onclick="DIR.formCobro('${c.id}')" title="Más opciones" aria-label="Editar">${icon("edit")}</button></td></tr>`; }).join("")
    || `<tr><td colspan="6">${emptyMsg("Sin cobros registrados en este mes.","file")}</td></tr>`}
   </tbody></table></div>`;

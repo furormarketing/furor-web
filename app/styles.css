@@ -1954,3 +1954,20 @@ body.ag-mov{user-select:none;-webkit-user-select:none}
 .amc-h .ad-st{font-size:12px}
 .amk-camps .ad-add{align-self:flex-start}
 .amk-camps .amc-m{gap:5px}.amk-camps .amc-m div{padding:6px}.amk-camps .amc-m b{font-size:12.5px}
+/* Cobros en el celular: monto y estado en una línea, observación y recibo en otra */
+@media (max-width:900px){
+  table.rtable.rt-cob tr{grid-template-columns:118px minmax(0,1fr) auto;gap:8px;padding:12px 12px 10px}
+  table.rtable.rt-cob td.rt-cli{grid-column:1/-1;padding-right:70px}
+  table.rtable.rt-cob td.rt-cli b{font-size:15.5px}
+  table.rtable.rt-cob td[data-l]::before{display:none}
+  table.rtable.rt-cob td.num{grid-column:1}
+  table.rtable.rt-cob td.rt-est{grid-column:2/-1}
+  table.rtable.rt-cob td.rt-est .estsel{display:flex;width:100%;height:40px}
+  table.rtable.rt-cob td.rt-est .estsel button{flex:1;padding:6px 2px;font-size:13px}
+  table.rtable.rt-cob .inl-m{display:flex;align-items:center;gap:4px;height:40px}
+  table.rtable.rt-cob .inl.num{font-size:15px;font-weight:700;height:40px;padding:6px 8px}
+  table.rtable.rt-cob td.rt-obs{grid-column:1/3}
+  table.rtable.rt-cob .inl.obs{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;height:38px;font-size:14px;padding:6px 10px}
+  table.rtable.rt-cob td.acts-td{grid-column:3/-1!important;display:flex;gap:4px;align-items:center;justify-content:flex-end}
+  table.rtable.rt-cob td.acts-td .rec-btn{padding:6px 10px}
+}
