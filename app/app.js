@@ -2490,13 +2490,18 @@ function armarMsg(){
   const plats=[...new Set(camps.map(k=>k.plataforma))];
   const tit = plats.length===1 ? (plats[0]==="Google"?"REPORTE GOOGLE ADS":"REPORTE META ADS") : "REPORTE ADS";
   const dias=Math.max(1,diasEntre(r.desde,r.hasta));
-  const tot={}; let inv=0;
-  camps.forEach(k=>{ const vv=r.vals[k.id]||{}; (MET_ADS[k.objetivo]||[]).forEach(([m])=>{ if(vv[m]!==""&&vv[m]!=null) tot[m]=(tot[m]||0)+Number(vv[m]); }); inv+=Number(vv.inv)||0; });
+  const COSTO={prospectos:"COSTO X MENSAJE",ventas:"COSTO X VENTA",seguidores:"COSTO X SEGUIDOR",visitas:"COSTO X VISITA",resultado:"COSTO X RESULTADO"};
   const orden=["prospectos","ventas","seguidores","visitas","alcance","resultado"];
-  const lineas=[`${dias} DÍA${dias===1?"":"S"}`, ...orden.filter(m=>tot[m]!=null).map(m=>`${Number(tot[m]).toLocaleString("es-AR")} ${MET_TXT[m]}`)];
-  if(inv) lineas.push(`${pesos(inv)} INVERSIÓN X DÍA`);
+  const tot={}, invM={}; let inv=0;
+  camps.forEach(k=>{ const vv=r.vals[k.id]||{}, i=Number(vv.inv)||0; (MET_ADS[k.objetivo]||[]).forEach(([m])=>{ if(vv[m]!==""&&vv[m]!=null){ tot[m]=(tot[m]||0)+Number(vv[m]); invM[m]=(invM[m]||0)+i; } }); inv+=i; });
+  const mets=orden.filter(m=>tot[m]!=null);
+  const lineas=[`PERÍODO: ${dias} DÍA${dias===1?"":"S"}`, `CAMPAÑA${camps.length===1?"":"S"}: ${camps.length}`];
+  mets.forEach(m=>lineas.push(`${MET_TXT[m]}: ${Number(tot[m]).toLocaleString("es-AR")}`));
+  const princ=mets.find(m=>COSTO[m]&&tot[m]>0);
+  if(princ&&invM[princ]) lineas.push(`${COSTO[princ]}: ${pesos(Math.max(1,Math.round(invM[princ]*dias/tot[princ]/10)*10))} PESOS APROX`);
+  if(inv) lineas.push(`INVERSIÓN X DÍA: ${pesos(inv)} PESOS`);
   const textos=[...new Set(camps.map(k=>(k.texto_objetivo||"").trim()).filter(Boolean))];
-  return `${tit} | Adjunto reporte parcial de cómo van las campañas en el período desde ${fmtLargo(r.desde)} - ${fmtLargo(r.hasta)}.\n\n${lineas.join("\n")}${textos.length?"\n\n"+textos.map(x=>"*"+x).join("\n\n"):""}`;
+  return `${tit} | Adjunto reporte de cómo van las campañas en el período del ${fmtDate(r.desde)} al ${fmtDate(r.hasta)}.\n\n${lineas.join("\n")}${textos.length?"\n\n"+textos.join("\n\n"):""}`;
 }
 function textoReporte(){ const t=document.getElementById("rMsg"); return t?t.value:armarMsg(); }
 async function copiarReporte(){ try{ await navigator.clipboard.writeText(textoReporte()); toast("Mensaje copiado"); }catch(_){ toast("No se pudo copiar"); } }
