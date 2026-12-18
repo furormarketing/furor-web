@@ -2270,7 +2270,7 @@ function vAds(){
     .sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const seg=`<div class="seg ads-fil"><button class="${fil==="activas"?"on":""}" onclick="S.adsFil='activas';render()">Activas</button><button class="${fil==="poco"?"on":""}" onclick="S.adsFil='poco';render()">Por agotarse${pocos.length?` (${pocos.length})`:""}</button><button class="${fil==="todos"?"on":""}" onclick="S.adsFil='todos';render()">Todas</button></div>`;
   return `<div class="ads-top"><h1>Ads clientes</h1>${seg}${S.mobile?"":`<button class="btn sm ghost ads-nueva" onclick="formCampAds()">${icon("plus")}Nueva campaña</button>`}</div>
-  ${cids.length?(S.mobile||innerWidth<=1100?`<div class="atiles">${cids.map(adsTile).join("")}</div>`:adsTabla(cids,fil)):`<div class="card">${emptyMsg(fil==="poco"?"Ningún cliente está por quedarse sin saldo.":fil==="todos"?"Todavía no hay campañas cargadas.":"No hay campañas activas. Tocá “Nueva campaña” para cargar la primera.","mega")}</div>`}`;
+  ${cids.length?(S.mobile||innerWidth<=1100?adsMovil(cids,fil):adsTabla(cids,fil)):`<div class="card">${emptyMsg(fil==="poco"?"Ningún cliente está por quedarse sin saldo.":fil==="todos"?"Todavía no hay campañas cargadas.":"No hay campañas activas. Tocá “Nueva campaña” para cargar la primera.","mega")}</div>`}`;
 }
 
 /* ---------- Ads clientes · tabla estilo Administrador de anuncios ---------- */
@@ -2338,6 +2338,39 @@ function adsTabla(cids,fil){
     </tbody><tfoot><tr><td></td><td>${tab==="cli"?cids.length+" cliente"+(cids.length===1?"":"s"):camps.length+" campaña"+(camps.length===1?"":"s")}</td><td class="num">${res?res.toLocaleString("es-AR"):"—"}<small>resultados</small></td><td></td><td class="num">${res>0&&cr>0?pesos(Math.round(cr/res)):"—"}<small>promedio</small></td><td class="num">${pesos(invDiaTot(cids))}<small>por día</small></td><td class="num">${pesos(gas)}</td><td></td><td></td></tr></tfoot></table></div>
     <p class="ad-nota s">Resultados y costo por resultado salen de los reportes que guardás. Gastado es el estimado de la app (inversión por día × días activa).</p>
   </div>`;
+}
+/* Celular: misma lógica que la tabla, en tarjetas por cliente desplegables */
+function adsMovCamp(k,conCli){
+  const c=cli(k.cliente_id), p=plataCli(k.cliente_id), r=campRes(k), on=k.estado==="Activa";
+  return `<div class="amc">
+    <div class="amc-h"><button type="button" class="ad-sw ${on?"on":""}" role="switch" aria-checked="${on}" onclick="setCampAds('${k.id}','estado','${on?"Pausada":"Activa"}')" aria-label="${on?"Pausar":"Activar"} campaña" ${k.estado==="Terminada"?"disabled":""}></button>
+      <button type="button" class="amc-n" onclick="formCampAds('${k.id}')"><b>${esc(k.nombre||k.objetivo||"Campaña")}</b><small>${conCli&&c?esc(c.nombre)+" · ":""}${esc([k.plataforma,k.objetivo].filter(Boolean).join(" · "))}</small></button>
+      ${adsEntrega(k,p)}</div>
+    <div class="amc-m"><div><small>Resultados</small><b>${r.res!=null?Number(r.res).toLocaleString("es-AR"):"—"}</b></div><div><small>Costo c/u</small><b>${r.cpr!=null?pesos(Math.round(r.cpr)):"—"}</b></div><div><small>Por día</small><b>${pesos(k.inversion_diaria)}</b></div><div><small>Gastado</small><b>${pesos(consumoCamp(k))}</b></div></div>
+  </div>`;
+}
+function adsMovCli(c){
+  const camps=campsDe(c.id), open=!!S.adsOpen[c.id], p=plataCli(c.id), act=camps.filter(k=>k.estado==="Activa"), sal=saldosDe(c.id);
+  let res=0,gasto=0,hay=false; camps.forEach(k=>{ const r=campRes(k); if(r.res!=null){ hay=true; res+=r.res; if(r.cpr!=null) gasto+=r.cpr*r.res; } });
+  const ult=repsDe(c.id)[0], gast=camps.reduce((a,k)=>a+consumoCamp(k),0), sinSal=p.porDia>0&&p.queda<=0;
+  const q=Math.max(0,p.queda), pc=p.cargado>0?Math.min(100,q/p.cargado*100):0, cl=sinSal?"b":p.poco?"w":"";
+  return `<section class="amk ${open?"open":""} ${p.poco||sinSal?"alerta":""}">
+    <div class="amk-h"><button type="button" class="amk-t" onclick="S.adsOpen['${c.id}']=!S.adsOpen['${c.id}'];render()" aria-expanded="${open}">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b>${esc(c.nombre)}</b><small>${camps.length} campaña${camps.length===1?"":"s"}${ult?` · último reporte ${fmtDate(ult.hasta)}`:""}</small></span></button>
+      ${sinSal?`<span class="ad-st bad"><i></i>Sin saldo</span>`:act.length?`<span class="ad-st ok"><i></i>${act.length} activa${act.length===1?"":"s"}</span>`:`<span class="ad-st"><i></i>Sin activas</span>`}</div>
+    <div class="amc-m"><div><small>Resultados</small><b>${hay?res.toLocaleString("es-AR"):"—"}</b></div><div><small>Costo prom.</small><b>${hay&&res>0&&gasto>0?pesos(Math.round(gasto/res)):"—"}</b></div><div><small>Por día</small><b>${p.porDia?pesos(p.porDia):"—"}</b></div><div><small>Gastado</small><b>${pesos(gast)}</b></div></div>
+    <div class="amk-sal"><div><small>Saldo del cliente</small><b>${sal.length||p.consumido>0?pesos(q):"Sin carga"}</b>${p.porDia>0&&(sal.length||p.consumido>0)?`<span class="${cl?"bad":""}">${p.queda>0?(p.dias===0?"se termina hoy":p.dias+" día"+(p.dias===1?"":"s")):"sin saldo"}</span>`:""}</div>${sal.length||p.consumido>0?`<div class="ad-bar"><i class="${cl}" style="width:${Math.max(pc,q>0?3:0)}%"></i></div>`:""}</div>
+    <div class="amk-acts"><button class="btn sm" onclick="abrirReporte('${c.id}')" ${camps.length?"":"disabled"}>${icon("send")}Reporte</button><button class="btn sm ghost" onclick="formSaldoAds('${c.id}')">${icon("plus")}Inversión</button></div>
+    ${open?`<div class="amk-camps">${camps.map(k=>adsMovCamp(k,false)).join("")}<button type="button" class="ad-add" onclick="formCampAds(null,'${c.id}')">${icon("plus")}Agregar campaña</button></div>`:""}
+  </section>`;
+}
+function adsMovil(cids,fil){
+  const tab=S.adsTab||"cli", ids=new Set(cids.map(c=>c.id));
+  const camps=S.ads_campanas.filter(k=>ids.has(k.cliente_id)&&(fil!=="activas"||k.estado==="Activa"))
+    .sort((a,b)=>(a.estado!=="Activa")-(b.estado!=="Activa")||String(cli(a.cliente_id)?.nombre).localeCompare(String(cli(b.cliente_id)?.nombre)));
+  return `<div class="ad-tabs am-tabs"><button class="${tab==="cli"?"on":""}" onclick="S.adsTab='cli';render()">${icon("users")}Clientes <span>${cids.length}</span></button><button class="${tab==="camp"?"on":""}" onclick="S.adsTab='camp';render()">${icon("mega")}Campañas <span>${camps.length}</span></button></div>
+    <div class="am-list">${tab==="cli"?cids.map(adsMovCli).join(""):(camps.map(k=>adsMovCamp(k,true)).join("")||`<div class="card s">No hay campañas.</div>`)}</div>`;
 }
 const invDiaTot = cids => cids.reduce((a,c)=>a+invDiaActiva(c.id),0);
 function adsCampRow(k){
