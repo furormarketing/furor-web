@@ -1,0 +1,13 @@
+{
+  "name": "furor-web",
+  "private": true,
+  "type": "module",
+  "description": "Landing de Furor Marketing. El sitio es estático: este package.json solo sirve para optimizar imágenes.",
+  "scripts": {
+    "images": "node tools/optimize-images.mjs",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.0"
+  }
+}

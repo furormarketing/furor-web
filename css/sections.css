@@ -1,0 +1,234 @@
+/* =============================================================================
+   FUROR · SECCIONES
+   Cada bloque está separado y comentado por sección.
+   ========================================================================== */
+
+/* =============================================================================
+   HERO
+   ========================================================================== */
+.hero {
+  position: relative;
+  padding-top: calc(var(--nav-h) + 10px + clamp(40px, 5vw, 72px));
+  padding-bottom: clamp(56px, 8vw, 120px);
+}
+.hero__top { position: relative; }
+
+.hero__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Titular: línea sans + línea de acento serif itálica verde */
+.hero__title {
+  margin-top: clamp(1.25rem, 2.4vw, 1.75rem);
+  max-width: 15.5em;
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: var(--tracking-tight);
+}
+.hero__line { display: block; }
+.hero__line--accent {
+  margin-top: .06em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.14em;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--green-700);
+  white-space: nowrap;
+}
+@media (max-width: 479px) {
+  .hero__line--accent { font-size: 1.02em; }
+}
+/* Palabras partidas para la animación (máscara + blur) */
+.word { display: inline-block; white-space: nowrap; }
+.word__inner { display: inline-block; will-change: transform, filter, opacity; }
+
+.hero__sub {
+  margin-top: clamp(1.25rem, 2.2vw, 1.75rem);
+  max-width: 54ch;
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.hero__ctas {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: .75rem;
+  width: 100%;
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+.hero__ctas .btn { justify-content: space-between; }
+
+/* Chips: en mobile, fila debajo del texto (sin curva) */
+.hero__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+  margin-top: 1.5rem;
+}
+.hero__chip { display: block; }
+/* En celulares chicos: solo el ícono (el nombre queda para lectores de pantalla) */
+@media (max-width: 559px) {
+  .hero__chips { gap: .45rem; }
+  .hero__chips .chip { padding: .3rem; }
+  .hero__chips .chip__icon { width: 34px; height: 34px; padding: 8px; }
+  .hero__chips .chip__label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+.hero__orbit { display: none; }
+
+@media (min-width: 560px) {
+  .hero__ctas { flex-direction: row; justify-content: center; width: auto; }
+  .hero__ctas .btn { justify-content: center; }
+}
+
+/* Tablet / desktop: curva fina + chips flotando sobre ella */
+@media (min-width: 768px) {
+  .hero__top { padding-bottom: clamp(32px, 4vw, 56px); }
+
+  .hero__orbit {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    left: clamp(8px, 2.5vw, 40px);
+    right: clamp(8px, 2.5vw, 40px);
+    top: clamp(-72px, -4vw, -40px);
+    bottom: -80px;
+    pointer-events: none;
+  }
+  .hero__curve { width: 100%; height: 100%; overflow: visible; }
+  .hero__curve path {
+    fill: none;
+    stroke: var(--green-300);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .hero__chips {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    margin: 0;
+    display: block;
+    pointer-events: none;
+  }
+  .hero__chip {
+    position: absolute;
+    left: 0; top: 0;
+    pointer-events: auto;
+    /* JS coloca cada chip sobre la curva con --x / --y */
+    transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%));
+  }
+  .hero__chip .chip { will-change: transform; }
+}
+
+/* Foto grande del hero */
+.hero__media-wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 1760px;
+  margin: clamp(40px, 6vw, 80px) auto 0;
+  padding-inline: 12px;
+}
+@media (min-width: 768px) {
+  .hero__media-wrap { margin-top: 0; padding-inline: 20px; }
+}
+.hero__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background:
+    radial-gradient(80% 60% at 30% 20%, rgba(143, 193, 164, .35), transparent 70%),
+    var(--green-800);
+  transform-origin: 50% 0%;
+  box-shadow: var(--shadow-lg);
+}
+@media (min-width: 560px) { .hero__media { aspect-ratio: 4 / 3; } }
+@media (min-width: 900px) { .hero__media { aspect-ratio: 16 / 9; } }
+
+.hero__media picture {
+  position: absolute;
+  inset: -6% 0;
+  will-change: transform;
+}
+.hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+/* Velo suave para que el botón glass siempre se lea */
+.hero__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 35, 26, 0) 45%, rgba(11, 35, 26, .35) 100%);
+  pointer-events: none;
+}
+.hero__media .glass-btn {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: clamp(20px, 5%, 44px);
+  translate: -50% 0;
+}
+@media (min-width: 900px) {
+  .hero__media .glass-btn { top: 50%; bottom: auto; translate: -50% -50%; }
+  .hero__media::after { background: rgba(11, 35, 26, .08); }
+}
+
+/* =============================================================================
+   MARCADORES DE FASES SIGUIENTES (temporales)
+   ========================================================================== */
+.stub {
+  min-height: 70vh;
+  display: grid;
+  align-items: center;
+  padding-block: var(--section-y);
+  border-top: 1px solid var(--line);
+}
+.stub h2 { font-size: var(--fs-h2); color: var(--muted); }
+.stub__tag {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: .3rem .8rem;
+  border: 1px dashed rgba(14, 19, 17, .25);
+  border-radius: var(--r-pill);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* =============================================================================
+   ESTADO INICIAL DE LAS ANIMACIONES
+   Solo con JS y sin "reducir movimiento": así nada queda oculto si algo falla.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero [data-hero-badge],
+  .js .hero__ctas,
+  .js .hero__chip,
+  .js .hero__title { opacity: 0; }
+  .js .hero__curve path { opacity: 0; }
+  .js .hero__media { clip-path: inset(100% 0 0 0 round var(--r-card)); }
+
+  /* El subtítulo entra solo con CSS (no espera al JS): pinta antes = mejor LCP */
+  .hero__sub { animation: rise-blur .9s var(--ease-out) .5s both; }
+}
+@keyframes rise-blur {
+  from { opacity: 0; transform: translateY(24px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}

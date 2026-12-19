@@ -1,15 +1,46 @@
-# Furor Marketing — sitio web
+# Furor Marketing · Landing v2 ("portal del cliente")
 
-Home de furormarketing.com: un solo `index.html` con CSS y JS embebidos, sin frameworks.
-El logo, las fotos y los íconos de WhatsApp/Instagram van dentro del mismo archivo, así que no hace falta subir imágenes aparte.
+La página que se manda junto con la propuesta de honorarios. Es un sitio estático (HTML + CSS + JS sin frameworks), compatible con GitHub Pages.
 
-## Secciones
-Hero (FUROR MARKETING + grilla de herramientas) · Cuenta regresiva de cupos · Servicios · Proceso · Sedes (mapa 3D del NOA) · Preguntas frecuentes · Pie de página con CTA. Botón flotante de WhatsApp en toda la página.
+> La landing anterior (un único `index.html`) sigue publicada en `main`. Esta versión vive en su propia rama hasta que se apruebe. La app interna de `/app` no se tocó.
 
-## Datos que se editan seguido
-- **WhatsApp:** buscá `wa.me/549` (Tucumán 3814953316, Salta 3872260178, Santiago del Estero 3858523537).
-- **Cuenta regresiva:** en el `<script>`, `CICLO_DIAS` (duración del ciclo) y `CUPOS` (`null` = no se muestra).
-- **Preguntas frecuentes:** buscá `faq__pregunta`.
+## Estructura
 
-## Publicación
-Cada cambio que se sube a la rama `main` se publica solo en GitHub Pages en 1–2 minutos.
+```
+index.html            Maquetado (las secciones, en orden)
+css/base.css          Tokens (colores, tipografías, radios, sombras), reset y lienzo
+css/components.css    Botones, badge, chips, navbar, menú mobile, modal, cursor
+css/sections.css      Estilos por sección (hero, etc.)
+js/content.js         ← TODO EL CONTENIDO EDITABLE (textos, números, sedes, cupos…)
+js/main.js            Arranque
+js/modules/           render (content.js → HTML), motion (Lenis + ScrollTrigger),
+                      nav, hero, ui (cursor + modal)
+js/vendor/            GSAP, ScrollTrigger y Lenis (copias locales)
+assets/logo/          Logo original de Furor (no se modifica)
+assets/fonts/         Montserrat y Instrument Serif Italic (copias locales)
+assets/img/           Imágenes optimizadas (las genera `npm run images`)
+assets/src/           Originales de las fotos (entrada del optimizador)
+assets/IMAGE_PROMPTS.md  Prompts listos para generar cada imagen
+tools/optimize-images.mjs
+```
+
+## Cambiar contenido
+Abrí `js/content.js`. Cada bloque está comentado. Los números de WhatsApp van sin 0 ni 15; el `+54 9` y el mensaje precargado los arma la web.
+
+## Cambiar una foto
+1. Guardá la foto original en `assets/src/` con el nombre de destino (ver `assets/IMAGE_PROMPTS.md`, por ejemplo `hero.jpg`).
+2. `npm install` (una sola vez) y `npm run images`.
+
+## Ver en local
+```bash
+python3 -m http.server 8080
+```
+y abrí http://localhost:8080
+
+## Fases
+1. ✅ Setup, tokens, tipografías, `content.js`, navbar y hero con animaciones
+2. Marquee, números, servicios
+3. Sistema Furor, trabajos
+4. Sedes, detrás de escena, testimonios
+5. Para quién es, FAQ, cupos, CTA final, footer, botón flotante
+6. Pulido, responsive, performance, accesibilidad, imagen OG y deploy
