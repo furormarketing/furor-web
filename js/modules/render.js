@@ -21,7 +21,8 @@ export function render() {
   // Textos simples
   document.querySelectorAll('[data-c]').forEach((el) => {
     const v = get(el.dataset.c);
-    if (typeof v === 'string') el.textContent = v;
+    // Solo si cambia: reescribir el mismo texto crea nodos nuevos y retrasa el LCP
+    if (typeof v === 'string' && el.textContent.trim() !== v) el.textContent = v;
   });
   document.querySelectorAll('[data-c-alt]').forEach((el) => {
     const v = get(el.dataset.cAlt);
@@ -31,9 +32,13 @@ export function render() {
   // Línea de acento del titular (con el cuadradito del ícono intercalado)
   const accent = document.querySelector('[data-hero-accent]');
   if (accent && Array.isArray(content.hero.acento)) {
-    accent.innerHTML = content.hero.acento
-      .map((p) => (typeof p === 'string' ? esc(p) : `<span class="icon-tile">${icon(p.icono)}</span>`))
-      .join(' '); // el ícono es decorativo (aria-hidden): se lee "mensajes & ventas"
+    const html = content.hero.acento
+      .map((p) => (typeof p === 'string' ? esc(p) : `<span class="icon-tile" aria-hidden="true">${icon(p.icono)}</span>`))
+      .join(' '); // el ícono es decorativo: se lee "mensajes & ventas"
+    // Si el HTML ya trae el mismo texto (caso normal), no se toca: mejor LCP
+    const norm = (t) => t.replace(/\s+/g, ' ').trim();
+    const wanted = content.hero.acento.filter((p) => typeof p === 'string').join(' ');
+    if (norm(accent.textContent) !== norm(wanted)) accent.innerHTML = html;
   }
 
   // Links de la navbar (desktop) y del menú mobile

@@ -32,6 +32,7 @@ assets/IMAGE_PROMPTS.md  Prompts listos para generar cada imagen
 tools/optimize-images.mjs   npm run images
 tools/build-icons.mjs       npm run icons (sprite de íconos dentro de index.html)
 tools/build-map.mjs         npm run map (trazos del mapa de sedes; datos en tools/data/)
+tools/build-og.mjs          npm run og (imagen para compartir assets/img/og.jpg desde tools/og/og.html)
 ```
 
 ## Cambiar contenido
@@ -48,7 +49,7 @@ En `js/content.js` → `trabajos.items`: completá `cliente`, `descripcion`, `ar
 
 ## Preguntas frecuentes y cupos
 - **FAQ:** `content.js` → `faq.items`. Completá `respuesta` y poné `pendiente: false`.
-- **Cupos:** `content.js` → `cupos`. Poné los números reales (`disponibles`, `total`) y `pendiente: false`. Si `disponibles` es 0, se muestra "Lista de espera". `mes: 'auto'` usa el mes actual.
+- **Cupos:** `content.js` → `cupos`. Poné los números reales (`disponibles`, `total`) y `pendiente: false`. Si `disponibles` es 0, se muestra "Lista de espera". `mes: 'auto'` y `anio: 'auto'` usan el mes y el año en curso (en enero de 2027 dice "Cupos · Enero 2027" solo). El © del footer y los "años trabajando" también se actualizan solos.
 
 ## Cambiar una foto
 1. Guardá la foto original en `assets/src/` con el nombre de destino (ver `assets/IMAGE_PROMPTS.md`, por ejemplo `hero.jpg`).
@@ -66,7 +67,15 @@ y abrí http://localhost:8080
 3. ✅ Sistema Furor, trabajos
 4. ✅ Sedes (mapa interactivo + Córdoba próximamente), detrás de escena, testimonios
 5. ✅ Para quién es, FAQ, cupos, CTA final, footer, botón flotante
-6. Pulido, responsive, performance, accesibilidad, imagen OG y deploy
+6. ✅ Pulido, responsive, performance, accesibilidad, imagen OG y deploy
+
+## Imagen para compartir y dominio
+- La imagen que aparece al mandar el link por WhatsApp es `assets/img/og.jpg`. Para cambiar el texto, editá `tools/og/og.html` y corré `npm run og`.
+- Las URLs absolutas (canonical, `og:url`, `og:image`, JSON-LD) apuntan a `https://furormarketing.github.io/furor-web/`. Si se conecta un dominio propio, cambialas en el `<head>` de `index.html`.
+
+## Rendimiento (Lighthouse mobile, fase 6)
+Performance 98 · Accesibilidad 100 · Buenas prácticas 100 · SEO 100 · LCP 1,1 s · CLS 0,009.
+El titular del hero entra con CSS (no espera al JS) porque es el elemento LCP.
 
 ## Créditos
 - Mapa de sedes: provincias de [Natural Earth](https://www.naturalearthdata.com/) (dominio público).

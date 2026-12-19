@@ -395,7 +395,8 @@ export const faq = {
    Nada de contadores falsos: poné los números reales.
    ------------------------------------------------------------------------ */
 export const cupos = {
-  mes: 'auto',
+  mes: 'auto',   // 'auto' = mes actual, o escribí uno: 'Enero'
+  anio: 'auto',  // 'auto' = año en curso, o fijo: 2027
   disponibles: 0,
   total: 0,
   pendiente: true,

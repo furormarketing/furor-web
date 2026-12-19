@@ -1,9 +1,8 @@
 /* =============================================================================
    HERO · entrada animada, curva con chips flotantes y efectos de scroll
-   Orden de entrada: badge → titular palabra por palabra → subtítulo → CTAs →
+   Orden de entrada: badge → titular (CSS, por líneas) → subtítulo → CTAs →
    curva que se dibuja + chips → foto que sube con clip-path.
    ========================================================================== */
-import { splitWords } from './render.js';
 import { reduceMotion } from './motion.js';
 
 const { gsap, ScrollTrigger } = window;
@@ -21,7 +20,6 @@ export function initHero() {
   const q = (s) => hero.querySelector(s);
   const qa = (s) => [...hero.querySelectorAll(s)];
   const badge = q('[data-hero-badge]');
-  const title = q('.hero__title');
   const sub = q('.hero__sub');
   const ctas = q('.hero__ctas');
   const chips = qa('.hero__chip');
@@ -61,14 +59,12 @@ export function initHero() {
   /* -------- Sin movimiento: todo visible y listo -------- */
   if (reduceMotion) {
     document.documentElement.classList.add('anim-ready');
-    gsap.set([badge, title, ctas, chips, curve], { clearProps: 'opacity' });
+    gsap.set([badge, ctas, chips, curve], { clearProps: 'opacity' });
     gsap.set(media, { clipPath: 'none' });
     return;
   }
 
   /* -------- Entrada -------- */
-  const words = [...title.querySelectorAll('.hero__line')].flatMap(splitWords);
-  gsap.set(title, { opacity: 1 });
   curve.setAttribute('pathLength', '1');
   gsap.set(curve, { strokeDasharray: 1, strokeDashoffset: 1, opacity: 1 });
 
@@ -76,11 +72,7 @@ export function initHero() {
   document.documentElement.classList.add('anim-ready');
 
   tl.fromTo(badge, { y: 16, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.9 })
-    .fromTo(words,
-      { yPercent: 60, opacity: 0, filter: 'blur(10px)' },
-      { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 1.1, stagger: 0.055 },
-      0.15)
-    // (el subtítulo entra con CSS, ver sections.css: así pinta antes y mejora el LCP)
+    // (titular y subtítulo entran con CSS, ver sections.css: pintan antes = mejor LCP)
     .fromTo(ctas, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 }, 0.7)
     .addLabel('orbit', '-=0.6')
     .to(curve, { strokeDashoffset: 0, duration: 1.8, ease: 'power3.inOut' }, 'orbit')

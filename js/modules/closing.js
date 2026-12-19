@@ -82,6 +82,8 @@ function renderSlots() {
   const box = document.querySelector('[data-slots]');
   if (!box) return;
   const mes = monthName(cupos.mes);
+  // Año visible ('auto' = año en curso), para que nunca quede una fecha vieja
+  const anio = !cupos.anio || cupos.anio === 'auto' ? new Date().getFullYear() : cupos.anio;
   const total = Number(cupos.total) || 0;
   const libres = Math.max(0, Math.min(Number(cupos.disponibles) || 0, total));
   const pend = cupos.pendiente || total === 0;
@@ -105,7 +107,7 @@ function renderSlots() {
   box.className = `slots__card${espera ? ' is-wait' : ''}${pend ? ' is-pending' : ''}`;
   box.innerHTML = `
     <div class="slots__info">
-      <p class="slots__kicker">${icon('clock')}Cupos de ${esc(mes)}</p>
+      <p class="slots__kicker">${icon('clock')}Cupos · ${esc(mes)} ${anio}</p>
       <h2 class="slots__title" id="cupos-title">${espera ? 'Lista de espera' : `Cupos de <span class="accent">${esc(mes)}</span>`}</h2>
       <p class="slots__text">${esc(espera ? cupos.textoEspera : cupos.texto)}</p>
     </div>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Plantilla de la imagen para compartir (Open Graph, 1200×630).
+     Se renderiza con `npm run og` → assets/img/og.jpg
+     El logo se usa tal cual (solo escalado), sin recortes ni cambios de color. -->
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Montserrat'; font-weight: 400 700; src: url('../../assets/fonts/montserrat-latin-var.woff2') format('woff2'); }
+  @font-face { font-family: 'Instrument Serif'; font-style: italic; src: url('../../assets/fonts/instrument-serif-italic-latin.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    position: relative; overflow: hidden;
+    display: grid; grid-template-columns: 300px 1fr; gap: 72px; align-items: center;
+    padding: 0 88px;
+    background: radial-gradient(900px 520px at 85% 110%, #1B4D3E 0%, transparent 70%), #0B231A;
+    color: #F4F3EE; font-family: 'Montserrat', sans-serif;
+  }
+  /* Curva de marca, igual que en el hero */
+  svg.curve { position: absolute; inset: auto -40px -120px -40px; width: 1280px; height: 420px; opacity: .35; }
+  .logo { width: 300px; height: 300px; display: block; box-shadow: 0 30px 80px rgba(0,0,0,.35); position: relative; }
+  .copy { position: relative; }
+  .kicker { font-size: 18px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8FC1A4; margin-bottom: 22px; }
+  h1 { font-size: 58px; line-height: 1.04; font-weight: 700; letter-spacing: -.02em; }
+  h1 em { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 1.12em; color: #8FC1A4; letter-spacing: 0; }
+  .sedes { margin-top: 30px; font-size: 20px; font-weight: 500; color: #E6F0EA; opacity: .85; }
+  .sedes b { color: #8FC1A4; font-weight: 600; }
+</style>
+</head>
+<body>
+  <svg class="curve" viewBox="0 0 1280 420" fill="none"><path d="M0 380 C 320 380, 420 80, 700 120 S 1100 300, 1280 40" stroke="#2E7D5B" stroke-width="2"/></svg>
+  <img class="logo" src="../../assets/logo/logo-furor.png" alt="">
+  <div class="copy">
+    <p class="kicker">Meta Ads · WhatsApp · Contenido · Web</p>
+    <h1>La agencia que convierte tu publicidad en <em>mensajes &amp; ventas</em></h1>
+    <p class="sedes">Tucumán · Salta · Santiago del Estero · <b>pronto Córdoba</b></p>
+  </div>
+</body>
+</html>

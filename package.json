@@ -7,7 +7,8 @@
     "images": "node tools/optimize-images.mjs",
     "serve": "python3 -m http.server 8080",
     "icons": "node tools/build-icons.mjs",
-    "map": "node tools/build-map.mjs"
+    "map": "node tools/build-map.mjs",
+    "og": "node tools/build-og.mjs"
   },
   "devDependencies": {
     "lucide-static": "^1.94.0",

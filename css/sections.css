@@ -1853,8 +1853,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .js .hero [data-hero-badge],
   .js .hero__ctas,
-  .js .hero__chip,
-  .js .hero__title { opacity: 0; }
+  .js .hero__chip { opacity: 0; }
   .js .hero__curve path { opacity: 0; }
   .js .hero__media { clip-path: inset(100% 0 0 0 round var(--r-card)); }
 
@@ -1879,6 +1878,14 @@
 
   /* El subtítulo entra solo con CSS (no espera al JS): pinta antes = mejor LCP */
   .hero__sub { animation: rise-blur .9s var(--ease-out) .5s both; }
+  /* Titular: cada línea sube con CSS desde el primer pintado (es el elemento
+     LCP). Arranca en opacidad .01 y no en 0: Chrome no cuenta lo invisible. */
+  .hero__line { animation: rise-line 1.1s var(--ease-out) both; }
+  .hero__line--accent { animation-delay: .12s; }
+}
+@keyframes rise-line {
+  from { opacity: .01; transform: translateY(.35em); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
 }
 @keyframes rise-blur {
   from { opacity: 0; transform: translateY(24px); filter: blur(6px); }

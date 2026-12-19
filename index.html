@@ -6,7 +6,7 @@
 <title>Furor Marketing · Meta Ads a WhatsApp, contenido y diseño en el NOA</title>
 <meta name="description" content="Agencia de publicidad digital del NOA: campañas de Meta Ads a WhatsApp, contenido, diseño y desarrollo web. Sedes en Tucumán, Salta y Santiago del Estero.">
 <meta name="theme-color" content="#0B231A">
-<link rel="canonical" href="https://furormarketing.com/">
+<link rel="canonical" href="https://furormarketing.github.io/furor-web/">
 
 <!-- Open Graph: así se ve el link cuando se manda por WhatsApp -->
 <meta property="og:type" content="website">
@@ -14,11 +14,32 @@
 <meta property="og:site_name" content="Furor Marketing">
 <meta property="og:title" content="Furor Marketing · La agencia que convierte tu publicidad en mensajes y ventas">
 <meta property="og:description" content="Quiénes somos, cómo trabajamos y resultados reales. Tucumán · Salta · Santiago del Estero.">
-<meta property="og:url" content="https://furormarketing.com/">
-<meta property="og:image" content="https://furormarketing.com/assets/img/og.jpg">
+<meta property="og:url" content="https://furormarketing.github.io/furor-web/">
+<meta property="og:image" content="https://furormarketing.github.io/furor-web/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de Furor Marketing junto al texto: La agencia que convierte tu publicidad en mensajes y ventas">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://furormarketing.github.io/furor-web/assets/img/og.jpg">
+<!-- Si se usa un dominio propio, cambiar la URL base en canonical, og:url, og:image y el JSON-LD -->
+
+<!-- Datos estructurados: solo datos reales (nada de puntuaciones ni reseñas) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Furor Marketing",
+  "url": "https://furormarketing.github.io/furor-web/",
+  "logo": "https://furormarketing.github.io/furor-web/assets/logo/logo-furor.png",
+  "email": "furoragencia@gmail.com",
+  "areaServed": ["Tucumán", "Salta", "Santiago del Estero"],
+  "sameAs": [
+    "https://www.instagram.com/furormarketing_/",
+    "https://www.instagram.com/furormarketingsalta/",
+    "https://www.instagram.com/furormarketingsde/"
+  ]
+}
+</script>
 
 <link rel="icon" type="image/png" href="assets/logo/logo-furor.png">
 <link rel="apple-touch-icon" href="assets/logo/logo-furor.png">
@@ -175,7 +196,7 @@
       <h1 class="hero__title" id="hero-title">
         <span class="hero__line" data-c="hero.titulo">La agencia que convierte tu publicidad en</span>
         <span class="hero__line hero__line--accent" data-hero-accent>
-          mensajes <span class="icon-tile"><svg><use href="#i-whatsapp"/></svg></span> &amp; ventas
+          mensajes <span class="icon-tile" aria-hidden="true"><svg><use href="#i-whatsapp"/></svg></span> &amp; ventas
         </span>
       </h1>
 
