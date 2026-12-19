@@ -1,23 +1,35 @@
 /* =============================================================================
    FUROR · punto de entrada
    1) vuelca content.js en el HTML · 2) arranca el sistema de movimiento
-   3) navbar · 4) hero · 5) cursor y modal
+   3) navbar y hero · 4) reveals y efectos por sección · 5) cursor y modal
    ========================================================================== */
 import { render } from './modules/render.js';
+import { renderSections } from './modules/sections.js';
 import { initMotion } from './modules/motion.js';
 import { initNav } from './modules/nav.js';
 import { initHero } from './modules/hero.js';
+import { initReveal } from './modules/reveal.js';
+import { initMarquee, initCounters, initTilt, initBackgrounds } from './modules/effects.js';
 import { initCursor, initVideoModal } from './modules/ui.js';
 
 render();
+renderSections();
 
 if (window.gsap && window.ScrollTrigger) {
   try {
     initMotion();
     initNav();
     initHero();
+    initReveal();
+    initBackgrounds();
+    initMarquee();
+    initCounters();
+    initTilt();
     initCursor();
     initVideoModal();
+    // Recalcular posiciones cuando terminan de cargar fuentes e imágenes
+    document.fonts?.ready.then(() => window.ScrollTrigger.refresh());
+    window.addEventListener('load', () => window.ScrollTrigger.refresh());
   } catch (err) {
     // Si algo falla, que el contenido quede visible igual
     document.documentElement.classList.remove('js');
@@ -25,5 +37,5 @@ if (window.gsap && window.ScrollTrigger) {
   }
 } else {
   document.documentElement.classList.remove('js');
-  initVideoModal?.();
+  initVideoModal();
 }

@@ -165,11 +165,13 @@ p { text-wrap: pretty; }
 .canvas {
   position: relative;
   margin: var(--canvas-gap);
-  background: var(--cream);
+  --canvas-bg: var(--cream); /* lo interpola el scroll (ver effects.js) */
+  background: var(--canvas-bg);
   border-radius: var(--r-canvas);
   overflow: clip;
   box-shadow: 0 30px 80px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .04);
   isolation: isolate;
+  --dark: 0; /* 0 = fondo crema · 1 = fondo verde (lo anima el scroll) */
 }
 @media (max-width: 767px) {
   .canvas { border-radius: 24px; }

@@ -10,18 +10,21 @@ La página que se manda junto con la propuesta de honorarios. Es un sitio estát
 index.html            Maquetado (las secciones, en orden)
 css/base.css          Tokens (colores, tipografías, radios, sombras), reset y lienzo
 css/components.css    Botones, badge, chips, navbar, menú mobile, modal, cursor
-css/sections.css      Estilos por sección (hero, etc.)
+css/sections.css      Estilos por sección (hero, marquee, números, servicios…)
 js/content.js         ← TODO EL CONTENIDO EDITABLE (textos, números, sedes, cupos…)
 js/main.js            Arranque
 js/modules/           render (content.js → HTML), motion (Lenis + ScrollTrigger),
-                      nav, hero, ui (cursor + modal)
+                      nav, hero, sections (arma cada sección), illustrations,
+                      reveal (entradas al scrollear), effects (marquee, contadores,
+                      relieve de cards, fondo que cambia de color), ui (cursor + modal)
 js/vendor/            GSAP, ScrollTrigger y Lenis (copias locales)
 assets/logo/          Logo original de Furor (no se modifica)
 assets/fonts/         Montserrat y Instrument Serif Italic (copias locales)
 assets/img/           Imágenes optimizadas (las genera `npm run images`)
 assets/src/           Originales de las fotos (entrada del optimizador)
 assets/IMAGE_PROMPTS.md  Prompts listos para generar cada imagen
-tools/optimize-images.mjs
+tools/optimize-images.mjs   npm run images
+tools/build-icons.mjs       npm run icons (sprite de íconos dentro de index.html)
 ```
 
 ## Cambiar contenido
@@ -39,7 +42,7 @@ y abrí http://localhost:8080
 
 ## Fases
 1. ✅ Setup, tokens, tipografías, `content.js`, navbar y hero con animaciones
-2. Marquee, números, servicios
+2. ✅ Marquee, números, servicios
 3. Sistema Furor, trabajos
 4. Sedes, detrás de escena, testimonios
 5. Para quién es, FAQ, cupos, CTA final, footer, botón flotante

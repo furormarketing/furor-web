@@ -66,27 +66,34 @@ export function render() {
 
 /**
  * Parte el texto de un elemento en palabras (.word > .word__inner) para
- * animarlas una por una. Los elementos internos (ej.: el ícono) cuentan
- * como una palabra más.
+ * animarlas una por una.
+ * - Los spans de texto (ej.: .accent) se parten también, conservando su clase.
+ * - Otros elementos (ej.: el cuadradito del ícono) cuentan como una palabra.
+ * - mask: true → cada palabra recorta su contenido (efecto "sube desde abajo").
  */
-export function splitWords(el) {
+export function splitWords(el, { mask = false } = {}) {
   const frag = document.createDocumentFragment();
   const wrap = (node) => {
     const w = document.createElement('span');
-    w.className = 'word';
+    w.className = mask ? 'word word--mask' : 'word';
     const inner = document.createElement('span');
     inner.className = 'word__inner';
     inner.appendChild(node);
     w.appendChild(inner);
     return w;
   };
+  const splitText = (text, makeNode) => {
+    text.split(/(\s+)/).forEach((part) => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(' '));
+      else frag.appendChild(wrap(makeNode(part)));
+    });
+  };
   [...el.childNodes].forEach((node) => {
     if (node.nodeType === Node.TEXT_NODE) {
-      node.textContent.split(/(\s+)/).forEach((part) => {
-        if (!part) return;
-        if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(' '));
-        else frag.appendChild(wrap(document.createTextNode(part)));
-      });
+      splitText(node.textContent, (t) => document.createTextNode(t));
+    } else if (node.nodeType === Node.ELEMENT_NODE && node.children.length === 0 && !node.classList.contains('icon-tile')) {
+      splitText(node.textContent, (t) => { const c = node.cloneNode(false); c.textContent = t; return c; });
     } else {
       frag.appendChild(wrap(node));
     }

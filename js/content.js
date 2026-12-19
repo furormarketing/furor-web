@@ -103,15 +103,110 @@ export const video = {
 };
 
 /* ---------------------------------------------------------------------------
-   Números (Fase 2). `pendiente: true` = falta el dato real.
+   Franja de confianza (marquee)
+   Hoy muestra rubros. Cuando tengas permiso de clientes para mostrar su logo,
+   agregá items con `logo` (ruta a un PNG/SVG en assets/img/clientes/) y
+   `nombre` (se usa como texto alternativo):
+     { nombre: 'Nombre del cliente', logo: 'assets/img/clientes/cliente.svg' }
    ------------------------------------------------------------------------ */
-export const numeros = {
-  desde: '2024-08-01', // inicio de Furor: los años se calculan solos
+export const marquee = {
+  titulo: 'Negocios que ya confían en Furor',
   items: [
-    { valor: 300, prefijo: '+', sufijo: '', label: 'negocios activos' },
-    { valor: 0, prefijo: '+', sufijo: '', label: 'mensajes a WhatsApp generados', pendiente: true },
-    { valor: 3, prefijo: '', sufijo: '', label: 'sedes en el NOA' },
-    { auto: 'anios', label: 'años trabajando' },
+    { nombre: 'Gastronomía', icono: 'utensils' },
+    { nombre: 'Automotor', icono: 'car' },
+    { nombre: 'Salud y estética', icono: 'sparkles' },
+    { nombre: 'Tecnología', icono: 'cpu' },
+    { nombre: 'Industria', icono: 'factory' },
+    { nombre: 'Indumentaria', icono: 'shirt' },
+    { nombre: 'Turismo', icono: 'plane' },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Nosotros + números
+   `pendiente: true` = falta el dato real (se muestra como "Dato pendiente").
+   `auto: 'anios'` = se calcula solo a partir de `desde`.
+   ------------------------------------------------------------------------ */
+export const nosotros = {
+  etiqueta: 'Nosotros',
+  titulo: 'Publicidad que se mide en',
+  acento: 'conversaciones reales',
+  texto:
+    'Somos Furor, una agencia con equipo en Tucumán, Salta y Santiago del Estero. Armamos las campañas, producimos el contenido y acompañamos la atención por WhatsApp hasta la venta. Trabajamos con objetivos claros y te mostramos los números como son.',
+};
+
+export const numeros = {
+  desde: '2024-08-01', // inicio de Furor
+  items: [
+    { valor: 300, prefijo: '+', label: 'negocios activos' },
+    { valor: null, prefijo: '+', label: 'mensajes a WhatsApp generados', pendiente: true },
+    { valor: 3, label: 'sedes en el NOA' },
+    { auto: 'anios', label: 'años trabajando', nota: 'desde agosto de 2024' },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Servicios (grilla bento)
+   `tamano`: 'xl' (la destacada), 'md' (con ilustración), 'sm' (compacta).
+   `ilustracion`: dibujo propio de la card (meta, contenido, diseno, setter,
+   web, google). Si cargás `imagen` (ruta en assets/img/), se muestra la foto
+   en lugar del dibujo.
+   ------------------------------------------------------------------------ */
+export const servicios = {
+  etiqueta: 'Qué hacemos',
+  titulo: 'Todo lo que necesitás para',
+  acento: 'vender por WhatsApp',
+  texto: 'Un mismo equipo se ocupa de la campaña, de las piezas y de la atención. Así nada se pierde entre proveedores.',
+  items: [
+    {
+      id: 'meta',
+      tamano: 'xl',
+      icono: 'meta',
+      titulo: 'Meta Ads a WhatsApp',
+      texto:
+        'Campañas en Facebook e Instagram pensadas para que te escriban personas con intención real de comprar. Segmentación, presupuesto y pruebas constantes.',
+      ilustracion: 'meta',
+    },
+    {
+      id: 'setter',
+      tamano: 'sm',
+      icono: 'headset',
+      titulo: 'Atención y seguimiento por setter',
+      texto: 'Respondemos, calificamos y seguimos cada consulta para que ningún mensaje se enfríe.',
+      ilustracion: 'setter',
+    },
+    {
+      id: 'google',
+      tamano: 'sm',
+      icono: 'google',
+      titulo: 'Google Ads',
+      texto: 'Aparecé cuando tu cliente ya está buscando lo que vendés.',
+      ilustracion: 'google',
+    },
+    {
+      id: 'contenido',
+      tamano: 'md',
+      icono: 'clapperboard',
+      titulo: 'Contenido y reels',
+      texto: 'Grabamos y editamos reels y piezas para tus redes y tus anuncios, con guion pensado para vender.',
+      ilustracion: 'contenido',
+    },
+    {
+      id: 'diseno',
+      tamano: 'md',
+      icono: 'palette',
+      titulo: 'Diseño gráfico',
+      texto: 'Placas, carruseles e identidad visual coherente para que tu marca se vea profesional en cada pieza.',
+      ilustracion: 'diseno',
+    },
+    {
+      id: 'web',
+      tamano: 'md',
+      icono: 'code-xml',
+      titulo: 'Desarrollo web',
+      texto: 'Landings y sitios rápidos y claros, listos para convertir visitas en consultas.',
+      ilustracion: 'web',
+    },
   ],
 };
 
