@@ -145,7 +145,7 @@ const Scene: React.FC<{ id: string; children: React.ReactNode }> = ({ id, childr
   return <AbsoluteFill>{children}</AbsoluteFill>;
 };
 
-export const FurorVideo: React.FC = () => {
+export const FurorVideo: React.FC<{ clean?: boolean }> = ({ clean = false }) => {
   const frame = useCurrentFrame();
   const dark = interpolate(frame, [f(126.1) - 1, f(126.1)], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
@@ -164,11 +164,12 @@ export const FurorVideo: React.FC = () => {
         </BoardFade>
         <Character points={POINTS} gestures={GESTURES} nods={NODS} waveFrom={f(132.2)} />
       </Camera>
-      <OverlayCU />
-      <HeaderCam dark={dark} />
+      {/* Portada (clean): sin encabezado ni subtítulos, texto más adentro por el recorte de la web */}
+      <OverlayCU left={clean ? 230 : 110} />
+      {!clean && <HeaderCam dark={dark} />}
       <Wipes />
-      <Captions dark={dark} />
-      <ProgressBar />
+      {!clean && <Captions dark={dark} />}
+      {!clean && <ProgressBar />}
       <Sequence from={f(0)} durationInFrames={TOTAL_FRAMES - f(0)}>
         <Html5Audio src={staticFile('voz.mp3')} />
       </Sequence>

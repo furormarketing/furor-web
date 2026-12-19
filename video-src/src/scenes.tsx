@@ -506,13 +506,13 @@ const CU_TEXT = [
   { from: 103.8, to: 107.5, lines: [{ at: 103.9, t: 'Te lo decimos', c: C.ink }, { at: 104.6, t: 'de frente:', c: C.ink }, { at: 105.76, t: 'no trabajamos', c: C.g700 }, { at: 106.3, t: 'con todos.', c: C.g700 }] },
   { from: 126.1, to: 127.2, lines: [{ at: 126.26, t: '¿Arrancamos?', c: '#fff' }] },
 ];
-export const OverlayCU: React.FC = () => {
+export const OverlayCU: React.FC<{ left?: number }> = ({ left = 110 }) => {
   const frame = useCurrentFrame();
   const t = frame / 30 - 1;
   const blk = CU_TEXT.find((b) => t >= b.from && t < b.to);
   if (!blk) return null;
   return (
-    <div style={{ position: 'absolute', left: 110, top: 0, height: 1080, width: 860, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+    <div style={{ position: 'absolute', left, top: 0, height: 1080, width: 860, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
       {blk.lines.map((l) => (
         <CULine key={l.t} at={l.at} text={l.t} color={l.c} big={blk.lines.length === 1} />
       ))}

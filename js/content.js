@@ -98,8 +98,9 @@ export const nav = {
 
 /* ---------------------------------------------------------------------------
    Hero
-   La foto del hero se reemplaza pisando los archivos assets/img/hero-*.webp
-   (mismos nombres). Acá solo va su texto alternativo.
+   La portada del hero es un cuadro del video (assets/src/hero.png, sacado de
+   video-src con la composición "Portada"). Para cambiarla, pisá
+   assets/src/hero.png y corré `npm run images`. Acá solo va su texto alternativo.
    ------------------------------------------------------------------------ */
 export const hero = {
   badge: '+300 negocios activos en el NOA',
@@ -112,7 +113,7 @@ export const hero = {
   ctaPrimario: 'Hablar por WhatsApp',
   ctaSecundario: 'Ver nuestros trabajos',
   imagenAlt:
-    'Integrante del equipo de Furor revisando un panel de métricas de campañas en la oficina, con el celular al lado.',
+    'Cuadro del video «Cómo trabajamos»: el presentador animado de Furor, con chomba verde, pregunta «¿Tu publicidad te trae likes… o clientes?».',
   botonVideo: 'Ver cómo trabajamos',
   // Plataformas que flotan sobre la curva (id = ícono del sprite)
   plataformas: [
