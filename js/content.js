@@ -23,27 +23,62 @@ export const whatsapp = {
 
 /* ---------------------------------------------------------------------------
    Sedes
+   · estado: 'activa' o 'pronto' (las "pronto" se muestran en el mapa con
+     bandera punteada y sin WhatsApp propio).
+   · ciudad + coordenadas (longitud, latitud) ubican la bandera en el mapa.
    ------------------------------------------------------------------------ */
 export const sedes = [
   {
     id: 'tucuman',
     nombre: 'Tucumán',
+    ciudad: 'San Miguel de Tucumán',
+    coords: [-65.22, -26.82],
+    estado: 'activa',
     whatsapp: '3814953316',
     instagram: 'furormarketing_',
   },
   {
     id: 'salta',
     nombre: 'Salta',
+    ciudad: 'Salta',
+    coords: [-65.41, -24.79],
+    estado: 'activa',
     whatsapp: '3872260178',
     instagram: 'furormarketingsalta',
   },
   {
     id: 'sde',
     nombre: 'Santiago del Estero',
+    ciudad: 'Santiago del Estero',
+    coords: [-64.26, -27.8],
+    estado: 'activa',
     whatsapp: '3858523537',
     instagram: 'furormarketingsde',
   },
+  {
+    id: 'cordoba',
+    nombre: 'Córdoba',
+    ciudad: 'Córdoba',
+    coords: [-64.18, -31.42],
+    estado: 'pronto',
+    whatsapp: '',
+    instagram: '',
+  },
 ];
+
+/** Textos de la sección Sedes */
+export const sedesSeccion = {
+  etiqueta: 'Sedes',
+  titulo: 'Estamos donde está',
+  acento: 'tu negocio',
+  texto: 'Tres sedes en el NOA y pronto Córdoba. Escribile directo a la que te queda más cerca.',
+  pronto: {
+    etiqueta: 'Próximamente',
+    texto: 'Estamos preparando la llegada a Córdoba. Si tu negocio está ahí, escribinos igual y te contamos.',
+    boton: 'Escribinos igual',
+  },
+  mapaEtiqueta: 'Argentina · Norte y centro',
+};
 
 /* ---------------------------------------------------------------------------
    Navegación (el id tiene que coincidir con el id de cada sección)
@@ -318,6 +353,46 @@ export const contacto = {
 };
 
 /* ---------------------------------------------------------------------------
-   Secciones de fases siguientes (servicios, proceso, trabajos, testimonios,
-   FAQ, etc.) se agregan acá a medida que se construyen.
+   Detrás de escena (galería horizontal)
+   SOLO fotos reales del equipo trabajando. Nada de fotos generadas con IA
+   acá: se presentarían como el equipo real de Furor.
+   Para cargar una: `imagen: 'assets/img/equipo-1.webp'`, `pendiente: false`.
+   `forma`: 'vertical' | 'horizontal' | 'cuadrada' (cambia el formato).
    ------------------------------------------------------------------------ */
+export const detras = {
+  etiqueta: 'Detrás de escena',
+  titulo: 'Así se ve',
+  acento: 'un día en Furor',
+  texto: 'Grabaciones, reuniones, números y mucho WhatsApp. Esto es lo que pasa mientras tus anuncios están en el aire.',
+  items: [
+    { epigrafe: 'Armando la estrategia del mes', icono: 'users', forma: 'vertical', imagen: '', alt: '', pendiente: true },
+    { epigrafe: 'Grabando contenido en el local de un cliente', icono: 'video', forma: 'horizontal', imagen: '', alt: '', pendiente: true },
+    { epigrafe: 'Revisando números, campaña por campaña', icono: 'chart-column', forma: 'cuadrada', imagen: '', alt: '', pendiente: true },
+    { epigrafe: 'Fotos de producto para las placas', icono: 'camera', forma: 'vertical', imagen: '', alt: '', pendiente: true },
+    { epigrafe: 'Respondiendo consultas en tiempo real', icono: 'message-circle', forma: 'horizontal', imagen: '', alt: '', pendiente: true },
+    { epigrafe: 'Cierre de mes con cada cliente', icono: 'clock', forma: 'cuadrada', imagen: '', alt: '', pendiente: true },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Testimonios
+   SOLO testimonios reales y con permiso del cliente. Nada de estrellas,
+   puntajes ni frases inventadas. Mientras no haya, se muestran marcados
+   como "Testimonio pendiente".
+   Para cargar uno:
+   { nombre: 'Nombre Apellido', negocio: 'Nombre del negocio', rubro: 'Gastronomía',
+     sede: 'tucuman', texto: 'Lo que dijo, textual.', foto: 'assets/img/testimonio-1.webp',
+     pendiente: false }
+   ------------------------------------------------------------------------ */
+export const testimonios = {
+  etiqueta: 'Testimonios',
+  titulo: 'Lo que dicen',
+  acento: 'nuestros clientes',
+  texto: 'Solo publicamos testimonios reales, con el permiso de cada cliente.',
+  items: [
+    { pendiente: true },
+    { pendiente: true },
+    { pendiente: true },
+    { pendiente: true },
+  ],
+};

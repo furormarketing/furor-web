@@ -13,14 +13,21 @@ import { initProcess } from './modules/process.js';
 import { initWorks } from './modules/works.js';
 import { initMarquee, initCounters, initTilt, initBackgrounds } from './modules/effects.js';
 import { initCursor, initVideoModal } from './modules/ui.js';
+import { renderPlaces, initPlaces } from './modules/places.js';
+import { renderBackstage, initBackstage } from './modules/backstage.js';
+import { renderTestimonials, initTestimonials } from './modules/testimonials.js';
 
 render();
 renderSections();
+renderPlaces();
+renderBackstage();
+renderTestimonials();
 
 if (window.gsap && window.ScrollTrigger) {
   try {
     initMotion();
-    initProcess(); // primero: cambia la altura de su sección (sticky)
+    initProcess(); // primero: cambian la altura de su sección (sticky)
+    initBackstage();
     initNav();
     initHero();
     initReveal();
@@ -29,6 +36,8 @@ if (window.gsap && window.ScrollTrigger) {
     initCounters();
     initTilt();
     initWorks();
+    initPlaces();
+    initTestimonials();
     initCursor();
     initVideoModal();
     // Recalcular posiciones cuando terminan de cargar fuentes e imágenes
@@ -42,4 +51,6 @@ if (window.gsap && window.ScrollTrigger) {
 } else {
   document.documentElement.classList.remove('js');
   initVideoModal();
+  initPlaces();
+  initTestimonials();
 }

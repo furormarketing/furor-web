@@ -24,13 +24,22 @@ Reglas: solo personas ficticias. Nunca personas reales ni famosos, y nunca prese
 | 7.6 | `paso-06-seguimiento.jpg` | 4:3 | Close-up of a CRM-like board on a laptop with cards moving to a "won" column (no readable text). |
 | 7.7 | `paso-07-optimizacion.jpg` | 4:3 | Analyst pointing at a graph on a screen during a short team review, green accent lighting. |
 | 7.8 | `paso-08-escalar.jpg` | 4:3 | Small team celebrating quietly around a laptop, upward graph on screen, warm late-afternoon light. |
-| 8.1 | `sede-tucuman.jpg` | 4:3 | San Miguel de Tucumán at golden hour: Plaza Independencia palms and the Casa de Gobierno, green hills (cerros) in the background. No recognizable people. |
-| 8.2 | `sede-salta.jpg` | 4:3 | Salta city: colonial architecture with arcades and the cathedral, mountains behind, warm light. No recognizable people. |
-| 8.3 | `sede-sde.jpg` | 4:3 | Santiago del Estero: the riverside promenade (costanera) by the Dulce river at sunset, city skyline. No recognizable people. |
-| 9.1 | `bts-reunion.jpg` | 3:2 | Team meeting in a small office, laptops open, natural conversation, candid. |
-| 9.2 | `bts-edicion.jpg` | 4:5 | Video editor at a desk with a timeline on screen (unreadable), headphones, dim room with window light. |
-| 9.3 | `bts-producto.jpg` | 3:2 | Product photo session: softbox, a product on a table, photographer adjusting the light. |
-| 9.4 | `bts-grabacion.jpg` | 4:5 | Recording a reel outdoors in a city street with a phone on a tripod, presenter mid-sentence. |
-| 9.5 | `bts-oficina.jpg` | 3:2 | Wide shot of the office: plants, desks, monitors, warm late-afternoon light, nobody looking at the camera. |
+
+## Detrás de escena: SOLO fotos reales (sin IA)
+Esta sección muestra al equipo de Furor trabajando. Una foto generada se presentaría como si fuera el equipo real, así que **acá no van imágenes de IA**. Lista sugerida para sacar con el celular (horizontal o vertical, luz natural):
+
+| # | Archivo | Formato | Qué mostrar |
+|---|---------|---------|-------------|
+| 1 | `equipo-1.jpg` | 4:5 vertical | Reunión de estrategia del mes (pizarra, notebooks) |
+| 2 | `equipo-2.jpg` | 3:2 horizontal | Grabación de contenido en el local de un cliente |
+| 3 | `equipo-3.jpg` | 1:1 cuadrada | Alguien revisando métricas en la compu |
+| 4 | `equipo-4.jpg` | 4:5 vertical | Sesión de fotos de producto |
+| 5 | `equipo-5.jpg` | 3:2 horizontal | Respondiendo WhatsApp (pantalla sin datos legibles) |
+| 6 | `equipo-6.jpg` | 1:1 cuadrada | Reunión de cierre de mes |
+
+Guardalas en `assets/src/`, corré `npm run images` y en `js/content.js` → `detras.items` completá `imagen: 'assets/img/equipo-1-1280.webp'`, `alt` y `pendiente: false`. Pedí permiso a quien aparezca.
+
+## Sedes
+El mapa de sedes es vectorial (provincias reales de Natural Earth, se regenera con `npm run map`): no necesita fotos.
 
 > Nota: la foto del hero ya se generó una vez con Canva (ver el chat de la Fase 1). Si te gusta, descargala en alta y guardala como `assets/src/hero.jpg`.

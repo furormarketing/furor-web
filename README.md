@@ -18,6 +18,8 @@ js/modules/           render (content.js → HTML), motion (Lenis + ScrollTrigge
                       reveal (entradas al scrollear), effects (marquee, contadores,
                       relieve de cards, fondo que cambia de color), process (Sistema
                       Furor con paso a paso fijo), works (filtros, reels, lightbox),
+                      places (mapa de sedes), map-data (generado: provincias),
+                      backstage (galería horizontal), testimonials (carrusel),
                       ui (cursor + modal)
 js/vendor/            GSAP, ScrollTrigger y Lenis (copias locales)
 assets/logo/          Logo original de Furor (no se modifica)
@@ -27,6 +29,7 @@ assets/src/           Originales de las fotos (entrada del optimizador)
 assets/IMAGE_PROMPTS.md  Prompts listos para generar cada imagen
 tools/optimize-images.mjs   npm run images
 tools/build-icons.mjs       npm run icons (sprite de íconos dentro de index.html)
+tools/build-map.mjs         npm run map (trazos del mapa de sedes; datos en tools/data/)
 ```
 
 ## Cambiar contenido
@@ -35,6 +38,11 @@ Abrí `js/content.js`. Cada bloque está comentado. Los números de WhatsApp van
 ## Cargar trabajos
 En `js/content.js` → `trabajos.items`: completá `cliente`, `descripcion`, `archivo` (y `poster` para reels) y poné `pendiente: false`. Los reels van en `assets/video/` (MP4 liviano), placas y capturas en `assets/img/`.
 **Las capturas de resultados de Meta Ads tienen que subirse YA difuminadas** (nombres, teléfonos, importes sensibles): un desenfoque por CSS no protege nada, la imagen original igual se descarga.
+
+## Sedes, fotos del equipo y testimonios
+- **Sedes:** `js/content.js` → `sedes`. Para abrir una sede nueva: agregala con sus coordenadas y `estado: 'pronto'`; cuando abra, `estado: 'activa'` y su WhatsApp/Instagram.
+- **Detrás de escena:** solo fotos reales del equipo (ver `assets/IMAGE_PROMPTS.md`).
+- **Testimonios:** solo reales y con permiso. El formato está comentado en `content.js` → `testimonios`.
 
 ## Cambiar una foto
 1. Guardá la foto original en `assets/src/` con el nombre de destino (ver `assets/IMAGE_PROMPTS.md`, por ejemplo `hero.jpg`).
@@ -50,6 +58,10 @@ y abrí http://localhost:8080
 1. ✅ Setup, tokens, tipografías, `content.js`, navbar y hero con animaciones
 2. ✅ Marquee, números, servicios
 3. ✅ Sistema Furor, trabajos
-4. Sedes, detrás de escena, testimonios
+4. ✅ Sedes (mapa interactivo + Córdoba próximamente), detrás de escena, testimonios
 5. Para quién es, FAQ, cupos, CTA final, footer, botón flotante
 6. Pulido, responsive, performance, accesibilidad, imagen OG y deploy
+
+## Créditos
+- Mapa de sedes: provincias de [Natural Earth](https://www.naturalearthdata.com/) (dominio público).
+- Íconos: [Lucide](https://lucide.dev) (ISC) y [Simple Icons](https://simpleicons.org) (CC0).

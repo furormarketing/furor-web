@@ -2,14 +2,14 @@
    SECCIONES · arma el HTML de cada sección a partir de content.js
    (Fase 2: marquee, nosotros + números, servicios)
    ========================================================================== */
-import { marquee, nosotros, numeros, servicios, sistema, trabajos, rubros } from '../content.js';
+import { marquee, nosotros, numeros, servicios, sistema, trabajos, rubros, sedesSeccion, detras, testimonios } from '../content.js';
 import { illustrations } from './illustrations.js';
 
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Títulos de sección: parte sans + parte en serif itálica verde */
-const DATA = { nosotros, servicios, sistema, trabajos };
+const DATA = { nosotros, servicios, sistema, trabajos, sedes: sedesSeccion, detras, testimonios };
 function renderTitles() {
   document.querySelectorAll('[data-title]').forEach((el) => {
     const d = DATA[el.dataset.title];

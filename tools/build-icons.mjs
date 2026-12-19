@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const BRANDS = { meta: 'meta', instagram: 'instagram', whatsapp: 'whatsapp', google: 'googleads', tiktok: 'tiktok' };
 const LUCIDE = [
   // interfaz
-  'arrow-up-right', 'arrow-down', 'arrow-left', 'arrow-right', 'play', 'x', 'menu', 'check', 'map-pin', 'mail', 'chevron-down',
+  'arrow-up-right', 'arrow-down', 'arrow-left', 'arrow-right', 'play', 'x', 'menu', 'check', 'map-pin', 'mail', 'chevron-down', 'pause', 'quote', 'camera', 'video', 'users', 'chart-column', 'clock',
   // rubros
   'utensils', 'car', 'sparkles', 'cpu', 'factory', 'shirt', 'plane',
   // servicios
@@ -29,6 +29,14 @@ for (const name of LUCIDE) {
     .replace(/\s*\n\s*/g, ' ').trim();
   out += `<symbol id="i-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</symbol>\n`;
 }
+// Bandera argentina (colores oficiales: celeste #74ACDF, sol #F6B40E / #85340A).
+// El Sol de Mayo va simplificado: 16 rayos + disco, legible a tamaño chico.
+const rays = Array.from({ length: 32 }, (_, i) => {
+  const r = i % 2 ? 1.75 : 3.05;
+  const a = (i * Math.PI) / 16 - Math.PI / 2;
+  return `${(15 + r * Math.cos(a)).toFixed(2)},${(10 + r * Math.sin(a)).toFixed(2)}`;
+}).join(' ');
+out += `<symbol id="flag-ar" viewBox="0 0 30 20"><rect width="30" height="20" fill="#74ACDF"/><rect y="6.667" width="30" height="6.667" fill="#fff"/><polygon points="${rays}" fill="#F6B40E" stroke="#85340A" stroke-width=".18" stroke-linejoin="round"/><circle cx="15" cy="10" r="1.45" fill="#F6B40E" stroke="#85340A" stroke-width=".18"/></symbol>\n`;
 out += '</svg>';
 writeFileSync('assets/icons.svg', out + '\n');
 
