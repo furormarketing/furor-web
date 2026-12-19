@@ -4,7 +4,7 @@
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, Easing } from 'remotion';
 import { C, FONT, f, TOTAL_FRAMES, SCENES } from './theme';
-import { WORDS } from './words';
+import { PHRASES as RAW } from './words';
 
 export const Paper: React.FC<{ dark: number }> = ({ dark }) => (
   <AbsoluteFill style={{ background: C.cream }}>
@@ -44,28 +44,25 @@ export const Header: React.FC<{ dark: number }> = ({ dark }) => {
 };
 
 /* ---- Subtítulos: frase actual con la palabra que suena resaltada ---- */
-type Phrase = { words: typeof WORDS; start: number; end: number };
-const PHRASES: Phrase[] = (() => {
-  const out: Phrase[] = [];
-  let cur: typeof WORDS = [];
-  WORDS.forEach((w, i) => {
-    cur.push(w);
-    const t = w[0];
-    const strong = /[.?:]$/.test(t);
-    const comma = /,$/.test(t) && cur.length >= 4;
-    if (strong || comma || cur.length >= 8 || i === WORDS.length - 1) {
-      out.push({ words: cur, start: cur[0][1], end: w[2] });
-      cur = [];
-    }
+type W = { t: string; s: number };
+const PHRASES = RAW.map(([text, a, b]) => {
+  const parts = text.split(' ');
+  const total = parts.reduce((n, p) => n + p.length + 1, 0);
+  let acc = 0;
+  const words: W[] = parts.map((p) => {
+    const w = { t: p, s: a + ((b - a) * acc) / total };
+    acc += p.length + 1;
+    return w;
   });
-  return out;
-})();
+  return { words, start: a, end: b };
+});
 
 export const Captions: React.FC<{ dark: number }> = ({ dark }) => {
   const frame = useCurrentFrame();
   const t = frame / 30 - 1;
-  const ph = PHRASES.find((p, i) => t >= p.start - 0.05 && t < (PHRASES[i + 1]?.start ?? p.end + 0.6) - 0.05);
-  if (!ph || t > ph.end + 0.5) return null;
+  const i = PHRASES.findIndex((p, k) => t >= p.start - 0.05 && t < (PHRASES[k + 1]?.start ?? p.end + 1) - 0.05);
+  const ph = PHRASES[i];
+  if (!ph || t > ph.end + 0.6) return null;
   return (
     <div style={{ position: 'absolute', left: 80, width: 1260, bottom: 44, display: 'flex', justifyContent: 'center' }}>
       <div
@@ -76,16 +73,16 @@ export const Captions: React.FC<{ dark: number }> = ({ dark }) => {
           lineHeight: 1.25,
           padding: '14px 30px',
           borderRadius: 999,
-          background: dark > 0.5 ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.88)',
+          background: dark > 0.5 ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.9)',
           boxShadow: dark > 0.5 ? 'none' : '0 10px 30px rgba(11,35,26,.1)',
           textAlign: 'center',
         }}
       >
-        {ph.words.map((w, i) => {
-          const on = t >= w[1];
+        {ph.words.map((w, k) => {
+          const on = t >= w.s;
           return (
-            <span key={i} style={{ color: dark > 0.5 ? (on ? '#fff' : 'rgba(255,255,255,.35)') : on ? C.ink : 'rgba(14,19,17,.28)' }}>
-              {w[0]}{' '}
+            <span key={k} style={{ color: dark > 0.5 ? (on ? '#fff' : 'rgba(255,255,255,.35)') : on ? C.ink : 'rgba(14,19,17,.28)' }}>
+              {w.t}{' '}
             </span>
           );
         })}

@@ -24,14 +24,15 @@ export const f = (sec: number) => Math.round((sec + VOICE_OFFSET) * FPS);
 /** Escenas: [id, segundo de voz en que empieza] */
 export const SCENES = [
   { id: 'gancho', start: -1 },
-  { id: 'historia', start: 6.1 },
-  { id: 'finalidad', start: 19.9 },
-  { id: 'equipo', start: 28.9 },
-  { id: 'sistema', start: 41.1 },
-  { id: 'confianza', start: 66.5 },
-  { id: 'cierre', start: 75.0 },
+  { id: 'historia', start: 10.42 },
+  { id: 'finalidad', start: 24.02 },
+  { id: 'equipo', start: 35.08 },
+  { id: 'sistema', start: 52.98 },
+  { id: 'paraquien', start: 103.8 },
+  { id: 'confianza', start: 117.86 },
+  { id: 'cierre', start: 126.12 },
 ] as const;
 
-export const TOTAL_FRAMES = f(80.25) + 90; // cola final con el logo
+export const TOTAL_FRAMES = f(133.12) + 80; // cola final con el logo
 
 export const FONT = 'Montserrat, sans-serif';

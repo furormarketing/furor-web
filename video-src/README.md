@@ -1,6 +1,6 @@
 # Video "Cómo trabajamos" (Remotion)
 
-Video explicativo de Furor (1:24, 1920×1080) con presentador vectorial, pizarra animada y voz con IA (ElevenLabs, voz "Franco", español argentino).
+Video explicativo de Furor (2:16, 1920×1080) con presentador vectorial (chomba de Furor, dos brazos: uno señala y otro gesticula), pizarra animada, cámara con distintos planos (primer plano, general y zooms) y voz con IA (ElevenLabs, voz "Franco", español argentino, tono enérgico).
 
 - Guion y marcas de tiempo por palabra: `src/words.ts`
 - Escenas: `src/scenes.tsx` · Presentador: `src/Character.tsx` · Fondo/subtítulos: `src/Board.tsx`
