@@ -1799,7 +1799,7 @@ function fillTpl(txt, vars){ return String(txt).replace(/\{(\w+)\}/g,(m,k)=>vars
 function vPlantillas(){
   const list=S.plantillas.filter(p=>!S.f.tplEt||p.etapa===S.f.tplEt);
   const etapas=ETAPAS_TPL.filter(e=>S.plantillas.some(p=>p.etapa===e));
-  return `${pageHead("Ventas","Plantillas de mensajes","Mensajes probados para cada etapa del seguimiento. Tocá <b>Usar</b>, completá el nombre y mandalo por WhatsApp.",isAdmin()?`<button class="btn pri" onclick="formPlantilla()">${icon("plus")}Nueva plantilla</button>`:"")}
+  return `${pageHead("Ventas","Plantillas de mensajes","",isAdmin()?`<button class="btn pri" onclick="formPlantilla()">${icon("plus")}Nueva plantilla</button>`:"")}
   <div class="note">${icon("message")}<span>Las palabras entre llaves se completan solas: <b>{nombre}</b>, <b>{negocio}</b>, <b>{sede}</b> y <b>{setter}</b> (tu nombre).</span></div>
   <div class="toolbar"><div class="seg">${["",...etapas].map(e=>`<button class="${S.f.tplEt===e?"on":""}" onclick="S.f.tplEt='${e}';render()">${e||"Todas"}</button>`).join("")}</div></div>
   <div class="grid g3">${list.map(p=>`<div class="tpl">
