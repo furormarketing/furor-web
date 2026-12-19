@@ -16,7 +16,9 @@ js/main.js            Arranque
 js/modules/           render (content.js → HTML), motion (Lenis + ScrollTrigger),
                       nav, hero, sections (arma cada sección), illustrations,
                       reveal (entradas al scrollear), effects (marquee, contadores,
-                      relieve de cards, fondo que cambia de color), ui (cursor + modal)
+                      relieve de cards, fondo que cambia de color), process (Sistema
+                      Furor con paso a paso fijo), works (filtros, reels, lightbox),
+                      ui (cursor + modal)
 js/vendor/            GSAP, ScrollTrigger y Lenis (copias locales)
 assets/logo/          Logo original de Furor (no se modifica)
 assets/fonts/         Montserrat y Instrument Serif Italic (copias locales)
@@ -29,6 +31,10 @@ tools/build-icons.mjs       npm run icons (sprite de íconos dentro de index.htm
 
 ## Cambiar contenido
 Abrí `js/content.js`. Cada bloque está comentado. Los números de WhatsApp van sin 0 ni 15; el `+54 9` y el mensaje precargado los arma la web.
+
+## Cargar trabajos
+En `js/content.js` → `trabajos.items`: completá `cliente`, `descripcion`, `archivo` (y `poster` para reels) y poné `pendiente: false`. Los reels van en `assets/video/` (MP4 liviano), placas y capturas en `assets/img/`.
+**Las capturas de resultados de Meta Ads tienen que subirse YA difuminadas** (nombres, teléfonos, importes sensibles): un desenfoque por CSS no protege nada, la imagen original igual se descarga.
 
 ## Cambiar una foto
 1. Guardá la foto original en `assets/src/` con el nombre de destino (ver `assets/IMAGE_PROMPTS.md`, por ejemplo `hero.jpg`).
@@ -43,7 +49,7 @@ y abrí http://localhost:8080
 ## Fases
 1. ✅ Setup, tokens, tipografías, `content.js`, navbar y hero con animaciones
 2. ✅ Marquee, números, servicios
-3. Sistema Furor, trabajos
+3. ✅ Sistema Furor, trabajos
 4. Sedes, detrás de escena, testimonios
 5. Para quién es, FAQ, cupos, CTA final, footer, botón flotante
 6. Pulido, responsive, performance, accesibilidad, imagen OG y deploy

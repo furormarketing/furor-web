@@ -211,6 +211,95 @@ export const servicios = {
 };
 
 /* ---------------------------------------------------------------------------
+   El Sistema Furor (8 pasos, en este orden)
+   `ilustracion`: dibujo propio del paso. Si cargás `imagen` (ruta en
+   assets/img/), se muestra la foto en su lugar.
+   ------------------------------------------------------------------------ */
+export const sistema = {
+  etiqueta: 'Cómo trabajamos',
+  titulo: 'El Sistema',
+  acento: 'Furor',
+  texto: 'Ocho pasos, siempre en el mismo orden. Así sabés en qué etapa está tu negocio y qué viene después.',
+  pasos: [
+    {
+      titulo: 'Diagnóstico',
+      texto: 'Analizamos tu negocio, tu competencia y cómo vendés hoy para saber desde dónde arrancamos.',
+      ilustracion: 'diagnostico',
+    },
+    {
+      titulo: 'Oferta',
+      texto: 'Definimos qué vas a ofrecer en los anuncios y por qué alguien debería escribirte a vos y no a otro.',
+      ilustracion: 'oferta',
+    },
+    {
+      titulo: 'Creativos',
+      texto: 'Producimos los reels, las placas y los textos de los anuncios, pensados para tu público.',
+      ilustracion: 'diseno',
+    },
+    {
+      titulo: 'Campaña Meta Ads a WhatsApp',
+      texto: 'Lanzamos las campañas en Facebook e Instagram para que te lleguen mensajes de personas interesadas.',
+      ilustracion: 'meta',
+    },
+    {
+      titulo: 'Atención y calificación por setter',
+      texto: 'Un setter responde rápido, filtra a los curiosos y detecta a quienes están listos para comprar.',
+      ilustracion: 'setter',
+    },
+    {
+      titulo: 'Seguimiento hasta el cierre',
+      texto: 'Seguimos cada conversación hasta que se concreta la venta o queda descartada, sin dejar consultas colgadas.',
+      ilustracion: 'seguimiento',
+    },
+    {
+      titulo: 'Optimización con datos',
+      texto: 'Medimos costo por mensaje, calidad de las consultas y ventas, y ajustamos lo que no rinde.',
+      ilustracion: 'optimizacion',
+    },
+    {
+      titulo: 'Escalar',
+      texto: 'Cuando los números cierran, subimos la inversión y sumamos canales para crecer con control.',
+      ilustracion: 'escalar',
+    },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Trabajos
+   Cada pieza:
+     tipo:        'reel' | 'placa' | 'resultado'
+     rubro:       uno de `rubros` (es lo que usan los filtros)
+     cliente:     nombre del cliente (con su permiso)
+     descripcion: una línea corta
+     archivo:     ruta del archivo. Reels: .mp4 (vertical, sin audio, < 4 MB).
+                  Placas y resultados: imagen (.webp o .jpg, 4:5).
+     poster:      (solo reels) imagen que se ve antes de reproducir
+     pendiente:   true mientras no esté el material real
+   IMPORTANTE (resultados): subí las capturas YA difuminadas (nombres,
+   teléfonos, montos sensibles). Un desenfoque hecho con CSS no protege nada:
+   el archivo original se puede descargar igual.
+   ------------------------------------------------------------------------ */
+export const rubros = ['Gastronomía', 'Automotor', 'Salud y estética', 'Tecnología', 'Industria', 'Indumentaria', 'Turismo'];
+
+export const trabajos = {
+  etiqueta: 'Trabajos',
+  titulo: 'Lo que hacemos,',
+  acento: 'en la práctica',
+  texto: 'Reels, placas y resultados de campañas de nuestros clientes. Filtrá por rubro y tocá cualquier pieza para verla en grande.',
+  items: [
+    { tipo: 'reel', rubro: 'Gastronomía', cliente: '', descripcion: '', archivo: '', poster: '', pendiente: true },
+    { tipo: 'placa', rubro: 'Indumentaria', cliente: '', descripcion: '', archivo: '', pendiente: true },
+    { tipo: 'resultado', rubro: 'Automotor', cliente: '', descripcion: '', archivo: '', pendiente: true },
+    { tipo: 'placa', rubro: 'Salud y estética', cliente: '', descripcion: '', archivo: '', pendiente: true },
+    { tipo: 'reel', rubro: 'Turismo', cliente: '', descripcion: '', archivo: '', poster: '', pendiente: true },
+    { tipo: 'resultado', rubro: 'Gastronomía', cliente: '', descripcion: '', archivo: '', pendiente: true },
+    { tipo: 'placa', rubro: 'Tecnología', cliente: '', descripcion: '', archivo: '', pendiente: true },
+    { tipo: 'reel', rubro: 'Industria', cliente: '', descripcion: '', archivo: '', poster: '', pendiente: true },
+    { tipo: 'resultado', rubro: 'Salud y estética', cliente: '', descripcion: '', archivo: '', pendiente: true },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
    Cupos (Fase 5). Si `disponibles` es 0, el bloque pasa a "Lista de espera".
    ------------------------------------------------------------------------ */
 export const cupos = {

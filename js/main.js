@@ -9,6 +9,8 @@ import { initMotion } from './modules/motion.js';
 import { initNav } from './modules/nav.js';
 import { initHero } from './modules/hero.js';
 import { initReveal } from './modules/reveal.js';
+import { initProcess } from './modules/process.js';
+import { initWorks } from './modules/works.js';
 import { initMarquee, initCounters, initTilt, initBackgrounds } from './modules/effects.js';
 import { initCursor, initVideoModal } from './modules/ui.js';
 
@@ -18,6 +20,7 @@ renderSections();
 if (window.gsap && window.ScrollTrigger) {
   try {
     initMotion();
+    initProcess(); // primero: cambia la altura de su sección (sticky)
     initNav();
     initHero();
     initReveal();
@@ -25,6 +28,7 @@ if (window.gsap && window.ScrollTrigger) {
     initMarquee();
     initCounters();
     initTilt();
+    initWorks();
     initCursor();
     initVideoModal();
     // Recalcular posiciones cuando terminan de cargar fuentes e imágenes

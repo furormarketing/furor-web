@@ -2,14 +2,14 @@
    SECCIONES · arma el HTML de cada sección a partir de content.js
    (Fase 2: marquee, nosotros + números, servicios)
    ========================================================================== */
-import { marquee, nosotros, numeros, servicios } from '../content.js';
+import { marquee, nosotros, numeros, servicios, sistema, trabajos, rubros } from '../content.js';
 import { illustrations } from './illustrations.js';
 
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Títulos de sección: parte sans + parte en serif itálica verde */
-const DATA = { nosotros, servicios };
+const DATA = { nosotros, servicios, sistema, trabajos };
 function renderTitles() {
   document.querySelectorAll('[data-title]').forEach((el) => {
     const d = DATA[el.dataset.title];
@@ -87,9 +87,89 @@ function renderServices() {
   }).join('');
 }
 
+/* ---------------------------------------------------------------------------
+   El Sistema Furor
+   ------------------------------------------------------------------------ */
+const pad = (n) => String(n).padStart(2, '0');
+const visual = (p) => (p.imagen
+  ? `<img src="${esc(p.imagen)}" alt="" loading="lazy" decoding="async">`
+  : (illustrations[p.ilustracion]?.() || ''));
+
+function renderSistema() {
+  const steps = document.querySelector('[data-process-steps]');
+  const stage = document.querySelector('[data-process-stage]');
+  const total = document.querySelector('[data-process-total]');
+  if (!steps) return;
+  if (total) total.textContent = `/ ${pad(sistema.pasos.length)}`;
+  steps.innerHTML = sistema.pasos.map((p, i) => `
+    <li class="step${i === 0 ? ' is-active' : ''}" data-step="${i}">
+      <span class="step__dot" aria-hidden="true"></span>
+      <div class="step__head">
+        <span class="step__num">${pad(i + 1)}</span>
+        <h3 class="step__title">${esc(p.titulo)}</h3>
+      </div>
+      <div class="step__body"><p class="step__text">${esc(p.texto)}</p></div>
+      <div class="step__media stage-slide stage-slide--${esc(p.ilustracion || 'foto')}" aria-hidden="true">${visual(p)}</div>
+    </li>`).join('');
+  if (stage) {
+    stage.innerHTML = sistema.pasos.map((p, i) => `
+      <div class="stage-slide stage-slide--${esc(p.ilustracion || 'foto')}${i === 0 ? ' is-active' : ''}" data-slide="${i}">${visual(p)}</div>`).join('');
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Trabajos
+   ------------------------------------------------------------------------ */
+const TIPO = { reel: 'Reel', placa: 'Placa', resultado: 'Resultado' };
+
+/** Visual de una pieza (real o pendiente). `large` = versión del lightbox */
+export function workMedia(w, { large = false } = {}) {
+  const pend = `<span class="work__pending">${w.tipo === 'resultado' ? 'Captura pendiente' : `${TIPO[w.tipo]} pendiente`}</span>`;
+  if (w.tipo === 'reel') {
+    const screen = w.pendiente || !w.archivo
+      ? `<div class="phone__screen phone__screen--empty"><span class="phone__play">${icon('play')}</span><span class="work__pending">Pendiente</span></div>`
+      : `<div class="phone__screen"><video ${large ? `src="${esc(w.archivo)}" controls autoplay` : `data-src="${esc(w.archivo)}"`} muted loop playsinline preload="none"${w.poster ? ` poster="${esc(w.poster)}"` : ''}></video></div>`;
+    // En la grilla el video carga recién al pasar el mouse / entrar en pantalla (data-src)
+    return `<div class="phone">${screen}</div>`;
+  }
+  if (w.pendiente || !w.archivo) {
+    return w.tipo === 'placa'
+      ? `<div class="ph ph--placa"><span class="ph__shape"></span><span class="sk sk--white" style="--w:70%"></span><span class="sk sk--white" style="--w:48%"></span>${pend}</div>`
+      : `<div class="ph ph--resultado"><div class="ph__rows">${[86, 64, 72, 40].map((x) => `<span><i class="sk sk--dark" style="--w:38%"></i><b style="--w:${x}%"></b></span>`).join('')}</div>${pend}</div>`;
+  }
+  return `<img src="${esc(w.archivo)}" alt="${esc(`${TIPO[w.tipo]}${w.cliente ? ` de ${w.cliente}` : ''}: ${w.descripcion || w.rubro}`)}" loading="lazy" decoding="async">`;
+}
+
+export function workTitle(w) {
+  return w.pendiente ? `${TIPO[w.tipo]} · ${w.rubro}` : (w.cliente || w.rubro);
+}
+
+function renderTrabajos() {
+  const filters = document.querySelector('[data-filters]');
+  const grid = document.querySelector('[data-works]');
+  if (!grid) return;
+  if (filters) {
+    filters.innerHTML = ['Todos', ...rubros].map((r, i) => `
+      <button type="button" class="filter" data-filter="${esc(i === 0 ? '*' : r)}" aria-pressed="${i === 0}">${esc(r)}</button>`).join('');
+  }
+  grid.innerHTML = trabajos.items.map((w, i) => `
+    <li class="work work--${w.tipo}${w.pendiente ? ' work--pending' : ''}" data-rubro="${esc(w.rubro)}" data-work="${i}">
+      <button type="button" class="work__btn" data-cursor="view" aria-label="Ver ${esc(TIPO[w.tipo].toLowerCase())}: ${esc(workTitle(w))}${w.pendiente ? ' (pendiente)' : ''}">
+        <span class="work__media">${workMedia(w)}</span>
+      </button>
+      <div class="work__meta">
+        <span class="work__tag">${TIPO[w.tipo]}</span>
+        <p class="work__title">${esc(workTitle(w))}</p>
+        ${w.descripcion ? `<p class="work__desc">${esc(w.descripcion)}</p>` : (w.pendiente ? '<p class="work__desc">Material pendiente de carga</p>' : '')}
+      </div>
+    </li>`).join('');
+}
+
 export function renderSections() {
   renderTitles();
   renderMarquee();
   renderNumbers();
   renderServices();
+  renderSistema();
+  renderTrabajos();
 }

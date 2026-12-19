@@ -88,6 +88,60 @@ export const illustrations = {
       <span class="illu-cursor"></span>
     </div>`,
 
+  /* ---- Pasos del Sistema Furor ---- */
+
+  /* Diagnóstico: checklist + lupa */
+  diagnostico: () => `
+    <div class="illu illu--diag">
+      <div class="illu-sheet">
+        <span class="sk sk--dark sk--title" style="--w:46%"></span>
+        ${[1, 1, 1, 0].map((ok) => `<div class="illu-check${ok ? ' is-ok' : ''}"><span class="illu-check__box">${ok ? ic('check') : ''}</span><span class="sk" style="--w:${ok ? 72 : 54}%"></span></div>`).join('')}
+      </div>
+      <span class="illu-lens">${ic('search')}</span>
+    </div>`,
+
+  /* Oferta: tarjeta de oferta clara */
+  oferta: () => `
+    <div class="illu illu--oferta">
+      <div class="illu-offer">
+        <span class="illu-offer__badge"></span>
+        <span class="sk sk--dark sk--title" style="--w:70%"></span>
+        <span class="sk" style="--w:52%"></span>
+        <ul>${[78, 64, 70].map((w) => `<li>${ic('check')}<span class="sk" style="--w:${w}%"></span></li>`).join('')}</ul>
+        <span class="illu-offer__cta"></span>
+      </div>
+    </div>`,
+
+  /* Seguimiento: tablero hasta "cerrado" */
+  seguimiento: () => `
+    <div class="illu illu--kanban">
+      ${[2, 2, 1].map((n, col) => `
+        <div class="illu-col${col === 2 ? ' illu-col--won' : ''}">
+          <span class="sk ${col === 2 ? 'sk--green' : 'sk--dark'}" style="--w:50%"></span>
+          ${Array.from({ length: n }, (_, i) => `<div class="illu-ticket${col === 1 && i === 0 ? ' is-moving' : ''}">${col === 2 ? `<span class="illu-ticket__ok">${ic('check')}</span>` : ''}<span class="sk" style="--w:${[80, 60][i]}%"></span><span class="sk" style="--w:${[50, 70][i]}%"></span></div>`).join('')}
+        </div>`).join('')}
+    </div>`,
+
+  /* Optimización: comparación A/B */
+  optimizacion: () => `
+    <div class="illu illu--opt">
+      <div class="illu-ab">
+        ${[['A', [46, 38, 52]], ['B', [64, 72, 86]]].map(([k, bars]) => `
+          <div class="illu-ab__group${k === 'B' ? ' is-best' : ''}">
+            <div class="illu-ab__bars">${bars.map((h) => `<i style="--h:${h}%"></i>`).join('')}</div>
+            <span class="illu-ab__key">${k}</span>
+          </div>`).join('')}
+      </div>
+      <span class="illu-chip">${ic('trending-up')}<span class="sk sk--dark" style="--w:46px"></span></span>
+    </div>`,
+
+  /* Escalar: barras que crecen */
+  escalar: () => `
+    <div class="illu illu--scale">
+      <div class="illu-steps">${[22, 34, 48, 66, 88].map((h, i) => `<i style="--h:${h}%;--d:${i * 0.12}s"></i>`).join('')}</div>
+      <svg class="illu-arrow" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M6 86 C 60 80, 110 60, 192 10" fill="none"/></svg>
+    </div>`,
+
   /* Búsqueda con el anuncio primero */
   google: () => `
     <div class="illu illu--google">

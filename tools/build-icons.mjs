@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const BRANDS = { meta: 'meta', instagram: 'instagram', whatsapp: 'whatsapp', google: 'googleads', tiktok: 'tiktok' };
 const LUCIDE = [
   // interfaz
-  'arrow-up-right', 'arrow-down', 'play', 'x', 'menu', 'check', 'map-pin', 'mail', 'chevron-down',
+  'arrow-up-right', 'arrow-down', 'arrow-left', 'arrow-right', 'play', 'x', 'menu', 'check', 'map-pin', 'mail', 'chevron-down',
   // rubros
   'utensils', 'car', 'sparkles', 'cpu', 'factory', 'shirt', 'plane',
   // servicios
