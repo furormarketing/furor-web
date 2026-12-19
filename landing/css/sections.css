@@ -22,7 +22,7 @@
   text-align: center;
 }
 
-/* Titular: línea sans + línea de acento serif itálica verde */
+/* Titular: línea en tinta + línea de acento en Montserrat verde */
 .hero__title {
   margin-top: clamp(1.25rem, 2.4vw, 1.75rem);
   max-width: 15.5em;
@@ -33,18 +33,14 @@
 }
 .hero__line { display: block; }
 .hero__line--accent {
-  margin-top: .06em;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.14em;
-  line-height: 1;
-  letter-spacing: -0.015em;
+  margin-top: .04em;
+  font-weight: 700;
+  line-height: 1.02;
   color: var(--green-700);
   white-space: nowrap;
 }
 @media (max-width: 479px) {
-  .hero__line--accent { font-size: 1.02em; }
+  .hero__line--accent { font-size: .8em; }
 }
 /* Palabras partidas para la animación (máscara + blur) */
 .word { display: inline-block; white-space: nowrap; }
