@@ -381,9 +381,21 @@ const openPedidos = () => S.mensajes.filter(m=>m.pedido && !m.resuelto);
 
 /* ---------- Render ---------- */
 const LOGO = "img/logo-furor.png";
+/* Pantalla de inicio (verde de marca) mientras la app trae los datos */
+const SPLASH_HTML = `<img src="${LOGO}" alt=""><div class="sp-t">Furor Marketing</div><div class="sp-s">PANEL OPERATIVO</div><div class="sp-bar"><i></i></div><div class="sp-foot">Tucumán · Salta · Santiago del Estero</div>`;
+function mostrarSplash(){
+  let sp=document.getElementById("splash");
+  if(!sp){ sp=document.createElement("div"); sp.id="splash"; sp.className="splash"; sp.setAttribute("role","status"); sp.setAttribute("aria-label","Cargando Furor Marketing"); sp.innerHTML=SPLASH_HTML; document.body.appendChild(sp); }
+  clearTimeout(sp._t); sp.classList.remove("out");
+}
+function ocultarSplash(){
+  const sp=document.getElementById("splash"); if(!sp||sp.classList.contains("out")) return;
+  sp.classList.add("out"); sp._t=setTimeout(()=>sp.remove(),450);
+}
 function render(){
   const root=$("#root");
-  if(S.loading){ root.innerHTML=`<div class="login"><div class="side-brand"><img src="${LOGO}" alt="Furor Marketing"><div></div><small>Cargando…</small></div><div class="form-side"><div class="box"><p>Cargando…</p></div></div></div>`; return; }
+  if(S.loading){ mostrarSplash(); return; }
+  ocultarSplash();
   if(!S.session) return renderLogin();
   if(S.errCarga){
     root.innerHTML=`<div class="login"><div class="side-brand"><img src="${LOGO}" alt="Furor Marketing"><div><h2>Panel interno del equipo Furor</h2></div><small>Furor Marketing</small></div><div class="form-side"><div class="box"><img class="mobile-logo" src="${LOGO}" alt="Furor Marketing"><h1>Sin conexión</h1><p>No pudimos traer los datos. Revisá internet y probá de nuevo.</p><button class="btn pri block" onclick="afterAuth()">Reintentar</button><button class="btn block" style="margin-top:8px" onclick="logout()">Salir y volver a entrar</button></div></div></div>`;
@@ -1787,7 +1799,7 @@ function fillTpl(txt, vars){ return String(txt).replace(/\{(\w+)\}/g,(m,k)=>vars
 function vPlantillas(){
   const list=S.plantillas.filter(p=>!S.f.tplEt||p.etapa===S.f.tplEt);
   const etapas=ETAPAS_TPL.filter(e=>S.plantillas.some(p=>p.etapa===e));
-  return `${pageHead("Ventas","Plantillas de mensajes","Mensajes probados para cada etapa del seguimiento. Tocá <b>Usar</b>, completá el nombre y mandalo por WhatsApp.",isAdmin()?`<button class="btn pri" onclick="formPlantilla()">${icon("plus")}Nueva plantilla</button>`:"")}
+  return `${pageHead("Ventas","Plantillas de mensajes","",isAdmin()?`<button class="btn pri" onclick="formPlantilla()">${icon("plus")}Nueva plantilla</button>`:"")}
   <div class="note">${icon("message")}<span>Las palabras entre llaves se completan solas: <b>{nombre}</b>, <b>{negocio}</b>, <b>{sede}</b> y <b>{setter}</b> (tu nombre).</span></div>
   <div class="toolbar"><div class="seg">${["",...etapas].map(e=>`<button class="${S.f.tplEt===e?"on":""}" onclick="S.f.tplEt='${e}';render()">${e||"Todas"}</button>`).join("")}</div></div>
   <div class="grid g3">${list.map(p=>`<div class="tpl">
