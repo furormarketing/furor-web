@@ -131,8 +131,8 @@ export const hero = {
    aviso de "video en producción".
    ------------------------------------------------------------------------ */
 export const video = {
-  src: '',
-  poster: '',
+  src: 'assets/video/como-trabajamos.mp4',
+  poster: 'assets/video/como-trabajamos-poster.jpg',
   titulo: 'Cómo trabajamos en Furor',
   pendiente: 'Estamos terminando de editar este video. Mientras tanto, escribinos y te contamos todo por WhatsApp.',
 };
