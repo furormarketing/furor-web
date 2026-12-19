@@ -335,13 +335,82 @@ export const trabajos = {
 };
 
 /* ---------------------------------------------------------------------------
-   Cupos (Fase 5). Si `disponibles` es 0, el bloque pasa a "Lista de espera".
+   Para quién es / para quién no es
+   ------------------------------------------------------------------------ */
+export const paraQuien = {
+  etiqueta: 'Antes de avanzar',
+  titulo: '¿Es para',
+  acento: 'tu negocio?',
+  texto: 'Preferimos decirlo de entrada: no trabajamos con todos. Así sabés si tiene sentido arrancar.',
+  si: {
+    titulo: 'Es para vos si…',
+    items: [
+      'Tenés un negocio funcionando y querés más consultas por WhatsApp.',
+      'Lo que vendés ya se vende: querés que lo conozca más gente.',
+      'Podés responder rápido, o querés que un setter lo haga por vos.',
+      'Vas a destinar un presupuesto a pauta, además de los honorarios.',
+      'Querés ver números claros cada mes: mensajes, costo por mensaje y ventas.',
+    ],
+  },
+  no: {
+    titulo: 'No es para vos si…',
+    items: [
+      'Buscás resultados garantizados en una semana.',
+      'Solo querés "subir posteos" sin un objetivo de ventas.',
+      'No querés invertir en publicidad paga.',
+      'Nadie va a responder los mensajes que lleguen.',
+      'Esperás que los anuncios arreglen un producto que no se vende.',
+    ],
+  },
+};
+
+/* ---------------------------------------------------------------------------
+   Preguntas frecuentes
+   Las respuestas las tiene que escribir Furor (precios, plazos, contratos):
+   mientras tanto van como pendientes. Para cargar una: `respuesta: '…'` y
+   `pendiente: false`.
+   ------------------------------------------------------------------------ */
+export const faq = {
+  etiqueta: 'Preguntas frecuentes',
+  titulo: 'Lo que siempre',
+  acento: 'nos preguntan',
+  texto: '¿Te quedó otra duda? Escribinos por WhatsApp y te respondemos.',
+  items: [
+    { pregunta: '¿Cuánto tengo que invertir en publicidad además de los honorarios?', respuesta: '', pendiente: true },
+    { pregunta: '¿En cuánto tiempo empiezo a ver resultados?', respuesta: '', pendiente: true },
+    { pregunta: '¿Hay un tiempo mínimo de contrato?', respuesta: '', pendiente: true },
+    { pregunta: '¿Quién responde los mensajes que llegan por WhatsApp?', respuesta: '', pendiente: true },
+    { pregunta: '¿Qué necesitan de mi parte para arrancar?', respuesta: '', pendiente: true },
+    { pregunta: '¿Cómo me entero de cómo van las campañas?', respuesta: '', pendiente: true },
+    { pregunta: '¿Trabajan con negocios de otras provincias?', respuesta: '', pendiente: true },
+    { pregunta: '¿Qué pasa si las campañas no funcionan como esperábamos?', respuesta: '', pendiente: true },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Cupos del mes
+   · mes: 'auto' usa el mes actual; o escribilo ('Enero').
+   · Si `disponibles` es 0, el bloque pasa a "Lista de espera".
+   · Con `pendiente: true` se muestra marcado como dato pendiente.
+   Nada de contadores falsos: poné los números reales.
    ------------------------------------------------------------------------ */
 export const cupos = {
-  mes: 'Enero',
+  mes: 'auto',
   disponibles: 0,
   total: 0,
   pendiente: true,
+  texto: 'Tomamos pocos negocios nuevos por mes para atender bien a cada uno.',
+  textoEspera: 'Este mes no quedan lugares. Escribinos y te sumamos a la lista de espera.',
+};
+
+/* ---------------------------------------------------------------------------
+   CTA final
+   ------------------------------------------------------------------------ */
+export const cierre = {
+  titulo: '¿Arrancamos?',
+  texto: 'Ya tenés la propuesta. Escribinos por WhatsApp y coordinamos el primer paso.',
+  boton: 'Quiero avanzar',
+  sedesTitulo: 'O escribile directo a tu sede',
 };
 
 /* ---------------------------------------------------------------------------
@@ -350,6 +419,13 @@ export const cupos = {
 export const contacto = {
   email: 'furoragencia@gmail.com',
   marca: 'Furor Marketing',
+  bajada: 'Publicidad en Meta Ads que termina en conversaciones de WhatsApp. Tucumán, Salta y Santiago del Estero.',
+};
+
+/** Botón flotante de WhatsApp (aparece después del hero) */
+export const flotante = {
+  etiqueta: 'Hablar por WhatsApp',
+  titulo: '¿A qué sede le escribís?',
 };
 
 /* ---------------------------------------------------------------------------

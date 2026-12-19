@@ -20,6 +20,8 @@ js/modules/           render (content.js → HTML), motion (Lenis + ScrollTrigge
                       Furor con paso a paso fijo), works (filtros, reels, lightbox),
                       places (mapa de sedes), map-data (generado: provincias),
                       backstage (galería horizontal), testimonials (carrusel),
+                      closing (para quién, FAQ, cupos, CTA final, footer),
+                      floating (botón flotante de WhatsApp),
                       ui (cursor + modal)
 js/vendor/            GSAP, ScrollTrigger y Lenis (copias locales)
 assets/logo/          Logo original de Furor (no se modifica)
@@ -44,6 +46,10 @@ En `js/content.js` → `trabajos.items`: completá `cliente`, `descripcion`, `ar
 - **Detrás de escena:** solo fotos reales del equipo (ver `assets/IMAGE_PROMPTS.md`).
 - **Testimonios:** solo reales y con permiso. El formato está comentado en `content.js` → `testimonios`.
 
+## Preguntas frecuentes y cupos
+- **FAQ:** `content.js` → `faq.items`. Completá `respuesta` y poné `pendiente: false`.
+- **Cupos:** `content.js` → `cupos`. Poné los números reales (`disponibles`, `total`) y `pendiente: false`. Si `disponibles` es 0, se muestra "Lista de espera". `mes: 'auto'` usa el mes actual.
+
 ## Cambiar una foto
 1. Guardá la foto original en `assets/src/` con el nombre de destino (ver `assets/IMAGE_PROMPTS.md`, por ejemplo `hero.jpg`).
 2. `npm install` (una sola vez) y `npm run images`.
@@ -59,7 +65,7 @@ y abrí http://localhost:8080
 2. ✅ Marquee, números, servicios
 3. ✅ Sistema Furor, trabajos
 4. ✅ Sedes (mapa interactivo + Córdoba próximamente), detrás de escena, testimonios
-5. Para quién es, FAQ, cupos, CTA final, footer, botón flotante
+5. ✅ Para quién es, FAQ, cupos, CTA final, footer, botón flotante
 6. Pulido, responsive, performance, accesibilidad, imagen OG y deploy
 
 ## Créditos

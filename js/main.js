@@ -16,12 +16,15 @@ import { initCursor, initVideoModal } from './modules/ui.js';
 import { renderPlaces, initPlaces } from './modules/places.js';
 import { renderBackstage, initBackstage } from './modules/backstage.js';
 import { renderTestimonials, initTestimonials } from './modules/testimonials.js';
+import { renderClosing, initFaq, initSlots, initMagnetic } from './modules/closing.js';
+import { initFloating } from './modules/floating.js';
 
 render();
 renderSections();
 renderPlaces();
 renderBackstage();
 renderTestimonials();
+renderClosing();
 
 if (window.gsap && window.ScrollTrigger) {
   try {
@@ -38,6 +41,7 @@ if (window.gsap && window.ScrollTrigger) {
     initWorks();
     initPlaces();
     initTestimonials();
+    initMagnetic();
     initCursor();
     initVideoModal();
     // Recalcular posiciones cuando terminan de cargar fuentes e imágenes
@@ -54,3 +58,8 @@ if (window.gsap && window.ScrollTrigger) {
   initPlaces();
   initTestimonials();
 }
+
+// Sin dependencia de GSAP: funcionan siempre
+initFaq();
+initSlots();
+initFloating();

@@ -481,3 +481,97 @@
 .cursor.is-view .cursor__dot { opacity: 0; }
 .cursor.is-hidden { opacity: 0; }
 .has-cursor, .has-cursor a, .has-cursor button { cursor: none; }
+
+/* =============================================================================
+   LINKS CON SUBRAYADO QUE SE DIBUJA (izquierda → derecha)
+   ========================================================================== */
+.link {
+  position: relative;
+  display: inline-block;
+  padding-block: .15rem;
+  transition: color .3s var(--ease);
+}
+.link::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform .45s var(--ease);
+}
+.link:hover::after, .link:focus-visible::after { transform: scaleX(1); transform-origin: left center; }
+
+/* =============================================================================
+   BOTÓN FLOTANTE DE WHATSAPP
+   ========================================================================== */
+.wa-float {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 60; /* debajo del menú mobile y de los diálogos */
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  opacity: 0;
+  transform: translateY(24px) scale(.9);
+  pointer-events: none;
+  transition: opacity .4s var(--ease), transform .5s var(--ease-out);
+}
+.wa-float.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+.wa-float__btn {
+  position: relative;
+  display: grid; place-items: center;
+  width: 56px; height: 56px;
+  border: 0; border-radius: 50%;
+  background: var(--green-700);
+  color: var(--white);
+  box-shadow: 0 8px 24px rgba(11, 35, 26, .35), 0 0 0 1px rgba(255, 255, 255, .08) inset;
+  cursor: pointer;
+  transition: transform .3s var(--ease), background .3s var(--ease);
+}
+.wa-float__btn:hover { transform: translateY(-2px) scale(1.04); background: var(--green-500); }
+.wa-float__btn:focus-visible { outline: 3px solid var(--green-300); outline-offset: 3px; }
+.wa-float__btn svg { position: absolute; width: 26px; height: 26px; transition: transform .35s var(--ease), opacity .25s var(--ease); }
+.wa-float__close { opacity: 0; transform: rotate(-90deg) scale(.6); }
+.wa-float.is-open .wa-float__icon { opacity: 0; transform: rotate(90deg) scale(.6); }
+.wa-float.is-open .wa-float__close { opacity: 1; transform: none; }
+/* Halo suave para que se note sin molestar */
+.wa-float__btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--green-500);
+  opacity: 0;
+  animation: wa-halo 3.2s var(--ease) infinite 1s;
+}
+.wa-float.is-open .wa-float__btn::before { animation: none; }
+@keyframes wa-halo { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(1.45); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wa-float__btn::before { animation: none; } }
+
+.wa-float__menu {
+  width: min(270px, calc(100vw - 32px));
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateY(10px) scale(.97);
+  transform-origin: bottom right;
+  transition: opacity .25s var(--ease), transform .3s var(--ease-out);
+}
+.wa-float__menu.is-visible { opacity: 1; transform: none; }
+.wa-float__title { padding: 2px 6px 10px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.wa-float__menu ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.wa-float__item {
+  display: flex; align-items: center; gap: .7rem;
+  min-height: 48px;
+  padding: .6rem .75rem;
+  border-radius: 14px;
+  font-weight: 600; font-size: .92rem;
+  color: var(--ink);
+  transition: background .25s var(--ease);
+}
+.wa-float__item span { flex: 1; }
+.wa-float__item:hover, .wa-float__item:focus-visible { background: var(--green-100); }
+.wa-float__flag { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); flex: none; }
+.wa-float__arrow { width: 14px; height: 14px; opacity: .5; }

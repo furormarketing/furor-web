@@ -379,9 +379,110 @@
     </div>
   </section>
 
-  <section class="stub" id="faq"><div class="container"><p class="stub__tag">Fase 5</p><h2>Preguntas frecuentes</h2></div></section>
+  <!-- ====================================================================
+       PARA QUIÉN ES / NO ES
+       ==================================================================== -->
+  <section class="fit" id="para-quien" aria-labelledby="fit-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="paraQuien.etiqueta">Antes de avanzar</span></p>
+        <h2 class="section-title" id="fit-title" data-title="paraQuien" data-split>¿Es para <span class="accent">tu negocio?</span></h2>
+        <p class="section-lead" data-c="paraQuien.texto" data-reveal></p>
+      </div>
+      <div class="fit__grid" data-fit data-reveal-group></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PREGUNTAS FRECUENTES · acordeón
+       ==================================================================== -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="container faq__grid">
+      <div class="section-head faq__head">
+        <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="faq.etiqueta">Preguntas frecuentes</span></p>
+        <h2 class="section-title" id="faq-title" data-title="faq" data-split>Lo que siempre <span class="accent">nos preguntan</span></h2>
+        <p class="section-lead" data-c="faq.texto" data-reveal></p>
+        <a class="btn btn--outline btn--sm" data-wa href="https://wa.me/5493814953316" target="_blank" rel="noopener" data-reveal>
+          <span>Preguntar por WhatsApp</span>
+          <span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow-up-right"/></svg></span>
+        </a>
+      </div>
+      <div class="faq__list" data-faq data-reveal-group></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       CUPOS DEL MES (datos reales desde content.js; si es 0, lista de espera)
+       ==================================================================== -->
+  <section class="slots" id="cupos" aria-labelledby="cupos-title">
+    <div class="container">
+      <div class="slots__card" data-slots data-reveal></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       CTA FINAL + FOOTER
+       ==================================================================== -->
+  <section class="finale section-dark" id="contacto" data-bg="#0B231A" data-bg-start="top 55%" data-bg-end="top 10%" aria-labelledby="finale-title">
+    <div class="container finale__inner">
+      <h2 class="finale__title" id="finale-title" data-split data-c="cierre.titulo">¿Arrancamos?</h2>
+      <p class="finale__text" data-c="cierre.texto" data-reveal></p>
+      <div class="finale__magnet" data-magnetic data-reveal>
+        <a class="btn btn--light finale__btn" data-wa href="https://wa.me/5493814953316" target="_blank" rel="noopener">
+          <svg class="finale__wa" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+          <span data-c="cierre.boton">Quiero avanzar</span>
+          <span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow-up-right"/></svg></span>
+        </a>
+      </div>
+      <p class="finale__sub" data-c="cierre.sedesTitulo" data-reveal></p>
+      <ul class="finale__sedes" data-finale-sedes data-reveal-group></ul>
+    </div>
+
+    <footer class="footer container" data-footer>
+      <div class="footer__top">
+        <div class="footer__brand">
+          <img class="footer__logo" src="assets/logo/logo-furor.png" width="500" height="500" alt="Furor Marketing" loading="lazy" decoding="async">
+          <p class="footer__bajada" data-c="contacto.bajada"></p>
+        </div>
+        <nav class="footer__col" aria-label="Secciones">
+          <p class="footer__label">Secciones</p>
+          <ul data-footer-links></ul>
+        </nav>
+        <div class="footer__col">
+          <p class="footer__label">Instagram</p>
+          <ul data-footer-ig></ul>
+        </div>
+        <div class="footer__col">
+          <p class="footer__label">Contacto</p>
+          <ul>
+            <li><a class="link" data-email href="mailto:furoragencia@gmail.com"><span data-c="contacto.email">furoragencia@gmail.com</span></a></li>
+            <li><a class="link" data-wa href="https://wa.me/5493814953316" target="_blank" rel="noopener">WhatsApp</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>© <span data-year></span> <span data-c="contacto.marca">Furor Marketing</span></p>
+        <a class="link" href="#top">Volver arriba ↑</a>
+      </div>
+    </footer>
+  </section>
 
 </main>
+</div>
+
+<!-- ======================================================================
+     BOTÓN FLOTANTE DE WHATSAPP (aparece después del hero, menú por sede)
+     ====================================================================== -->
+<div class="wa-float" data-wa-float>
+  <div class="wa-float__menu" id="wa-float-menu" data-wa-menu hidden>
+    <p class="wa-float__title" data-c="flotante.titulo">¿A qué sede le escribís?</p>
+    <ul data-wa-menu-list></ul>
+  </div>
+  <button type="button" class="wa-float__btn" data-wa-toggle aria-expanded="false" aria-controls="wa-float-menu">
+    <svg class="wa-float__icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+    <svg class="wa-float__close" aria-hidden="true"><use href="#i-x"/></svg>
+    <span class="visually-hidden" data-c="flotante.etiqueta">Hablar por WhatsApp</span>
+  </button>
 </div>
 
 <!-- ======================================================================

@@ -90,7 +90,7 @@ export function initBackgrounds() {
   document.querySelectorAll('[data-bg]').forEach((section) => {
     const color = section.dataset.bg;
     // --canvas-bg: color del lienzo · --dark (0 → 1) lo usan los textos que quedan visibles durante el cambio
-    gsap.timeline({ scrollTrigger: { trigger: section, start: 'top 85%', end: 'top 25%', scrub } })
+    gsap.timeline({ scrollTrigger: { trigger: section, start: section.dataset.bgStart || 'top 85%', end: section.dataset.bgEnd || 'top 25%', scrub } })
       .fromTo(canvas, { '--canvas-bg': base, '--dark': 0 }, { '--canvas-bg': MID, '--dark': 0.5, ease: 'none', immediateRender: false })
       .to(canvas, { '--canvas-bg': color, '--dark': 1, ease: 'none' });
     gsap.timeline({ scrollTrigger: { trigger: section, start: 'bottom 70%', end: 'bottom 25%', scrub } })
