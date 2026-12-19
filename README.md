@@ -71,7 +71,7 @@ y abrí http://localhost:8080
 
 ## Imagen para compartir y dominio
 - La imagen que aparece al mandar el link por WhatsApp es `assets/img/og.jpg`. Para cambiar el texto, editá `tools/og/og.html` y corré `npm run og`.
-- Las URLs absolutas (canonical, `og:url`, `og:image`, JSON-LD) apuntan a `https://furormarketing.github.io/furor-web/`. Si se conecta un dominio propio, cambialas en el `<head>` de `index.html`.
+- Las URLs absolutas (canonical, `og:url`, `og:image`, JSON-LD) apuntan a `https://furormarketing.github.io/furor-web/landing/`. Si se conecta un dominio propio, cambialas en el `<head>` de `index.html`.
 
 ## Rendimiento (Lighthouse mobile, fase 6)
 Performance 98 · Accesibilidad 100 · Buenas prácticas 100 · SEO 100 · LCP 1,1 s · CLS 0,009.
@@ -80,3 +80,7 @@ El titular del hero entra con CSS (no espera al JS) porque es el elemento LCP.
 ## Créditos
 - Mapa de sedes: provincias de [Natural Earth](https://www.naturalearthdata.com/) (dominio público).
 - Íconos: [Lucide](https://lucide.dev) (ISC) y [Simple Icons](https://simpleicons.org) (CC0).
+
+## Publicación
+La landing se publica en la carpeta `landing/` de la rama `main` → https://furormarketing.github.io/furor-web/landing/
+La portada actual y la app (`app/`) no se tocan. Para actualizarla: copiar `index.html`, `css/`, `js/` y `assets/` (sin `assets/src`) a `main:landing/`.
