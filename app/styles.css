@@ -2000,3 +2000,16 @@ body.ag-mov{user-select:none;-webkit-user-select:none}
 .g3{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
 .ent-grid{grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))}
 .people{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+
+/* ---------- Pantalla de inicio (splash) ---------- */
+.splash{position:fixed;inset:0;z-index:9999;background:#185638;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);transition:opacity .4s ease,visibility .4s;font-family:var(--font-body,system-ui,sans-serif)}
+.splash.out{opacity:0;visibility:hidden;pointer-events:none}
+.splash img{width:120px;height:120px;border-radius:26px;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 18px 40px rgba(0,0,0,.25);animation:spIn .5s ease both}
+.splash .sp-t{margin-top:22px;font:700 17px var(--font-display,system-ui,sans-serif);letter-spacing:.02em}
+.splash .sp-s{margin-top:4px;font-size:12px;letter-spacing:.18em;opacity:.7}
+.splash .sp-bar{margin-top:26px;width:160px;height:3px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+.splash .sp-bar i{position:absolute;top:0;bottom:0;width:40%;background:#fff;border-radius:99px;animation:spBar 1.3s ease-in-out infinite}
+.splash .sp-foot{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));font-size:11.5px;opacity:.55;letter-spacing:.06em;text-align:center;padding:0 16px}
+@keyframes spBar{0%{left:-40%}100%{left:100%}}
+@keyframes spIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.splash img{animation:none}.splash .sp-bar i{animation:none;left:30%}}
