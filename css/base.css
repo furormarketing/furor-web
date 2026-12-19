@@ -14,13 +14,6 @@
   font-display: swap;
   src: url('../assets/fonts/montserrat-latin-var.woff2') format('woff2');
 }
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../assets/fonts/instrument-serif-italic-latin.woff2') format('woff2');
-}
 /* Fallbacks con métricas ajustadas para que el cambio de fuente no mueva nada */
 @font-face {
   font-family: 'Montserrat Fallback';
@@ -28,12 +21,6 @@
   size-adjust: 113%;
   ascent-override: 85%;
   descent-override: 22%;
-}
-@font-face {
-  font-family: 'Serif Fallback';
-  src: local('Georgia');
-  size-adjust: 88%;
-  font-style: italic;
 }
 
 /* -----------------------------------------------------------------------------
@@ -59,7 +46,7 @@
 
   /* Tipografía */
   --font-sans: 'Montserrat', 'Montserrat Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Instrument Serif', 'Serif Fallback', Georgia, serif;
+  --font-serif: var(--font-sans); /* acentos: todo en Montserrat */
   --fs-h1: clamp(2.6rem, 6vw, 5.2rem);
   --fs-h2: clamp(2rem, 4.4vw, 3.6rem);
   --fs-h3: clamp(1.25rem, 1.8vw, 1.5rem);
@@ -193,11 +180,11 @@ p { text-wrap: pretty; }
   padding-inline: var(--gutter);
 }
 
-/* Texto de acento: serif itálica verde. Solo para palabras sueltas. */
+/* Texto de acento: Montserrat bold verde. Solo para palabras sueltas. */
 .accent {
   font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
+  font-style: normal;
+  font-weight: 700;
   color: var(--green-700);
   letter-spacing: -0.01em;
 }

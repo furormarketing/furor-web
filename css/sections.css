@@ -351,8 +351,8 @@
 }
 .stat__affix {
   font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
+  font-style: normal;
+  font-weight: 700;
   color: var(--green-300);
   letter-spacing: 0;
   margin-right: .04em;
@@ -729,7 +729,7 @@
 .step.is-active .step__dot { box-shadow: 0 0 0 6px rgba(143, 193, 164, .15); }
 .step__head { display: flex; align-items: baseline; gap: .9rem; }
 .step__num {
-  font-family: var(--font-serif); font-style: italic;
+  font-family: var(--font-serif); font-style: normal; font-weight: 700;
   font-size: 1.15rem;
   color: var(--green-300);
   font-variant-numeric: tabular-nums;
@@ -775,7 +775,7 @@
   .process__num-mask { display: inline-block; overflow: hidden; padding: .05em .06em .12em 0; }
   .process__num {
     display: inline-block;
-    font-family: var(--font-serif); font-style: italic;
+    font-family: var(--font-serif); font-style: normal; font-weight: 700;
     font-size: clamp(4.5rem, 8vw, 7.5rem);
     color: var(--green-300);
     font-variant-numeric: tabular-nums;
@@ -1420,7 +1420,7 @@
 .place__name { font-size: var(--fs-h3); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
 .place__city { display: flex; align-items: center; gap: .3rem; margin-top: .2rem; font-size: .85rem; color: var(--muted); }
 .place__city svg { width: 14px; height: 14px; flex: none; }
-.place__index { font-family: var(--font-serif); font-style: italic; font-size: 1.6rem; color: var(--green-300); line-height: 1; }
+.place__index { font-family: var(--font-serif); font-style: normal; font-weight: 700; font-size: 1.6rem; color: var(--green-300); line-height: 1; }
 .place__links { display: grid; gap: 6px; margin-top: 1rem; }
 @media (min-width: 1024px) and (max-width: 1279px) { .place__links { grid-template-columns: 1fr; } }
 @media (min-width: 1280px), (max-width: 639px) and (min-width: 420px) { .place__links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1511,7 +1511,7 @@
 .shot__ph .work__pending { bottom: 14px; }
 .shot__cap { display: flex; align-items: baseline; gap: .6rem; margin-top: .9rem; max-width: 34ch; }
 .shot__num { font-size: .72rem; font-weight: 700; letter-spacing: .08em; color: var(--green-300); }
-.shot__text { font-family: var(--font-serif); font-style: italic; font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.2; color: var(--green-100); }
+.shot__text { font-family: var(--font-serif); font-style: normal; font-weight: 700; font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.2; color: var(--green-100); }
 .backstage__foot { margin-top: clamp(24px, 3vw, 40px); }
 .backstage__bar { display: block; height: 2px; border-radius: 2px; background: rgba(143, 193, 164, .18); overflow: hidden; }
 .backstage__bar-fill { display: block; height: 100%; background: var(--green-300); transform: scaleX(0); transform-origin: 0 50%; }
@@ -1599,7 +1599,7 @@
   transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
 }
 .tm__card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
-.tm__mark { font-family: var(--font-serif); font-style: italic; font-size: 5rem; line-height: .6; height: 2.2rem; color: var(--green-300); }
+.tm__mark { font-family: var(--font-serif); font-style: normal; font-weight: 700; font-size: 5rem; line-height: .6; height: 2.2rem; color: var(--green-300); }
 .tm__text { flex: 1; margin: 1rem 0 1.5rem; font-size: 1.05rem; line-height: 1.6; color: var(--ink); }
 .tm__who { display: flex; align-items: center; gap: .8rem; margin-top: auto; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .tm__avatar { width: 48px; height: 48px; flex: none; border-radius: 50%; object-fit: cover; background: var(--green-100); }
@@ -1791,11 +1791,11 @@
 }
 .finale__title {
   font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(4.2rem, 16vw, 13rem);
-  line-height: .9;
-  letter-spacing: -.02em;
+  font-style: normal;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 10.5vw, 9rem);
+  line-height: .95;
+  letter-spacing: -.035em;
   color: var(--green-100);
 }
 .finale__text { max-width: 44ch; margin-top: clamp(16px, 2vw, 28px); font-size: var(--fs-lead); color: rgba(230, 240, 234, .78); }
