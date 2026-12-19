@@ -267,6 +267,36 @@
 }
 .nav__cta { display: none; }
 
+/* Acceso a WhatsApp en la barra (solo celular) */
+.nav__wa {
+  margin-left: auto;
+  margin-right: -.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  height: 44px;
+  padding: 0 1rem 0 .35rem;
+  border-radius: var(--r-pill);
+  background: var(--green-100);
+  color: var(--green-950);
+  font-size: .875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color .3s var(--ease), transform .3s var(--ease);
+}
+.nav__wa:active { transform: scale(.97); }
+.nav__wa-icon {
+  display: grid; place-items: center;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--green-700);
+  color: #fff;
+}
+.nav__wa-icon svg { width: 18px; height: 18px; }
+.nav.is-compact .nav__wa { height: 38px; }
+.nav.is-compact .nav__wa-icon { width: 30px; height: 30px; }
+@media (max-width: 339px) { .nav__wa > span:last-child { display: none; } .nav__wa { padding-right: .35rem; } }
+
 .nav__burger {
   display: grid;
   place-content: center;
@@ -299,6 +329,7 @@
 
 @media (min-width: 768px) {
   .nav__cta { display: inline-flex; }
+  .nav__wa { display: none; }
   .nav__inner { padding: 0 12px 0 14px; }
 }
 @media (min-width: 1024px) {
