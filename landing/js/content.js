@@ -1,0 +1,475 @@
+/* =============================================================================
+   FUROR MARKETING · CONTENIDO EDITABLE
+   -----------------------------------------------------------------------------
+   Todo lo que se actualiza seguido vive acá: textos, números, sedes, cupos,
+   casos, testimonios y preguntas frecuentes. El maquetado lee este archivo,
+   así que para cambiar un dato NO hace falta tocar index.html ni el CSS.
+
+   Reglas:
+   · Nada de datos inventados. Lo que todavía no está confirmado va con
+     `pendiente: true` y la web lo muestra marcado como pendiente.
+   · Los números de WhatsApp van SIN 0 y SIN 15 (ej.: 3814953316). El prefijo
+     +54 9 lo agrega la web sola.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   WhatsApp: mensaje precargado que llega al chat
+   ------------------------------------------------------------------------ */
+export const whatsapp = {
+  mensaje: 'Hola! Vengo de la web de Furor, recibí la propuesta y quiero avanzar',
+  // Sede que usan los botones generales ("Hablar por WhatsApp")
+  sedePorDefecto: 'tucuman',
+};
+
+/* ---------------------------------------------------------------------------
+   Sedes
+   · estado: 'activa' o 'pronto' (las "pronto" se muestran en el mapa con
+     bandera punteada y sin WhatsApp propio).
+   · ciudad + coordenadas (longitud, latitud) ubican la bandera en el mapa.
+   ------------------------------------------------------------------------ */
+export const sedes = [
+  {
+    id: 'tucuman',
+    nombre: 'Tucumán',
+    ciudad: 'San Miguel de Tucumán',
+    coords: [-65.22, -26.82],
+    estado: 'activa',
+    whatsapp: '3814953316',
+    instagram: 'furormarketing_',
+  },
+  {
+    id: 'salta',
+    nombre: 'Salta',
+    ciudad: 'Salta',
+    coords: [-65.41, -24.79],
+    estado: 'activa',
+    whatsapp: '3872260178',
+    instagram: 'furormarketingsalta',
+  },
+  {
+    id: 'sde',
+    nombre: 'Santiago del Estero',
+    ciudad: 'Santiago del Estero',
+    coords: [-64.26, -27.8],
+    estado: 'activa',
+    whatsapp: '3858523537',
+    instagram: 'furormarketingsde',
+  },
+  {
+    id: 'cordoba',
+    nombre: 'Córdoba',
+    ciudad: 'Córdoba',
+    coords: [-64.18, -31.42],
+    estado: 'pronto',
+    whatsapp: '',
+    instagram: '',
+  },
+];
+
+/** Textos de la sección Sedes */
+export const sedesSeccion = {
+  etiqueta: 'Sedes',
+  titulo: 'Estamos donde está',
+  acento: 'tu negocio',
+  texto: 'Tres sedes en el NOA y pronto Córdoba. Escribile directo a la que te queda más cerca.',
+  pronto: {
+    etiqueta: 'Próximamente',
+    texto: 'Estamos preparando la llegada a Córdoba. Si tu negocio está ahí, escribinos igual y te contamos.',
+    boton: 'Escribinos igual',
+  },
+  mapaEtiqueta: 'Argentina · Norte y centro',
+};
+
+/* ---------------------------------------------------------------------------
+   Navegación (el id tiene que coincidir con el id de cada sección)
+   ------------------------------------------------------------------------ */
+export const nav = {
+  links: [
+    { id: 'nosotros', label: 'Nosotros' },
+    { id: 'servicios', label: 'Servicios' },
+    { id: 'proceso', label: 'Proceso' },
+    { id: 'trabajos', label: 'Trabajos' },
+    { id: 'sedes', label: 'Sedes' },
+    { id: 'testimonios', label: 'Testimonios' },
+    { id: 'faq', label: 'FAQ' },
+  ],
+  cta: 'Hablar por WhatsApp',
+};
+
+/* ---------------------------------------------------------------------------
+   Hero
+   La foto del hero se reemplaza pisando los archivos assets/img/hero-*.webp
+   (mismos nombres). Acá solo va su texto alternativo.
+   ------------------------------------------------------------------------ */
+export const hero = {
+  badge: '+300 negocios activos en el NOA',
+  titulo: 'La agencia que convierte tu publicidad en',
+  // La segunda línea va en serif itálica verde. `icono` marca dónde va el
+  // cuadradito con el logo de WhatsApp.
+  acento: ['mensajes', { icono: 'whatsapp' }, '& ventas'],
+  subtitulo:
+    'Campañas de Meta Ads a WhatsApp, contenido y diseño para negocios que quieren escalar en serio. Tucumán · Salta · Santiago del Estero.',
+  ctaPrimario: 'Hablar por WhatsApp',
+  ctaSecundario: 'Ver nuestros trabajos',
+  imagenAlt:
+    'Integrante del equipo de Furor revisando un panel de métricas de campañas en la oficina, con el celular al lado.',
+  botonVideo: 'Ver cómo trabajamos',
+  // Plataformas que flotan sobre la curva (id = ícono del sprite)
+  plataformas: [
+    { id: 'meta', label: 'Meta' },
+    { id: 'instagram', label: 'Instagram' },
+    { id: 'whatsapp', label: 'WhatsApp' },
+    { id: 'google', label: 'Google Ads' },
+    { id: 'tiktok', label: 'TikTok' },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Video "Ver cómo trabajamos"
+   Cuando esté el video, poné la ruta en `src` (ej.: 'assets/video/como-trabajamos.mp4')
+   y opcionalmente un `poster`. Mientras `src` esté vacío, el modal muestra un
+   aviso de "video en producción".
+   ------------------------------------------------------------------------ */
+export const video = {
+  src: '',
+  poster: '',
+  titulo: 'Cómo trabajamos en Furor',
+  pendiente: 'Estamos terminando de editar este video. Mientras tanto, escribinos y te contamos todo por WhatsApp.',
+};
+
+/* ---------------------------------------------------------------------------
+   Franja de confianza (marquee)
+   Hoy muestra rubros. Cuando tengas permiso de clientes para mostrar su logo,
+   agregá items con `logo` (ruta a un PNG/SVG en assets/img/clientes/) y
+   `nombre` (se usa como texto alternativo):
+     { nombre: 'Nombre del cliente', logo: 'assets/img/clientes/cliente.svg' }
+   ------------------------------------------------------------------------ */
+export const marquee = {
+  titulo: 'Negocios que ya confían en Furor',
+  items: [
+    { nombre: 'Gastronomía', icono: 'utensils' },
+    { nombre: 'Automotor', icono: 'car' },
+    { nombre: 'Salud y estética', icono: 'sparkles' },
+    { nombre: 'Tecnología', icono: 'cpu' },
+    { nombre: 'Industria', icono: 'factory' },
+    { nombre: 'Indumentaria', icono: 'shirt' },
+    { nombre: 'Turismo', icono: 'plane' },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Nosotros + números
+   `pendiente: true` = falta el dato real (se muestra como "Dato pendiente").
+   `auto: 'anios'` = se calcula solo a partir de `desde`.
+   ------------------------------------------------------------------------ */
+export const nosotros = {
+  etiqueta: 'Nosotros',
+  titulo: 'Publicidad que se mide en',
+  acento: 'conversaciones reales',
+  texto:
+    'Somos Furor, una agencia con equipo en Tucumán, Salta y Santiago del Estero. Armamos las campañas, producimos el contenido y acompañamos la atención por WhatsApp hasta la venta. Trabajamos con objetivos claros y te mostramos los números como son.',
+};
+
+export const numeros = {
+  desde: '2024-08-01', // inicio de Furor
+  items: [
+    { valor: 300, prefijo: '+', label: 'negocios activos' },
+    { valor: null, prefijo: '+', label: 'mensajes a WhatsApp generados', pendiente: true },
+    { valor: 3, label: 'sedes en el NOA' },
+    { auto: 'anios', label: 'años trabajando', nota: 'desde agosto de 2024' },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Servicios (grilla bento)
+   `tamano`: 'xl' (la destacada), 'md' (con ilustración), 'sm' (compacta).
+   `ilustracion`: dibujo propio de la card (meta, contenido, diseno, setter,
+   web, google). Si cargás `imagen` (ruta en assets/img/), se muestra la foto
+   en lugar del dibujo.
+   ------------------------------------------------------------------------ */
+export const servicios = {
+  etiqueta: 'Qué hacemos',
+  titulo: 'Todo lo que necesitás para',
+  acento: 'vender por WhatsApp',
+  texto: 'Un mismo equipo se ocupa de la campaña, de las piezas y de la atención. Así nada se pierde entre proveedores.',
+  items: [
+    {
+      id: 'meta',
+      tamano: 'xl',
+      icono: 'meta',
+      titulo: 'Meta Ads a WhatsApp',
+      texto:
+        'Campañas en Facebook e Instagram pensadas para que te escriban personas con intención real de comprar. Segmentación, presupuesto y pruebas constantes.',
+      ilustracion: 'meta',
+    },
+    {
+      id: 'setter',
+      tamano: 'sm',
+      icono: 'headset',
+      titulo: 'Atención y seguimiento por setter',
+      texto: 'Respondemos, calificamos y seguimos cada consulta para que ningún mensaje se enfríe.',
+      ilustracion: 'setter',
+    },
+    {
+      id: 'google',
+      tamano: 'sm',
+      icono: 'google',
+      titulo: 'Google Ads',
+      texto: 'Aparecé cuando tu cliente ya está buscando lo que vendés.',
+      ilustracion: 'google',
+    },
+    {
+      id: 'contenido',
+      tamano: 'md',
+      icono: 'clapperboard',
+      titulo: 'Contenido y reels',
+      texto: 'Grabamos y editamos reels y piezas para tus redes y tus anuncios, con guion pensado para vender.',
+      ilustracion: 'contenido',
+    },
+    {
+      id: 'diseno',
+      tamano: 'md',
+      icono: 'palette',
+      titulo: 'Diseño gráfico',
+      texto: 'Placas, carruseles e identidad visual coherente para que tu marca se vea profesional en cada pieza.',
+      ilustracion: 'diseno',
+    },
+    {
+      id: 'web',
+      tamano: 'md',
+      icono: 'code-xml',
+      titulo: 'Desarrollo web',
+      texto: 'Landings y sitios rápidos y claros, listos para convertir visitas en consultas.',
+      ilustracion: 'web',
+    },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   El Sistema Furor (8 pasos, en este orden)
+   `ilustracion`: dibujo propio del paso. Si cargás `imagen` (ruta en
+   assets/img/), se muestra la foto en su lugar.
+   ------------------------------------------------------------------------ */
+export const sistema = {
+  etiqueta: 'Cómo trabajamos',
+  titulo: 'El Sistema',
+  acento: 'Furor',
+  texto: 'Ocho pasos, siempre en el mismo orden. Así sabés en qué etapa está tu negocio y qué viene después.',
+  pasos: [
+    {
+      titulo: 'Diagnóstico',
+      texto: 'Analizamos tu negocio, tu competencia y cómo vendés hoy para saber desde dónde arrancamos.',
+      ilustracion: 'diagnostico',
+    },
+    {
+      titulo: 'Oferta',
+      texto: 'Definimos qué vas a ofrecer en los anuncios y por qué alguien debería escribirte a vos y no a otro.',
+      ilustracion: 'oferta',
+    },
+    {
+      titulo: 'Creativos',
+      texto: 'Producimos los reels, las placas y los textos de los anuncios, pensados para tu público.',
+      ilustracion: 'diseno',
+    },
+    {
+      titulo: 'Campaña Meta Ads a WhatsApp',
+      texto: 'Lanzamos las campañas en Facebook e Instagram para que te lleguen mensajes de personas interesadas.',
+      ilustracion: 'meta',
+    },
+    {
+      titulo: 'Atención y calificación por setter',
+      texto: 'Un setter responde rápido, filtra a los curiosos y detecta a quienes están listos para comprar.',
+      ilustracion: 'setter',
+    },
+    {
+      titulo: 'Seguimiento hasta el cierre',
+      texto: 'Seguimos cada conversación hasta que se concreta la venta o queda descartada, sin dejar consultas colgadas.',
+      ilustracion: 'seguimiento',
+    },
+    {
+      titulo: 'Optimización con datos',
+      texto: 'Medimos costo por mensaje, calidad de las consultas y ventas, y ajustamos lo que no rinde.',
+      ilustracion: 'optimizacion',
+    },
+    {
+      titulo: 'Escalar',
+      texto: 'Cuando los números cierran, subimos la inversión y sumamos canales para crecer con control.',
+      ilustracion: 'escalar',
+    },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Trabajos
+   Cada pieza:
+     tipo:        'reel' | 'placa' | 'resultado'
+     rubro:       uno de `rubros` (es lo que usan los filtros)
+     cliente:     nombre del cliente (con su permiso)
+     descripcion: una línea corta
+     archivo:     ruta del archivo. Reels: .mp4 (vertical, sin audio, < 4 MB).
+                  Placas y resultados: imagen (.webp o .jpg, 4:5).
+     poster:      (solo reels) imagen que se ve antes de reproducir
+     pendiente:   true mientras no esté el material real
+   IMPORTANTE (resultados): subí las capturas YA difuminadas (nombres,
+   teléfonos, montos sensibles). Un desenfoque hecho con CSS no protege nada:
+   el archivo original se puede descargar igual.
+   ------------------------------------------------------------------------ */
+export const rubros = ['Gastronomía', 'Automotor', 'Salud y estética', 'Tecnología', 'Industria', 'Indumentaria', 'Turismo'];
+
+export const trabajos = {
+  etiqueta: 'Trabajos',
+  titulo: 'Lo que hacemos,',
+  acento: 'en la práctica',
+  texto: 'Reels, placas y resultados de campañas de nuestros clientes. Filtrá por rubro y tocá cualquier pieza para verla en grande.',
+  items: [
+    { tipo: 'reel', rubro: 'Gastronomía', cliente: '', descripcion: '', archivo: '', poster: '', pendiente: true },
+    { tipo: 'placa', rubro: 'Indumentaria', cliente: '', descripcion: '', archivo: '', pendiente: true },
+    { tipo: 'resultado', rubro: 'Automotor', cliente: '', descripcion: '', archivo: '', pendiente: true },
+    { tipo: 'placa', rubro: 'Salud y estética', cliente: '', descripcion: '', archivo: '', pendiente: true },
+    { tipo: 'reel', rubro: 'Turismo', cliente: '', descripcion: '', archivo: '', poster: '', pendiente: true },
+    { tipo: 'resultado', rubro: 'Gastronomía', cliente: '', descripcion: '', archivo: '', pendiente: true },
+    { tipo: 'placa', rubro: 'Tecnología', cliente: '', descripcion: '', archivo: '', pendiente: true },
+    { tipo: 'reel', rubro: 'Industria', cliente: '', descripcion: '', archivo: '', poster: '', pendiente: true },
+    { tipo: 'resultado', rubro: 'Salud y estética', cliente: '', descripcion: '', archivo: '', pendiente: true },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Para quién es / para quién no es
+   ------------------------------------------------------------------------ */
+export const paraQuien = {
+  etiqueta: 'Antes de avanzar',
+  titulo: '¿Es para',
+  acento: 'tu negocio?',
+  texto: 'Preferimos decirlo de entrada: no trabajamos con todos. Así sabés si tiene sentido arrancar.',
+  si: {
+    titulo: 'Es para vos si…',
+    items: [
+      'Tenés un negocio funcionando y querés más consultas por WhatsApp.',
+      'Lo que vendés ya se vende: querés que lo conozca más gente.',
+      'Podés responder rápido, o querés que un setter lo haga por vos.',
+      'Vas a destinar un presupuesto a pauta, además de los honorarios.',
+      'Querés ver números claros cada mes: mensajes, costo por mensaje y ventas.',
+    ],
+  },
+  no: {
+    titulo: 'No es para vos si…',
+    items: [
+      'Buscás resultados garantizados en una semana.',
+      'Solo querés "subir posteos" sin un objetivo de ventas.',
+      'No querés invertir en publicidad paga.',
+      'Nadie va a responder los mensajes que lleguen.',
+      'Esperás que los anuncios arreglen un producto que no se vende.',
+    ],
+  },
+};
+
+/* ---------------------------------------------------------------------------
+   Preguntas frecuentes
+   Las respuestas las tiene que escribir Furor (precios, plazos, contratos):
+   mientras tanto van como pendientes. Para cargar una: `respuesta: '…'` y
+   `pendiente: false`.
+   ------------------------------------------------------------------------ */
+export const faq = {
+  etiqueta: 'Preguntas frecuentes',
+  titulo: 'Lo que siempre',
+  acento: 'nos preguntan',
+  texto: '¿Te quedó otra duda? Escribinos por WhatsApp y te respondemos.',
+  items: [
+    { pregunta: '¿Cuánto tengo que invertir en publicidad además de los honorarios?', respuesta: '', pendiente: true },
+    { pregunta: '¿En cuánto tiempo empiezo a ver resultados?', respuesta: '', pendiente: true },
+    { pregunta: '¿Hay un tiempo mínimo de contrato?', respuesta: '', pendiente: true },
+    { pregunta: '¿Quién responde los mensajes que llegan por WhatsApp?', respuesta: '', pendiente: true },
+    { pregunta: '¿Qué necesitan de mi parte para arrancar?', respuesta: '', pendiente: true },
+    { pregunta: '¿Cómo me entero de cómo van las campañas?', respuesta: '', pendiente: true },
+    { pregunta: '¿Trabajan con negocios de otras provincias?', respuesta: '', pendiente: true },
+    { pregunta: '¿Qué pasa si las campañas no funcionan como esperábamos?', respuesta: '', pendiente: true },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Cupos del mes
+   · mes: 'auto' usa el mes actual; o escribilo ('Enero').
+   · Si `disponibles` es 0, el bloque pasa a "Lista de espera".
+   · Con `pendiente: true` se muestra marcado como dato pendiente.
+   Nada de contadores falsos: poné los números reales.
+   ------------------------------------------------------------------------ */
+export const cupos = {
+  mes: 'auto',   // 'auto' = mes actual, o escribí uno: 'Enero'
+  anio: 'auto',  // 'auto' = año en curso, o fijo: 2027
+  disponibles: 0,
+  total: 0,
+  pendiente: true,
+  texto: 'Tomamos pocos negocios nuevos por mes para atender bien a cada uno.',
+  textoEspera: 'Este mes no quedan lugares. Escribinos y te sumamos a la lista de espera.',
+};
+
+/* ---------------------------------------------------------------------------
+   CTA final
+   ------------------------------------------------------------------------ */
+export const cierre = {
+  titulo: '¿Arrancamos?',
+  texto: 'Ya tenés la propuesta. Escribinos por WhatsApp y coordinamos el primer paso.',
+  boton: 'Quiero avanzar',
+  sedesTitulo: 'O escribile directo a tu sede',
+};
+
+/* ---------------------------------------------------------------------------
+   Footer y contacto
+   ------------------------------------------------------------------------ */
+export const contacto = {
+  email: 'furoragencia@gmail.com',
+  marca: 'Furor Marketing',
+  bajada: 'Publicidad en Meta Ads que termina en conversaciones de WhatsApp. Tucumán, Salta y Santiago del Estero.',
+};
+
+/** Botón flotante de WhatsApp (aparece después del hero) */
+export const flotante = {
+  etiqueta: 'Hablar por WhatsApp',
+  titulo: '¿A qué sede le escribís?',
+};
+
+/* ---------------------------------------------------------------------------
+   Detrás de escena (galería horizontal)
+   SOLO fotos reales del equipo trabajando. Nada de fotos generadas con IA
+   acá: se presentarían como el equipo real de Furor.
+   Para cargar una: `imagen: 'assets/img/equipo-1.webp'`, `pendiente: false`.
+   `forma`: 'vertical' | 'horizontal' | 'cuadrada' (cambia el formato).
+   ------------------------------------------------------------------------ */
+export const detras = {
+  etiqueta: 'Detrás de escena',
+  titulo: 'Así se ve',
+  acento: 'un día en Furor',
+  texto: 'Grabaciones, reuniones, números y mucho WhatsApp. Esto es lo que pasa mientras tus anuncios están en el aire.',
+  items: [
+    { epigrafe: 'Armando la estrategia del mes', icono: 'users', forma: 'vertical', imagen: '', alt: '', pendiente: true },
+    { epigrafe: 'Grabando contenido en el local de un cliente', icono: 'video', forma: 'horizontal', imagen: '', alt: '', pendiente: true },
+    { epigrafe: 'Revisando números, campaña por campaña', icono: 'chart-column', forma: 'cuadrada', imagen: '', alt: '', pendiente: true },
+    { epigrafe: 'Fotos de producto para las placas', icono: 'camera', forma: 'vertical', imagen: '', alt: '', pendiente: true },
+    { epigrafe: 'Respondiendo consultas en tiempo real', icono: 'message-circle', forma: 'horizontal', imagen: '', alt: '', pendiente: true },
+    { epigrafe: 'Cierre de mes con cada cliente', icono: 'clock', forma: 'cuadrada', imagen: '', alt: '', pendiente: true },
+  ],
+};
+
+/* ---------------------------------------------------------------------------
+   Testimonios
+   SOLO testimonios reales y con permiso del cliente. Nada de estrellas,
+   puntajes ni frases inventadas. Mientras no haya, se muestran marcados
+   como "Testimonio pendiente".
+   Para cargar uno:
+   { nombre: 'Nombre Apellido', negocio: 'Nombre del negocio', rubro: 'Gastronomía',
+     sede: 'tucuman', texto: 'Lo que dijo, textual.', foto: 'assets/img/testimonio-1.webp',
+     pendiente: false }
+   ------------------------------------------------------------------------ */
+export const testimonios = {
+  etiqueta: 'Testimonios',
+  titulo: 'Lo que dicen',
+  acento: 'nuestros clientes',
+  texto: 'Solo publicamos testimonios reales, con el permiso de cada cliente.',
+  items: [
+    { pendiente: true },
+    { pendiente: true },
+    { pendiente: true },
+    { pendiente: true },
+  ],
+};

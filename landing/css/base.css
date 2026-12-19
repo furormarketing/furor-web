@@ -1,0 +1,203 @@
+/* =============================================================================
+   FUROR · BASE
+   Design tokens, tipografías, reset, layout general y el "lienzo".
+   Mobile-first: los media queries suman a partir de 768 / 1024 / 1440.
+   ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+   Tipografías (archivos propios en /assets/fonts)
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/montserrat-latin-var.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/instrument-serif-italic-latin.woff2') format('woff2');
+}
+/* Fallbacks con métricas ajustadas para que el cambio de fuente no mueva nada */
+@font-face {
+  font-family: 'Montserrat Fallback';
+  src: local('Arial');
+  size-adjust: 113%;
+  ascent-override: 85%;
+  descent-override: 22%;
+}
+@font-face {
+  font-family: 'Serif Fallback';
+  src: local('Georgia');
+  size-adjust: 88%;
+  font-style: italic;
+}
+
+/* -----------------------------------------------------------------------------
+   Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Paleta: verde inglés como protagonista */
+  --green-950: #0B231A;
+  --green-900: #0F2E22;
+  --green-800: #14382A;
+  --green-700: #1B4D3E;
+  --green-500: #2E7D5B;
+  --green-300: #8FC1A4;
+  --green-100: #E6F0EA;
+  --cream: #F4F3EE;
+  --white: #FFFFFF;
+  --ink: #0E1311;
+  --muted: #5B625E;
+
+  /* Líneas */
+  --line: rgba(14, 19, 17, .08);
+  --line-green: #D3E4DA;
+
+  /* Tipografía */
+  --font-sans: 'Montserrat', 'Montserrat Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', 'Serif Fallback', Georgia, serif;
+  --fs-h1: clamp(2.6rem, 6vw, 5.2rem);
+  --fs-h2: clamp(2rem, 4.4vw, 3.6rem);
+  --fs-h3: clamp(1.25rem, 1.8vw, 1.5rem);
+  --fs-lead: clamp(1.02rem, 1.25vw, 1.2rem);
+  --fs-body: 1rem;
+  --fs-small: .875rem;
+  --tracking-tight: -0.03em;
+
+  /* Radios */
+  --r-canvas: 32px;
+  --r-card: 24px;
+  --r-pill: 999px;
+
+  /* Sombras suaves en capas */
+  --shadow-sm: 0 1px 2px rgba(11, 35, 26, .04), 0 2px 6px rgba(11, 35, 26, .04);
+  --shadow-md: 0 1px 2px rgba(11, 35, 26, .04), 0 6px 16px rgba(11, 35, 26, .06), 0 18px 40px rgba(11, 35, 26, .06);
+  --shadow-lg: 0 2px 4px rgba(11, 35, 26, .04), 0 12px 28px rgba(11, 35, 26, .08), 0 32px 72px rgba(11, 35, 26, .12);
+
+  /* Espaciado */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-y: clamp(80px, 12vw, 160px);
+  --canvas-gap: 8px;
+  --container: 1200px;
+  --container-wide: 1360px;
+
+  /* Movimiento */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --dur: .35s;
+
+  /* Alturas */
+  --nav-h: 64px;
+}
+
+@media (min-width: 768px) {
+  :root { --canvas-gap: 14px; --nav-h: 72px; }
+}
+
+/* -----------------------------------------------------------------------------
+   Reset
+   -------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lenis) { scroll-behavior: smooth; }
+}
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* Fondo exterior oscuro, desenfocado (sobre el que flota el lienzo) */
+  background-color: var(--green-950);
+  background-image:
+    radial-gradient(60vw 50vh at 12% 8%, rgba(46, 125, 91, .55), transparent 70%),
+    radial-gradient(50vw 60vh at 92% 30%, rgba(27, 77, 62, .7), transparent 70%),
+    radial-gradient(70vw 50vh at 50% 110%, rgba(143, 193, 164, .18), transparent 70%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+img, picture, video, svg { display: block; max-width: 100%; }
+img { height: auto; }
+svg { fill: currentColor; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; padding: 0; }
+h1, h2, h3, h4 { font-weight: 600; line-height: 1.05; letter-spacing: var(--tracking-tight); text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: var(--green-300); color: var(--green-950); }
+
+/* Foco visible y consistente */
+:focus-visible {
+  outline: 2px solid var(--green-500);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: fixed; left: 16px; top: 12px; z-index: 200;
+  background: var(--ink); color: var(--white);
+  padding: .6rem 1rem; border-radius: var(--r-pill);
+  transform: translateY(-160%); transition: transform .25s var(--ease);
+}
+.skip-link:focus { transform: none; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* -----------------------------------------------------------------------------
+   Lienzo: la "hoja" crema con esquinas redondeadas
+   -------------------------------------------------------------------------- */
+.canvas {
+  position: relative;
+  margin: var(--canvas-gap);
+  --canvas-bg: var(--cream); /* lo interpola el scroll (ver effects.js) */
+  background: var(--canvas-bg);
+  border-radius: var(--r-canvas);
+  overflow: clip;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .04);
+  isolation: isolate;
+  --dark: 0; /* 0 = fondo crema · 1 = fondo verde (lo anima el scroll) */
+}
+@media (max-width: 767px) {
+  .canvas { border-radius: 24px; }
+}
+
+/* -----------------------------------------------------------------------------
+   Contenedores
+   -------------------------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.container-wide {
+  width: 100%;
+  max-width: calc(var(--container-wide) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Texto de acento: serif itálica verde. Solo para palabras sueltas. */
+.accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--green-700);
+  letter-spacing: -0.01em;
+}

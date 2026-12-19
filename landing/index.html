@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Furor Marketing · Meta Ads a WhatsApp, contenido y diseño en el NOA</title>
+<meta name="description" content="Agencia de publicidad digital del NOA: campañas de Meta Ads a WhatsApp, contenido, diseño y desarrollo web. Sedes en Tucumán, Salta y Santiago del Estero.">
+<meta name="theme-color" content="#0B231A">
+<link rel="canonical" href="https://furormarketing.github.io/furor-web/landing/">
+
+<!-- Open Graph: así se ve el link cuando se manda por WhatsApp -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="Furor Marketing">
+<meta property="og:title" content="Furor Marketing · La agencia que convierte tu publicidad en mensajes y ventas">
+<meta property="og:description" content="Quiénes somos, cómo trabajamos y resultados reales. Tucumán · Salta · Santiago del Estero.">
+<meta property="og:url" content="https://furormarketing.github.io/furor-web/landing/">
+<meta property="og:image" content="https://furormarketing.github.io/furor-web/landing/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de Furor Marketing junto al texto: La agencia que convierte tu publicidad en mensajes y ventas">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://furormarketing.github.io/furor-web/landing/assets/img/og.jpg">
+<!-- Si se usa un dominio propio, cambiar la URL base en canonical, og:url, og:image y el JSON-LD -->
+
+<!-- Datos estructurados: solo datos reales (nada de puntuaciones ni reseñas) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Furor Marketing",
+  "url": "https://furormarketing.github.io/furor-web/landing/",
+  "logo": "https://furormarketing.github.io/furor-web/landing/assets/logo/logo-furor.png",
+  "email": "furoragencia@gmail.com",
+  "areaServed": ["Tucumán", "Salta", "Santiago del Estero"],
+  "sameAs": [
+    "https://www.instagram.com/furormarketing_/",
+    "https://www.instagram.com/furormarketingsalta/",
+    "https://www.instagram.com/furormarketingsde/"
+  ]
+}
+</script>
+
+<link rel="icon" type="image/png" href="assets/logo/logo-furor.png">
+<link rel="apple-touch-icon" href="assets/logo/logo-furor.png">
+
+<!-- Tipografías propias (sin pedir nada a Google en cada visita) -->
+<link rel="preload" href="assets/fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Imagen del hero (LCP) -->
+<link rel="preload" as="image" type="image/avif" fetchpriority="high"
+      imagesrcset="assets/img/hero-960.avif 960w, assets/img/hero-1600.avif 1600w, assets/img/hero-2400.avif 2400w"
+      imagesizes="(min-width: 1440px) 1360px, 94vw">
+
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/sections.css">
+
+<!-- Si JS no carga, todo se ve sin animaciones -->
+<script>
+  /* Con JS se ocultan los elementos que después entran animados.
+     Si las animaciones no arrancan en 3 s, se muestra todo igual. */
+  document.documentElement.classList.add('js');
+  setTimeout(function () {
+    if (!document.documentElement.classList.contains('anim-ready')) document.documentElement.classList.remove('js');
+  }, 3000);
+</script>
+<script src="js/vendor/gsap.min.js" defer></script>
+<script src="js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<!--ICONS: sprite generado desde assets/icons.svg-->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-meta" viewBox="0 0 24 24"><path fill="currentColor" d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 24 24"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol>
+<symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+<symbol id="i-google" viewBox="0 0 24 24"><path fill="currentColor" d="M3.9998 22.9291C1.7908 22.9291 0 21.1383 0 18.9293s1.7908-3.9998 3.9998-3.9998 3.9998 1.7908 3.9998 3.9998-1.7908 3.9998-3.9998 3.9998zm19.4643-6.0004L15.4632 3.072C14.3586 1.1587 11.9121.5028 9.9988 1.6074S7.4295 5.1585 8.5341 7.0718l8.0009 13.8567c1.1046 1.9133 3.5511 2.5679 5.4644 1.4646 1.9134-1.1046 2.568-3.5511 1.4647-5.4644zM7.5137 4.8438L1.5645 15.1484A4.5 4.5 0 0 1 4 14.4297c2.5597-.0075 4.6248 2.1585 4.4941 4.7148l3.2168-5.5723-3.6094-6.25c-.4499-.7793-.6322-1.6394-.5878-2.4784z"/></symbol>
+<symbol id="i-tiktok" viewBox="0 0 24 24"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /></symbol>
+<symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" /></symbol>
+<symbol id="i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /> <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" /></symbol>
+<symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol>
+<symbol id="i-chart-column" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol>
+<symbol id="i-utensils" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /> <path d="M7 2v20" /> <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></symbol>
+<symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /> <circle cx="7" cy="17" r="2" /> <path d="M9 17h6" /> <circle cx="17" cy="17" r="2" /></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2" /> <path d="M12 2v2" /> <path d="M17 20v2" /> <path d="M17 2v2" /> <path d="M2 12h2" /> <path d="M2 17h2" /> <path d="M2 7h2" /> <path d="M20 12h2" /> <path d="M20 17h2" /> <path d="M20 7h2" /> <path d="M7 20v2" /> <path d="M7 2v2" /> <rect x="4" y="4" width="16" height="16" rx="2" /> <rect x="8" y="8" width="8" height="8" rx="1" /></symbol>
+<symbol id="i-factory" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16h.01" /> <path d="M16 16h.01" /> <path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z" /> <path d="M8 16h.01" /></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23" /></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2" /></symbol>
+<symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" /></symbol>
+<symbol id="i-clapperboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12.296 3.464 3.02 3.956" /> <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> <path d="m6.18 5.276 3.1 3.899" /></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="i-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" /> <path d="M21 16v2a4 4 0 0 1-4 4h-5" /></symbol>
+<symbol id="i-code-xml" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="i-message-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol>
+<symbol id="i-trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6" /> <path d="m22 7-8.5 8.5-5-5L2 17" /></symbol>
+<symbol id="flag-ar" viewBox="0 0 30 20"><rect width="30" height="20" fill="#74ACDF"/><rect y="6.667" width="30" height="6.667" fill="#fff"/><polygon points="15.00,6.95 15.34,8.28 16.17,7.18 15.97,8.54 17.16,7.84 16.46,9.03 17.82,8.83 16.72,9.66 18.05,10.00 16.72,10.34 17.82,11.17 16.46,10.97 17.16,12.16 15.97,11.46 16.17,12.82 15.34,11.72 15.00,13.05 14.66,11.72 13.83,12.82 14.03,11.46 12.84,12.16 13.54,10.97 12.18,11.17 13.28,10.34 11.95,10.00 13.28,9.66 12.18,8.83 13.54,9.03 12.84,7.84 14.03,8.54 13.83,7.18 14.66,8.28" fill="#F6B40E" stroke="#85340A" stroke-width=".18" stroke-linejoin="round"/><circle cx="15" cy="10" r="1.45" fill="#F6B40E" stroke="#85340A" stroke-width=".18"/></symbol>
+</svg>
+<!--/ICONS-->
+
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<!-- Barra de progreso de lectura -->
+<div class="progress" aria-hidden="true"><span class="progress__bar"></span></div>
+
+<!-- Cursor personalizado (solo desktop con mouse) -->
+<div class="cursor is-hidden" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><span class="cursor__label">Ver</span></span></div>
+
+<!-- ======================================================================
+     NAVBAR FLOTANTE
+     ====================================================================== -->
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="nav__logo" href="#top" aria-label="Furor Marketing, volver al inicio">
+      <!-- Logo original, sin modificar -->
+      <img src="assets/logo/logo-furor.png" width="500" height="500" alt="Furor Marketing">
+    </a>
+
+    <nav class="nav__links" aria-label="Secciones">
+      <span class="nav__pill" aria-hidden="true"></span>
+      <ul data-nav-list>
+        <!-- Se completa desde content.js (nav.links) -->
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#proceso">Proceso</a></li>
+        <li><a href="#trabajos">Trabajos</a></li>
+        <li><a href="#sedes">Sedes</a></li>
+        <li><a href="#testimonios">Testimonios</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+
+    <a class="btn btn--ink btn--sm nav__cta" data-wa href="https://wa.me/5493814953316" target="_blank" rel="noopener">
+      <span data-c="nav.cta">Hablar por WhatsApp</span>
+      <span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow-up-right"/></svg></span>
+    </a>
+
+    <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu-mobile" aria-label="Abrir menú">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Menú mobile a pantalla completa -->
+<div class="menu" id="menu-mobile" hidden>
+  <nav class="menu__inner" aria-label="Menú">
+    <ul class="menu__list" data-menu-list></ul>
+    <a class="btn btn--light btn--block menu__cta" data-wa href="https://wa.me/5493814953316" target="_blank" rel="noopener">
+      <span data-c="nav.cta">Hablar por WhatsApp</span>
+      <span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow-up-right"/></svg></span>
+    </a>
+  </nav>
+</div>
+
+<!-- ======================================================================
+     LIENZO (todo el sitio flota sobre el fondo oscuro)
+     ====================================================================== -->
+<div class="canvas" id="top">
+<main id="contenido">
+
+  <!-- ====================================================================
+       HERO
+       ==================================================================== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__top">
+    <!-- Curva fina con chips de plataformas (solo tablet/desktop) -->
+    <div class="hero__orbit" aria-hidden="true">
+      <svg class="hero__curve" viewBox="0 0 1200 640" preserveAspectRatio="none">
+        <path data-curve d="M 6 640 C 0 90, 110 20, 600 20 C 1090 20, 1200 90, 1194 640" />
+      </svg>
+    </div>
+
+    <div class="hero__content container">
+      <p class="badge" data-hero-badge>
+        <span class="badge__dot" aria-hidden="true"></span>
+        <span data-c="hero.badge">+300 negocios activos en el NOA</span>
+      </p>
+
+      <h1 class="hero__title" id="hero-title">
+        <span class="hero__line" data-c="hero.titulo">La agencia que convierte tu publicidad en</span>
+        <span class="hero__line hero__line--accent" data-hero-accent>
+          mensajes <span class="icon-tile" aria-hidden="true"><svg><use href="#i-whatsapp"/></svg></span> &amp; ventas
+        </span>
+      </h1>
+
+      <p class="hero__sub" data-c="hero.subtitulo">Campañas de Meta Ads a WhatsApp, contenido y diseño para negocios que quieren escalar en serio. Tucumán · Salta · Santiago del Estero.</p>
+
+      <ul class="hero__chips" data-chips aria-label="Plataformas con las que trabajamos">
+        <!-- Se completa desde content.js (hero.plataformas) -->
+      </ul>
+
+      <div class="hero__ctas">
+        <a class="btn btn--ink" data-wa href="https://wa.me/5493814953316" target="_blank" rel="noopener">
+          <span data-c="hero.ctaPrimario">Hablar por WhatsApp</span>
+          <span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow-up-right"/></svg></span>
+        </a>
+        <a class="btn btn--outline" href="#trabajos">
+          <span data-c="hero.ctaSecundario">Ver nuestros trabajos</span>
+          <span class="btn__arrow btn__arrow--down" aria-hidden="true"><svg><use href="#i-arrow-down"/></svg></span>
+        </a>
+      </div>
+    </div>
+    </div><!-- /.hero__top -->
+
+    <!-- Foto grande + botón de video -->
+    <div class="hero__media-wrap">
+      <figure class="hero__media" data-hero-media>
+        <picture>
+          <source type="image/avif"
+                  srcset="assets/img/hero-960.avif 960w, assets/img/hero-1600.avif 1600w, assets/img/hero-2400.avif 2400w"
+                  sizes="(min-width: 1440px) 1360px, 94vw">
+          <source type="image/webp"
+                  srcset="assets/img/hero-960.webp 960w, assets/img/hero-1600.webp 1600w, assets/img/hero-2400.webp 2400w"
+                  sizes="(min-width: 1440px) 1360px, 94vw">
+          <img src="assets/img/hero-1600.jpg" width="1600" height="900" fetchpriority="high" decoding="async"
+               data-c-alt="hero.imagenAlt"
+               alt="Integrante del equipo de Furor revisando un panel de métricas de campañas en la oficina, con el celular al lado.">
+        </picture>
+        <button class="glass-btn" type="button" data-video-open>
+          <span class="glass-btn__icon" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+          <span data-c="hero.botonVideo">Ver cómo trabajamos</span>
+        </button>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       SECCIONES DE LAS FASES SIGUIENTES (marcadores temporales)
+       Solo están para que la navegación y el scroll spy funcionen.
+       ==================================================================== -->
+  <!-- ====================================================================
+       FRANJA DE CONFIANZA (marquee)
+       ==================================================================== -->
+  <section class="marquee" aria-labelledby="marquee-title">
+    <div class="container">
+      <h2 class="marquee__title" id="marquee-title" data-c="marquee.titulo" data-reveal>Negocios que ya confían en Furor</h2>
+    </div>
+    <div class="marquee__viewport" data-marquee data-reveal>
+      <div class="marquee__track" data-marquee-track></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       NOSOTROS + NÚMEROS (el lienzo pasa de crema a verde al scrollear)
+       ==================================================================== -->
+  <section class="numbers section-dark" id="nosotros" data-bg="#0F2E22" aria-labelledby="nosotros-title">
+    <div class="container">
+      <div class="numbers__head">
+        <p class="eyebrow eyebrow--dark" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="nosotros.etiqueta">Nosotros</span></p>
+        <h2 class="section-title" id="nosotros-title" data-title="nosotros" data-split>Publicidad que se mide en <span class="accent">conversaciones reales</span></h2>
+        <p class="section-lead" data-c="nosotros.texto" data-reveal></p>
+      </div>
+      <ul class="numbers__grid" data-numbers data-reveal-group></ul>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       QUÉ HACEMOS (bento de servicios)
+       ==================================================================== -->
+  <section class="services" id="servicios" aria-labelledby="servicios-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="servicios.etiqueta">Qué hacemos</span></p>
+        <h2 class="section-title" id="servicios-title" data-title="servicios" data-split>Todo lo que necesitás para <span class="accent">vender por WhatsApp</span></h2>
+        <p class="section-lead" data-c="servicios.texto" data-reveal></p>
+      </div>
+      <div class="bento" data-bento data-reveal-group></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       CÓMO TRABAJAMOS · EL SISTEMA FUROR
+       Desktop: la sección queda fija (sticky) mientras los 8 pasos avanzan.
+       Mobile: timeline vertical simple.
+       ==================================================================== -->
+  <section class="process section-dark" id="proceso" data-bg="#0B231A" aria-labelledby="proceso-title">
+    <div class="process__sticky">
+      <div class="container process__grid">
+        <div class="process__left">
+          <p class="eyebrow eyebrow--dark" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="sistema.etiqueta">Cómo trabajamos</span></p>
+          <h2 class="section-title" id="proceso-title" data-title="sistema" data-split>El Sistema <span class="accent">Furor</span></h2>
+          <p class="section-lead process__lead" data-c="sistema.texto" data-reveal></p>
+          <div class="process__counter" aria-hidden="true">
+            <span class="process__num-mask"><span class="process__num" data-process-num>01</span></span>
+            <span class="process__total" data-process-total>/ 08</span>
+          </div>
+          <div class="process__stage" data-process-stage aria-hidden="true"></div>
+        </div>
+        <div class="process__right">
+          <span class="process__line" aria-hidden="true"><span class="process__fill" data-process-fill></span></span>
+          <ol class="process__steps" data-process-steps></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       TRABAJOS
+       ==================================================================== -->
+  <section class="works" id="trabajos" aria-labelledby="trabajos-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="trabajos.etiqueta">Trabajos</span></p>
+        <h2 class="section-title" id="trabajos-title" data-title="trabajos" data-split>Lo que hacemos, <span class="accent">en la práctica</span></h2>
+        <p class="section-lead" data-c="trabajos.texto" data-reveal></p>
+      </div>
+      <div class="works__filters" role="group" aria-label="Filtrar trabajos por rubro" data-filters data-reveal></div>
+      <ul class="works__grid" data-works data-reveal-group></ul>
+      <p class="works__empty" data-works-empty hidden>Todavía no cargamos piezas de este rubro. Escribinos y te mostramos ejemplos por WhatsApp.</p>
+      <p class="visually-hidden" aria-live="polite" data-works-status></p>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       SEDES · mapa vectorial interactivo (banderas = sedes)
+       ==================================================================== -->
+  <section class="places" id="sedes" aria-labelledby="sedes-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="sedesSeccion.etiqueta">Sedes</span></p>
+        <h2 class="section-title" id="sedes-title" data-title="sedes" data-split>Estamos donde está <span class="accent">tu negocio</span></h2>
+        <p class="section-lead" data-c="sedesSeccion.texto" data-reveal></p>
+      </div>
+      <div class="places__grid">
+        <figure class="map" data-map data-reveal>
+          <figcaption class="map__badge">
+            <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><use href="#flag-ar"/></svg>
+            <span data-c="sedesSeccion.mapaEtiqueta">Argentina · Norte y centro</span>
+          </figcaption>
+          <div class="map__canvas" data-map-canvas></div>
+          <ul class="map__legend" aria-hidden="true">
+            <li><span class="map__key map__key--on"></span>Sede activa</li>
+            <li><span class="map__key map__key--soon"></span>Próximamente</li>
+          </ul>
+        </figure>
+        <ul class="places__list" data-places data-reveal-group></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       DETRÁS DE ESCENA · galería horizontal (fija + desplazamiento en desktop)
+       ==================================================================== -->
+  <section class="backstage section-dark" id="equipo" data-bg="#0B231A" aria-labelledby="equipo-title">
+    <div class="backstage__sticky">
+      <div class="container backstage__head">
+        <div class="section-head">
+        <p class="eyebrow eyebrow--dark" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="detras.etiqueta">Detrás de escena</span></p>
+        <h2 class="section-title" id="equipo-title" data-title="detras" data-split>Así se ve <span class="accent">un día en Furor</span></h2>
+        <p class="section-lead" data-c="detras.texto" data-reveal></p>
+        </div>
+      </div>
+      <div class="backstage__viewport" data-backstage-viewport tabindex="0" aria-label="Galería detrás de escena (desplazable)">
+        <ul class="backstage__track" data-backstage-track></ul>
+      </div>
+      <div class="container backstage__foot" aria-hidden="true">
+        <span class="backstage__bar"><span class="backstage__bar-fill" data-backstage-fill></span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       TESTIMONIOS · carrusel (solo reales; si no hay, pendientes marcados)
+       ==================================================================== -->
+  <section class="testimonials" id="testimonios" aria-labelledby="testimonios-title" aria-roledescription="carrusel">
+    <div class="container">
+      <div class="testimonials__head">
+        <div class="section-head">
+          <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="testimonios.etiqueta">Testimonios</span></p>
+          <h2 class="section-title" id="testimonios-title" data-title="testimonios" data-split>Lo que dicen <span class="accent">nuestros clientes</span></h2>
+          <p class="section-lead" data-c="testimonios.texto" data-reveal></p>
+        </div>
+        <div class="carousel__controls" data-reveal>
+          <span class="carousel__count" data-tm-count aria-hidden="true">01 / 04</span>
+          <button type="button" class="carousel__btn" data-tm-play aria-label="Pausar el carrusel"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+          <button type="button" class="carousel__btn" data-tm-prev aria-label="Testimonio anterior"><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+          <button type="button" class="carousel__btn" data-tm-next aria-label="Testimonio siguiente"><svg aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="carousel" data-tm>
+      <ul class="carousel__track" data-tm-track data-reveal-group tabindex="0" aria-label="Testimonios"></ul>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PARA QUIÉN ES / NO ES
+       ==================================================================== -->
+  <section class="fit" id="para-quien" aria-labelledby="fit-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="paraQuien.etiqueta">Antes de avanzar</span></p>
+        <h2 class="section-title" id="fit-title" data-title="paraQuien" data-split>¿Es para <span class="accent">tu negocio?</span></h2>
+        <p class="section-lead" data-c="paraQuien.texto" data-reveal></p>
+      </div>
+      <div class="fit__grid" data-fit data-reveal-group></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PREGUNTAS FRECUENTES · acordeón
+       ==================================================================== -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="container faq__grid">
+      <div class="section-head faq__head">
+        <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="faq.etiqueta">Preguntas frecuentes</span></p>
+        <h2 class="section-title" id="faq-title" data-title="faq" data-split>Lo que siempre <span class="accent">nos preguntan</span></h2>
+        <p class="section-lead" data-c="faq.texto" data-reveal></p>
+        <a class="btn btn--outline btn--sm" data-wa href="https://wa.me/5493814953316" target="_blank" rel="noopener" data-reveal>
+          <span>Preguntar por WhatsApp</span>
+          <span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow-up-right"/></svg></span>
+        </a>
+      </div>
+      <div class="faq__list" data-faq data-reveal-group></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       CUPOS DEL MES (datos reales desde content.js; si es 0, lista de espera)
+       ==================================================================== -->
+  <section class="slots" id="cupos" aria-labelledby="cupos-title">
+    <div class="container">
+      <div class="slots__card" data-slots data-reveal></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       CTA FINAL + FOOTER
+       ==================================================================== -->
+  <section class="finale section-dark" id="contacto" data-bg="#0B231A" data-bg-start="top 55%" data-bg-end="top 10%" aria-labelledby="finale-title">
+    <div class="container finale__inner">
+      <h2 class="finale__title" id="finale-title" data-split data-c="cierre.titulo">¿Arrancamos?</h2>
+      <p class="finale__text" data-c="cierre.texto" data-reveal></p>
+      <div class="finale__magnet" data-magnetic data-reveal>
+        <a class="btn btn--light finale__btn" data-wa href="https://wa.me/5493814953316" target="_blank" rel="noopener">
+          <svg class="finale__wa" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+          <span data-c="cierre.boton">Quiero avanzar</span>
+          <span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow-up-right"/></svg></span>
+        </a>
+      </div>
+      <p class="finale__sub" data-c="cierre.sedesTitulo" data-reveal></p>
+      <ul class="finale__sedes" data-finale-sedes data-reveal-group></ul>
+    </div>
+
+    <footer class="footer container" data-footer>
+      <div class="footer__top">
+        <div class="footer__brand">
+          <img class="footer__logo" src="assets/logo/logo-furor.png" width="500" height="500" alt="Furor Marketing" loading="lazy" decoding="async">
+          <p class="footer__bajada" data-c="contacto.bajada"></p>
+        </div>
+        <nav class="footer__col" aria-label="Secciones">
+          <p class="footer__label">Secciones</p>
+          <ul data-footer-links></ul>
+        </nav>
+        <div class="footer__col">
+          <p class="footer__label">Instagram</p>
+          <ul data-footer-ig></ul>
+        </div>
+        <div class="footer__col">
+          <p class="footer__label">Contacto</p>
+          <ul>
+            <li><a class="link" data-email href="mailto:furoragencia@gmail.com"><span data-c="contacto.email">furoragencia@gmail.com</span></a></li>
+            <li><a class="link" data-wa href="https://wa.me/5493814953316" target="_blank" rel="noopener">WhatsApp</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>© <span data-year></span> <span data-c="contacto.marca">Furor Marketing</span></p>
+        <a class="link" href="#top">Volver arriba ↑</a>
+      </div>
+    </footer>
+  </section>
+
+</main>
+</div>
+
+<!-- ======================================================================
+     BOTÓN FLOTANTE DE WHATSAPP (aparece después del hero, menú por sede)
+     ====================================================================== -->
+<div class="wa-float" data-wa-float>
+  <div class="wa-float__menu" id="wa-float-menu" data-wa-menu hidden>
+    <p class="wa-float__title" data-c="flotante.titulo">¿A qué sede le escribís?</p>
+    <ul data-wa-menu-list></ul>
+  </div>
+  <button type="button" class="wa-float__btn" data-wa-toggle aria-expanded="false" aria-controls="wa-float-menu">
+    <svg class="wa-float__icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+    <svg class="wa-float__close" aria-hidden="true"><use href="#i-x"/></svg>
+    <span class="visually-hidden" data-c="flotante.etiqueta">Hablar por WhatsApp</span>
+  </button>
+</div>
+
+<!-- ======================================================================
+     LIGHTBOX DE TRABAJOS (teclado: ← → Esc · mobile: swipe)
+     ====================================================================== -->
+<dialog class="lightbox" data-lightbox aria-labelledby="lightbox-title">
+  <div class="lightbox__box">
+    <div class="lightbox__head">
+      <div>
+        <span class="work__tag work__tag--dark" data-lb-tag></span>
+        <h2 class="lightbox__title" id="lightbox-title" data-lb-title></h2>
+      </div>
+      <span class="lightbox__count" data-lb-count></span>
+      <button class="modal__close" type="button" data-lb-close aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="lightbox__stage" data-lb-stage></div>
+    <p class="lightbox__desc" data-lb-desc></p>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" data-lb-prev aria-label="Anterior"><svg><use href="#i-arrow-left"/></svg></button>
+    <button class="lightbox__nav lightbox__nav--next" type="button" data-lb-next aria-label="Siguiente"><svg><use href="#i-arrow-right"/></svg></button>
+  </div>
+</dialog>
+
+<!-- ======================================================================
+     MODAL DE VIDEO
+     ====================================================================== -->
+<dialog class="modal" data-video-modal aria-labelledby="video-title">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 class="modal__title" id="video-title" data-c="video.titulo">Cómo trabajamos en Furor</h2>
+      <button class="modal__close" type="button" data-video-close aria-label="Cerrar video">
+        <svg><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="modal__body" data-video-body></div>
+  </div>
+</dialog>
+
+</body>
+</html>
