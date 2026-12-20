@@ -5,7 +5,7 @@
    progreso que se llena y crossfade del dibujo.
    Mobile: timeline vertical; cada paso entra con reveal y la línea se llena.
    ========================================================================== */
-import { reduceMotion, lenis } from './motion.js?v=202612201616';
+import { reduceMotion, lenis } from './motion.js?v=202612201620';
 
 const { gsap, ScrollTrigger } = window;
 const pad = (n) => String(n).padStart(2, '0');
