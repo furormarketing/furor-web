@@ -408,9 +408,9 @@ export const paraQuien = {
 
 /* ---------------------------------------------------------------------------
    Preguntas frecuentes
-   Las respuestas las tiene que escribir Furor (precios, plazos, contratos):
-   mientras tanto van como pendientes. Para cargar una: `respuesta: '…'` y
-   `pendiente: false`.
+   Preguntas y respuestas tomadas tal cual de la web anterior de Furor.
+   Para sumar una: `{ pregunta: '…', respuesta: '…' }`. Si falta la
+   respuesta, `pendiente: true` la muestra marcada como pendiente.
    ------------------------------------------------------------------------ */
 export const faq = {
   etiqueta: 'Preguntas frecuentes',
@@ -418,14 +418,10 @@ export const faq = {
   acento: 'nos preguntan',
   texto: '¿Te quedó otra duda? Escribinos por WhatsApp y te respondemos.',
   items: [
-    { pregunta: '¿Cuánto tengo que invertir en publicidad además de los honorarios?', respuesta: '', pendiente: true },
-    { pregunta: '¿En cuánto tiempo empiezo a ver resultados?', respuesta: '', pendiente: true },
-    { pregunta: '¿Hay un tiempo mínimo de contrato?', respuesta: '', pendiente: true },
-    { pregunta: '¿Quién responde los mensajes que llegan por WhatsApp?', respuesta: '', pendiente: true },
-    { pregunta: '¿Qué necesitan de mi parte para arrancar?', respuesta: '', pendiente: true },
-    { pregunta: '¿Cómo me entero de cómo van las campañas?', respuesta: '', pendiente: true },
-    { pregunta: '¿Trabajan con negocios de otras provincias?', respuesta: '', pendiente: true },
-    { pregunta: '¿Qué pasa si las campañas no funcionan como esperábamos?', respuesta: '', pendiente: true },
+    { pregunta: '¿La inversión en publicidad está incluida?', respuesta: 'No. El presupuesto de los anuncios se paga directo a Meta con tu tarjeta, aparte de nuestros honorarios. Así tenés control total de lo que invertís y ves cada peso en tu cuenta publicitaria.' },
+    { pregunta: '¿Cómo puedo pagar?', respuesta: 'Podés pagar de forma mensual, bimestral, trimestral, semestral o anual. Si sos cliente nuevo en Tucumán, también podés pagar con tarjeta en hasta 12 cuotas sin interés.' },
+    { pregunta: '¿Cuál es la inversión mínima para trabajar con Furor?', respuesta: 'Nuestros servicios arrancan desde USD 500 por mes. Ese valor corresponde a nuestros honorarios; el presupuesto de los anuncios se paga aparte, directo a Meta.' },
+    { pregunta: '¿Trabajan solo con negocios del NOA?', respuesta: 'No. Tenemos sedes en Tucumán, Salta y Santiago del Estero y trabajamos con negocios de todo el país: estrategia, campañas, contenido y desarrollo web.' },
   ],
 };
 
