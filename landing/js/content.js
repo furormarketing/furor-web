@@ -88,9 +88,7 @@ export const nav = {
     { id: 'nosotros', label: 'Nosotros' },
     { id: 'servicios', label: 'Servicios' },
     { id: 'proceso', label: 'Proceso' },
-    { id: 'trabajos', label: 'Trabajos' },
     { id: 'sedes', label: 'Sedes' },
-    { id: 'testimonios', label: 'Testimonios' },
     { id: 'faq', label: 'FAQ' },
   ],
   cta: 'Hablar por WhatsApp',
@@ -111,7 +109,7 @@ export const hero = {
   subtitulo:
     'Campañas de Meta Ads a WhatsApp, contenido y diseño para negocios que quieren escalar en serio. Tucumán · Salta · Santiago del Estero.',
   ctaPrimario: 'Hablar por WhatsApp',
-  ctaSecundario: 'Ver nuestros trabajos',
+  ctaSecundario: 'Ver cómo trabajamos',
   imagenAlt:
     'Cuadro del video «Cómo trabajamos»: el presentador animado de Furor, con chomba verde, pregunta «¿Tu publicidad te trae likes… o clientes?».',
   botonVideo: 'Ver cómo trabajamos',
@@ -358,6 +356,8 @@ export const sistema = {
    ------------------------------------------------------------------------ */
 export const rubros = ['Gastronomía', 'Automotor', 'Salud y estética', 'Tecnología', 'Industria', 'Indumentaria', 'Turismo'];
 
+// Sección oculta por ahora (se sacó de index.html). Para volver a mostrarla,
+// recuperar el bloque <section class="works"> del historial de git.
 export const trabajos = {
   etiqueta: 'Trabajos',
   titulo: 'Lo que hacemos,',
@@ -431,11 +431,16 @@ export const faq = {
    · Si `disponibles` es 0, el bloque pasa a "Lista de espera".
    · Con `pendiente: true` se muestra marcado como dato pendiente.
    · Sin números (total: 0) y sin pendiente: muestra "Agenda abierta", sin contador.
+   · Reloj: cuenta hasta el cierre REAL de las reservas. Con mes: 'siguiente'
+     se reservan los cupos del mes que viene y la reserva cierra el último día
+     de este mes; al llegar a cero pasa solo al mes siguiente. Para una fecha
+     fija: cierre: '2027-01-15T23:59' (y mes/anio de ese cupo).
    Nada de contadores falsos: poné los números reales.
    ------------------------------------------------------------------------ */
 export const cupos = {
-  mes: 'Enero',  // 'auto' = mes actual, o escribí uno: 'Enero'
-  anio: 2027,    // 'auto' = año en curso, o fijo: 2027
+  mes: 'siguiente', // 'siguiente' = mes que viene · 'auto' = mes actual · o uno fijo: 'Enero'
+  anio: 'auto',     // 'auto' = el año de ese mes, o fijo: 2027
+  cierre: 'fin-de-mes', // hasta cuándo se reserva: 'fin-de-mes' o una fecha '2027-01-15T23:59'
   disponibles: 0, // cuando estén los números reales: disponibles y total
   total: 0,
   pendiente: false,
@@ -500,6 +505,8 @@ export const detras = {
      sede: 'tucuman', texto: 'Lo que dijo, textual.', foto: 'assets/img/testimonio-1.webp',
      pendiente: false }
    ------------------------------------------------------------------------ */
+// Sección oculta por ahora (se sacó de index.html). Para volver a mostrarla,
+// recuperar el bloque <section class="testimonials"> del historial de git.
 export const testimonios = {
   etiqueta: 'Testimonios',
   titulo: 'Lo que dicen',

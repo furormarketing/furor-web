@@ -53,7 +53,7 @@
 
 <link rel="stylesheet" href="css/base.css?v=3">
 <link rel="stylesheet" href="css/components.css?v=3">
-<link rel="stylesheet" href="css/sections.css?v=7">
+<link rel="stylesheet" href="css/sections.css?v=8">
 
 <!-- Si JS no carga, todo se ve sin animaciones -->
 <script>
@@ -139,9 +139,7 @@
         <li><a href="#nosotros">Nosotros</a></li>
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#proceso">Proceso</a></li>
-        <li><a href="#trabajos">Trabajos</a></li>
         <li><a href="#sedes">Sedes</a></li>
-        <li><a href="#testimonios">Testimonios</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
     </nav>
@@ -216,8 +214,8 @@
           <span data-c="hero.ctaPrimario">Hablar por WhatsApp</span>
           <span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow-up-right"/></svg></span>
         </a>
-        <a class="btn btn--outline" href="#trabajos">
-          <span data-c="hero.ctaSecundario">Ver nuestros trabajos</span>
+        <a class="btn btn--outline" href="#proceso">
+          <span data-c="hero.ctaSecundario">Ver cómo trabajamos</span>
           <span class="btn__arrow btn__arrow--down" aria-hidden="true"><svg><use href="#i-arrow-down"/></svg></span>
         </a>
       </div>
@@ -317,23 +315,6 @@
   </section>
 
   <!-- ====================================================================
-       TRABAJOS
-       ==================================================================== -->
-  <section class="works" id="trabajos" aria-labelledby="trabajos-title">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="trabajos.etiqueta">Trabajos</span></p>
-        <h2 class="section-title" id="trabajos-title" data-title="trabajos" data-split>Lo que hacemos, <span class="accent">en la práctica</span></h2>
-        <p class="section-lead" data-c="trabajos.texto" data-reveal></p>
-      </div>
-      <div class="works__filters" role="group" aria-label="Filtrar trabajos por rubro" data-filters data-reveal></div>
-      <ul class="works__grid" data-works data-reveal-group></ul>
-      <p class="works__empty" data-works-empty hidden>Todavía no cargamos piezas de este rubro. Escribinos y te mostramos ejemplos por WhatsApp.</p>
-      <p class="visually-hidden" aria-live="polite" data-works-status></p>
-    </div>
-  </section>
-
-  <!-- ====================================================================
        SEDES · mapa vectorial interactivo (banderas = sedes)
        ==================================================================== -->
   <section class="places" id="sedes" aria-labelledby="sedes-title">
@@ -378,30 +359,6 @@
       <div class="container backstage__foot" aria-hidden="true">
         <span class="backstage__bar"><span class="backstage__bar-fill" data-backstage-fill></span></span>
       </div>
-    </div>
-  </section>
-
-  <!-- ====================================================================
-       TESTIMONIOS · carrusel (solo reales; si no hay, pendientes marcados)
-       ==================================================================== -->
-  <section class="testimonials" id="testimonios" aria-labelledby="testimonios-title" aria-roledescription="carrusel">
-    <div class="container">
-      <div class="testimonials__head">
-        <div class="section-head">
-          <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-c="testimonios.etiqueta">Testimonios</span></p>
-          <h2 class="section-title" id="testimonios-title" data-title="testimonios" data-split>Lo que dicen <span class="accent">nuestros clientes</span></h2>
-          <p class="section-lead" data-c="testimonios.texto" data-reveal></p>
-        </div>
-        <div class="carousel__controls" data-reveal>
-          <span class="carousel__count" data-tm-count aria-hidden="true">01 / 04</span>
-          <button type="button" class="carousel__btn" data-tm-play aria-label="Pausar el carrusel"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
-          <button type="button" class="carousel__btn" data-tm-prev aria-label="Testimonio anterior"><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
-          <button type="button" class="carousel__btn" data-tm-next aria-label="Testimonio siguiente"><svg aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
-        </div>
-      </div>
-    </div>
-    <div class="carousel" data-tm>
-      <ul class="carousel__track" data-tm-track data-reveal-group tabindex="0" aria-label="Testimonios"></ul>
     </div>
   </section>
 

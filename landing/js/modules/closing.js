@@ -14,6 +14,14 @@ export function monthName(mes) {
   return m.charAt(0).toUpperCase() + m.slice(1);
 }
 
+/** Cierre real de la reserva: fin del mes actual o la fecha fija de content.js */
+function deadline(now) {
+  if (!cupos.cierre) return null;
+  if (cupos.cierre === 'fin-de-mes') return new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const d = new Date(cupos.cierre);
+  return Number.isNaN(d.getTime()) || d <= now ? null : d;
+}
+
 /* ---------------------------------------------------------------------------
    Para quién es / no es
    ------------------------------------------------------------------------ */
@@ -81,9 +89,12 @@ export function initFaq() {
 function renderSlots() {
   const box = document.querySelector('[data-slots]');
   if (!box) return;
-  const mes = monthName(cupos.mes);
-  // Año visible ('auto' = año en curso), para que nunca quede una fecha vieja
-  const anio = !cupos.anio || cupos.anio === 'auto' ? new Date().getFullYear() : cupos.anio;
+  const now = new Date();
+  const ref = cupos.mes === 'siguiente' ? new Date(now.getFullYear(), now.getMonth() + 1, 1) : now;
+  const mes = cupos.mes === 'siguiente' ? monthName(ref.toLocaleString('es-AR', { month: 'long' })) : monthName(cupos.mes);
+  // Año visible ('auto' = el del mes del cupo), para que nunca quede una fecha vieja
+  const anio = !cupos.anio || cupos.anio === 'auto' ? ref.getFullYear() : cupos.anio;
+  const limite = deadline(now);
   const total = Number(cupos.total) || 0;
   const libres = Math.max(0, Math.min(Number(cupos.disponibles) || 0, total));
   const pend = !!cupos.pendiente;
@@ -116,6 +127,13 @@ function renderSlots() {
       <p class="slots__text">${esc(espera ? cupos.textoEspera : cupos.texto)}</p>
     </div>
     <div class="slots__meter">
+      ${limite && !espera ? `
+      <div class="slots__clock" data-clock="${limite.getTime()}" role="timer" aria-label="Tiempo para reservar">
+        <p class="slots__clock-label">La reserva de ${esc(mes.toLowerCase())} cierra en</p>
+        <div class="slots__clock-grid">
+          ${[['d', 'días'], ['h', 'horas'], ['m', 'min'], ['s', 'seg']].map(([u, l]) => `<span class="slots__unit"><b data-u="${u}">00</b><small>${l}</small></span>`).join('')}
+        </div>
+      </div>` : ''}
       ${status}
       ${bar}
       <a class="btn btn--ink btn--sm" href="${waLink()}" target="_blank" rel="noopener">
@@ -171,6 +189,26 @@ export function initSlots() {
     io.disconnect();
   }, { threshold: 0.4 });
   io.observe(box);
+
+  // Reloj de la reserva: un tick por segundo; al llegar a cero se rearma
+  // con el período siguiente (si el cierre es 'fin-de-mes')
+  const pad = (n) => String(n).padStart(2, '0');
+  let clock = null;
+  let units = {};
+  const bind = () => {
+    clock = box.querySelector('[data-clock]');
+    units = clock ? Object.fromEntries([...clock.querySelectorAll('[data-u]')].map((el) => [el.dataset.u, el])) : {};
+  };
+  const tick = () => {
+    if (!clock) return;
+    let t = Math.max(0, Math.floor((Number(clock.dataset.clock) - Date.now()) / 1000));
+    if (t === 0) { renderSlots(); box.classList.add('is-in'); bind(); return; }
+    const d = Math.floor(t / 86400); t %= 86400;
+    const v = { d, h: Math.floor(t / 3600), m: Math.floor((t % 3600) / 60), s: t % 60 };
+    for (const k in v) if (units[k] && units[k].textContent !== pad(v[k])) units[k].textContent = pad(v[k]);
+  };
+  bind(); tick();
+  setInterval(tick, 1000);
 }
 
 /** El botón se acerca al cursor cuando pasa cerca (solo mouse) */
