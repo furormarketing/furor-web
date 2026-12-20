@@ -25,7 +25,9 @@ function renderMarquee() {
   const track = document.querySelector('[data-marquee-track]');
   if (!track) return;
   const item = (it) => it.logo
-    ? `<li class="marquee__item marquee__item--logo"><img src="${esc(it.logo)}" alt="${esc(it.nombre)}" loading="lazy" decoding="async" height="40"></li>`
+    // Logo en un solo color (el del texto de la franja): la imagen da el tamaño
+    // y se usa como máscara, así todos los logos quedan en la misma línea de color.
+    ? `<li class="marquee__item marquee__item--logo"><span class="marquee__logo" style="--logo:url('${esc(new URL(it.logo, document.baseURI).href)}');--alto:${Number(it.alto) || 0.7}"><img src="${esc(it.logo)}" alt="${esc(it.nombre)}" loading="lazy" decoding="async"></span></li>`
     : `<li class="marquee__item"><span class="marquee__icon">${icon(it.icono || 'sparkles')}</span>${esc(it.nombre)}</li>`;
   const group = marquee.items.map(item).join('');
   // Dos copias para que el loop no tenga cortes; la segunda la ignoran los lectores
