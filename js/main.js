@@ -3,21 +3,21 @@
    1) vuelca content.js en el HTML · 2) arranca el sistema de movimiento
    3) navbar y hero · 4) reveals y efectos por sección · 5) cursor y modal
    ========================================================================== */
-import { render } from './modules/render.js';
-import { renderSections } from './modules/sections.js';
-import { initMotion } from './modules/motion.js';
-import { initNav } from './modules/nav.js';
-import { initHero } from './modules/hero.js';
-import { initReveal } from './modules/reveal.js';
-import { initProcess } from './modules/process.js';
-import { initWorks } from './modules/works.js';
-import { initMarquee, initCounters, initTilt, initBackgrounds } from './modules/effects.js';
-import { initVideoModal } from './modules/ui.js';
-import { renderPlaces, initPlaces } from './modules/places.js';
-import { renderBackstage, initBackstage } from './modules/backstage.js';
-import { renderTestimonials, initTestimonials } from './modules/testimonials.js';
-import { renderClosing, initFaq, initSlots, initMagnetic } from './modules/closing.js';
-import { initFloating } from './modules/floating.js';
+import { render } from './modules/render.js?v=202612201616';
+import { renderSections } from './modules/sections.js?v=202612201616';
+import { initMotion } from './modules/motion.js?v=202612201616';
+import { initNav } from './modules/nav.js?v=202612201616';
+import { initHero } from './modules/hero.js?v=202612201616';
+import { initReveal } from './modules/reveal.js?v=202612201616';
+import { initProcess } from './modules/process.js?v=202612201616';
+import { initWorks } from './modules/works.js?v=202612201616';
+import { initMarquee, initCounters, initTilt, initBackgrounds } from './modules/effects.js?v=202612201616';
+import { initVideoModal } from './modules/ui.js?v=202612201616';
+import { renderPlaces, initPlaces } from './modules/places.js?v=202612201616';
+import { renderBackstage, initBackstage } from './modules/backstage.js?v=202612201616';
+import { renderTestimonials, initTestimonials } from './modules/testimonials.js?v=202612201616';
+import { renderClosing, initFaq, initSlots, initMagnetic } from './modules/closing.js?v=202612201616';
+import { initFloating } from './modules/floating.js?v=202612201616';
 
 render();
 renderSections();

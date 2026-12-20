@@ -4,8 +4,8 @@
    - [data-reveal]        elemento suelto: opacity + y 32 → 0 (sin blur: es caro de pintar)
    - [data-reveal-group]  sus hijos entran escalonados (stagger 0.08)
    ========================================================================== */
-import { splitWords } from './render.js';
-import { reduceMotion } from './motion.js';
+import { splitWords } from './render.js?v=202612201616';
+import { reduceMotion } from './motion.js?v=202612201616';
 
 const { gsap } = window;
 

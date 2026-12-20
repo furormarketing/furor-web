@@ -5,8 +5,8 @@
      arrastre, pestaña oculta o fuera de pantalla. Botón de pausa visible.
    - Solo testimonios reales: los que faltan se ven como "Testimonio pendiente"
    ========================================================================== */
-import { testimonios, sedes } from '../content.js';
-import { reduceMotion } from './motion.js';
+import { testimonios, sedes } from '../content.js?v=202612201616';
+import { reduceMotion } from './motion.js?v=202612201616';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = (n) => String(n).padStart(2, '0');

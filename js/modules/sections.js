@@ -2,8 +2,8 @@
    SECCIONES · arma el HTML de cada sección a partir de content.js
    (Fase 2: marquee, nosotros + números, servicios)
    ========================================================================== */
-import { marquee, nosotros, numeros, servicios, sistema, trabajos, rubros, sedesSeccion, detras, testimonios, paraQuien, faq } from '../content.js';
-import { illustrations } from './illustrations.js';
+import { marquee, nosotros, numeros, servicios, sistema, trabajos, rubros, sedesSeccion, detras, testimonios, paraQuien, faq } from '../content.js?v=202612201616';
+import { illustrations } from './illustrations.js?v=202612201616';
 
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

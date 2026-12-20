@@ -6,10 +6,10 @@
    - Pasar el mouse / enfocar / tocar un pin, una provincia o una tarjeta
      resalta los tres a la vez
    ========================================================================== */
-import { sedes, sedesSeccion } from '../content.js';
-import { waLink } from './render.js';
-import { MAP, PROVINCIAS, project } from './map-data.js';
-import { scrollToTarget } from './motion.js';
+import { sedes, sedesSeccion } from '../content.js?v=202612201616';
+import { waLink } from './render.js?v=202612201616';
+import { MAP, PROVINCIAS, project } from './map-data.js?v=202612201616';
+import { scrollToTarget } from './motion.js?v=202612201616';
 
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

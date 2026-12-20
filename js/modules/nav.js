@@ -2,7 +2,7 @@
    NAVBAR · scroll spy con pill deslizante, compactado al bajar,
    reaparición al subir rápido y menú mobile a pantalla completa.
    ========================================================================== */
-import { lenis, reduceMotion, stopScroll, startScroll, scrollToTarget } from './motion.js';
+import { lenis, reduceMotion, stopScroll, startScroll, scrollToTarget } from './motion.js?v=202612201616';
 
 const { gsap, ScrollTrigger } = window;
 
