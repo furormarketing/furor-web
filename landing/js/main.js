@@ -12,7 +12,7 @@ import { initReveal } from './modules/reveal.js';
 import { initProcess } from './modules/process.js';
 import { initWorks } from './modules/works.js';
 import { initMarquee, initCounters, initTilt, initBackgrounds } from './modules/effects.js';
-import { initCursor, initVideoModal } from './modules/ui.js';
+import { initVideoModal } from './modules/ui.js';
 import { renderPlaces, initPlaces } from './modules/places.js';
 import { renderBackstage, initBackstage } from './modules/backstage.js';
 import { renderTestimonials, initTestimonials } from './modules/testimonials.js';
@@ -42,7 +42,6 @@ if (window.gsap && window.ScrollTrigger) {
     initPlaces();
     initTestimonials();
     initMagnetic();
-    initCursor();
     initVideoModal();
     // Recalcular posiciones cuando terminan de cargar fuentes e imágenes
     document.fonts?.ready.then(() => window.ScrollTrigger.refresh());

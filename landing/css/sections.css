@@ -44,7 +44,7 @@
 }
 /* Palabras partidas para la animación (máscara + blur) */
 .word { display: inline-block; white-space: nowrap; }
-.word__inner { display: inline-block; will-change: transform, filter, opacity; }
+.word__inner { display: inline-block; }
 
 .hero__sub {
   margin-top: clamp(1.25rem, 2.2vw, 1.75rem);
@@ -169,7 +169,7 @@
 @media (min-width: 560px) { .hero__media img { object-position: 22% 45%; } }
 @media (min-width: 900px) { .hero__media img { object-position: 50% 45%; } }
 /* La portada es clara: el botón va en vidrio verde oscuro para leerse bien */
-.hero__media .glass-btn { background: rgba(11, 35, 26, .78); border-color: rgba(255, 255, 255, .18); }
+.hero__media .glass-btn { background: rgba(11, 35, 26, .86); border-color: rgba(255, 255, 255, .18); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .hero__media .glass-btn:hover { background: rgba(11, 35, 26, .9); }
 /* Velo suave para que el botón glass siempre se lea */
 .hero__media::after {
@@ -257,8 +257,19 @@
   height: var(--section-y);
   pointer-events: none;
 }
-.section-dark::before { top: -1px; background: linear-gradient(var(--canvas-bg), color-mix(in srgb, var(--canvas-bg) 0%, transparent)); }
-.section-dark::after { bottom: -1px; background: linear-gradient(color-mix(in srgb, var(--canvas-bg) 0%, transparent), var(--canvas-bg)); }
+.section-dark::before { top: -1px; background: linear-gradient(var(--cream), color-mix(in srgb, var(--cream) 0%, transparent)); }
+.section-dark::after { bottom: -1px; background: linear-gradient(color-mix(in srgb, var(--cream) 0%, transparent), var(--cream)); }
+/* Con JS, los fundidos son elementos propios (.edge) con su color animado:
+   así el scroll no recalcula los estilos de toda la página en cada cuadro */
+.has-edges .section-dark::before, .has-edges .section-dark::after { display: none; }
+.edge {
+  --edge: var(--cream);
+  position: absolute; left: 0; right: 0; z-index: 0;
+  height: var(--section-y);
+  pointer-events: none;
+}
+.edge--top { top: -1px; background: linear-gradient(var(--edge), color-mix(in srgb, var(--edge) 0%, transparent)); }
+.edge--bottom { bottom: -1px; background: linear-gradient(color-mix(in srgb, var(--edge) 0%, transparent), var(--edge)); }
 .section-dark .section-lead { color: rgba(230, 240, 234, .78); }
 .section-dark .accent { color: var(--green-300); }
 
@@ -273,9 +284,10 @@
   letter-spacing: .08em;
   text-transform: uppercase;
   text-align: center;
-  color: color-mix(in srgb, var(--green-300) calc(var(--dark) * 100%), var(--muted));
+  color: var(--muted); /* pasa a verde claro con el fondo oscuro (lo anima effects.js) */
 }
 .marquee__viewport {
+  color: #8A908C; /* ídem: los logos y rubros lo heredan */
   overflow: hidden;
   /* Bordes que se desvanecen */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
@@ -291,9 +303,9 @@
   font-size: clamp(1.25rem, 2.4vw, 1.9rem);
   font-weight: 600;
   letter-spacing: var(--tracking-tight);
-  /* gris que pasa a color con hover; se aclara si el fondo se oscurece */
-  color: color-mix(in srgb, var(--green-300) calc(var(--dark) * 100%), #8A908C);
-  transition: color .4s var(--ease);
+  /* gris (del viewport) que pasa a verde con hover. La transición va solo en
+     :hover: si no, el cambio de fondo la reiniciaría en cada logo y cada cuadro */
+  color: inherit;
 }
 .marquee__icon {
   display: grid; place-items: center;
@@ -304,7 +316,7 @@
   transition: color .4s var(--ease), background-color .4s var(--ease), border-color .4s var(--ease);
 }
 .marquee__icon svg { width: 100%; height: 100%; }
-.marquee__item:hover { color: var(--green-700); }
+.marquee__item:hover { color: var(--green-700); transition: color .4s var(--ease); }
 .marquee__item:hover .marquee__icon { color: var(--white); background: var(--green-700); border-color: var(--green-700); }
 .marquee__group:has(.marquee__item--logo) { gap: clamp(2.2rem, 4vw, 3.6rem); padding-right: clamp(2.2rem, 4vw, 3.6rem); }
 /* Logos de clientes en un solo color (mismo gris/verde que el texto de la franja) */
@@ -763,7 +775,7 @@
 /* Desktop: sección alta + contenido fijo (sticky) */
 @media (min-width: 1024px) {
   .process.is-sticky {
-    height: calc(100svh * 5);
+    height: calc(100svh * 3);
     padding-block: 0;
   }
   .process.is-sticky .process__sticky {
@@ -1786,7 +1798,6 @@
    ========================================================================== */
 .finale { background: var(--green-950); padding-top: var(--section-y); padding-bottom: 0; overflow: clip; }
 .finale::after { display: none; } /* es el final: no se funde con nada */
-.finale::before { background: linear-gradient(var(--canvas-bg), color-mix(in srgb, var(--canvas-bg) 0%, transparent)); }
 .finale__inner {
   position: relative; z-index: 1;
   display: grid; justify-items: center;

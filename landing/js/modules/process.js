@@ -60,7 +60,7 @@ export function initProcess() {
       if (!li) return;
       const i = Number(li.dataset.step);
       const y = st.start + ((i + 0.5) / total) * (st.end - st.start);
-      if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+      if (lenis) lenis.scrollTo(y, { duration: 0.8 });
       else window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
     };
     section.addEventListener('click', onClick);
@@ -81,8 +81,8 @@ export function initProcess() {
       scrollTrigger: { trigger: section.querySelector('.process__steps'), start: 'top 70%', end: 'bottom 70%', scrub: 0.4 },
     });
     steps.forEach((s) => {
-      gsap.fromTo(s, { opacity: 0, y: 40, filter: 'blur(6px)' }, {
-        opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: 'expo.out', clearProps: 'filter',
+      gsap.fromTo(s, { opacity: 0, y: 32 }, {
+        opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', clearProps: 'transform',
         scrollTrigger: { trigger: s, start: 'top 85%', once: true },
       });
     });

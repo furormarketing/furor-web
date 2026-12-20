@@ -13,7 +13,9 @@ export function initMotion() {
 
   // Smooth scroll (desactivado si el usuario pide menos movimiento)
   if (!reduceMotion && window.Lenis) {
-    lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1, anchors: false });
+    // smoothWheel: false → la rueda usa el scroll nativo del navegador, que no se traba
+    // aunque la página esté ocupada. Lenis queda para los saltos a anclas y para frenar el scroll.
+    lenis = new window.Lenis({ smoothWheel: false, anchors: false });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -49,7 +51,7 @@ export function initMotion() {
 
 export function scrollToTarget(target) {
   const toTop = target === document.body;
-  if (lenis) return lenis.scrollTo(toTop ? 0 : target, { duration: 1.4 });
+  if (lenis) return lenis.scrollTo(toTop ? 0 : target, { duration: 1 });
   const behavior = reduceMotion ? 'auto' : 'smooth';
   if (toTop) window.scrollTo({ top: 0, behavior });
   else target.scrollIntoView({ behavior });

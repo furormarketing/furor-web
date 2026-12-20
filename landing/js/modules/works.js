@@ -56,8 +56,8 @@ function initFilters({ items, buttons, empty, status }) {
         gsap.fromTo(el, { x: a.left - b.left, y: a.top - b.top }, { x: 0, y: 0, duration: 0.8, ease: 'expo.inOut' });
       });
       gsap.fromTo(entering,
-        { opacity: 0, scale: 0.92, filter: 'blur(6px)' },
-        { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.7, ease: 'expo.out', stagger: 0.05, delay: 0.15, clearProps: 'filter,scale' });
+        { opacity: 0, scale: 0.94 },
+        { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out', stagger: 0.04, delay: 0.1, clearProps: 'scale' });
       gsap.delayedCall(0.9, () => { busy = false; ScrollTrigger.refresh(); });
     };
 
