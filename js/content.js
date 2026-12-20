@@ -195,6 +195,7 @@ export const marquee = {
     { nombre: 'Tienda Giselle', logo: 'assets/img/clientes/tienda-giselle.png', alto: 1.0 },
     { nombre: 'Soft Instituto de Capacitación Profesional', logo: 'assets/img/clientes/soft-instituto.png', alto: 1.0 },
     { nombre: 'Gardenias Blanquería', logo: 'assets/img/clientes/gardenias.png', alto: 1.0 },
+    { nombre: 'Credi Muebles', logo: 'assets/img/clientes/credi-muebles.png', alto: 0.77 },
   ],
 };
 
