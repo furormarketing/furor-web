@@ -4,8 +4,8 @@
      (ahí ya están los botones grandes): así nunca tapa lo importante.
    - Al tocarlo abre un mini menú con las sedes activas.
    ========================================================================== */
-import { sedes } from '../content.js?v=202612201616';
-import { waLink } from './render.js?v=202612201616';
+import { sedes } from '../content.js?v=202612201620';
+import { waLink } from './render.js?v=202612201620';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

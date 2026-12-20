@@ -480,6 +480,8 @@ export const flotante = {
    Para cargar una: `imagen: 'assets/img/equipo-1.webp'`, `pendiente: false`.
    `forma`: 'vertical' | 'horizontal' | 'cuadrada' (cambia el formato).
    ------------------------------------------------------------------------ */
+// Sección oculta por ahora (se sacó de index.html). Para volver a mostrarla,
+// recuperar el bloque <section class="backstage"> del historial de git.
 export const detras = {
   etiqueta: 'Detrás de escena',
   titulo: 'Así se ve',

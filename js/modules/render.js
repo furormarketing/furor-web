@@ -4,7 +4,7 @@
    - [data-c-alt="ruta"]           → atributo alt
    - [data-wa] / [data-wa="salta"] → link de WhatsApp con mensaje precargado
    ========================================================================== */
-import * as content from '../content.js?v=202612201616';
+import * as content from '../content.js?v=202612201620';
 
 const get = (path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), content);
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;

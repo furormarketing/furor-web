@@ -1,7 +1,7 @@
 /* =============================================================================
    EFECTOS · marquee, contadores, relieve de cards y fondo que cambia de color
    ========================================================================== */
-import { reduceMotion } from './motion.js?v=202612201616';
+import { reduceMotion } from './motion.js?v=202612201620';
 
 const { gsap, ScrollTrigger } = window;
 

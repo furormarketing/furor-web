@@ -1,8 +1,8 @@
 /* =============================================================================
    CIERRE · para quién es, preguntas frecuentes, cupos, CTA final y footer
    ========================================================================== */
-import { paraQuien, faq, cupos, cierre, contacto, sedes, nav } from '../content.js?v=202612201616';
-import { waLink } from './render.js?v=202612201616';
+import { paraQuien, faq, cupos, cierre, contacto, sedes, nav } from '../content.js?v=202612201620';
+import { waLink } from './render.js?v=202612201620';
 
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

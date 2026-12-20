@@ -4,8 +4,8 @@
    hacia la izquierda (sticky + translateX con scrub).
    Mobile / movimiento reducido: tira nativa con swipe y snap.
    ========================================================================== */
-import { detras } from '../content.js?v=202612201616';
-import { reduceMotion } from './motion.js?v=202612201616';
+import { detras } from '../content.js?v=202612201620';
+import { reduceMotion } from './motion.js?v=202612201620';
 
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
