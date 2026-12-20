@@ -1765,13 +1765,16 @@
 .slots__status { font-size: 1.05rem; font-weight: 600; }
 .slots__status strong { font-size: 1.6em; letter-spacing: -.02em; color: var(--green-700); }
 .slots__status--pending,
-.slots__status--wait {
+.slots__status--wait,
+.slots__status--open {
   padding: .35rem .8rem;
   border-radius: var(--r-pill);
   font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
 }
 .slots__status--pending { border: 1px dashed rgba(14, 19, 17, .3); color: var(--ink); }
 .slots__status--wait { background: var(--green-100); color: var(--green-700); }
+.slots__status--open { display: inline-flex; align-items: center; gap: .5rem; background: var(--green-100); color: var(--green-700); }
+.slots__status--open::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green-500); box-shadow: 0 0 0 4px rgba(46, 125, 91, .18); }
 .slots__bar { display: flex; gap: 6px; width: 100%; height: 12px; }
 .slots__bar--pending { border-radius: var(--r-pill); border: 1px dashed rgba(14, 19, 17, .25); }
 .slots__seg { flex: 1; border-radius: 4px; background: var(--green-100); overflow: hidden; position: relative; }

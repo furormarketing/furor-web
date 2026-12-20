@@ -86,14 +86,18 @@ function renderSlots() {
   const anio = !cupos.anio || cupos.anio === 'auto' ? new Date().getFullYear() : cupos.anio;
   const total = Number(cupos.total) || 0;
   const libres = Math.max(0, Math.min(Number(cupos.disponibles) || 0, total));
-  const pend = cupos.pendiente || total === 0;
-  const espera = !pend && libres === 0;
+  const pend = !!cupos.pendiente;
+  const abierta = !pend && total === 0; // sin números: agenda abierta, sin contador
+  const espera = !pend && !abierta && libres === 0;
 
   let status;
   let bar;
   if (pend) {
     status = '<span class="slots__status slots__status--pending">Dato pendiente</span>';
     bar = '<div class="slots__bar slots__bar--pending" aria-hidden="true"></div>';
+  } else if (abierta) {
+    status = '<span class="slots__status slots__status--open">Agenda abierta</span>';
+    bar = '';
   } else if (espera) {
     status = '<span class="slots__status slots__status--wait">Lista de espera</span>';
     bar = '<div class="slots__bar" aria-hidden="true"><span class="slots__fill" style="--p:1"></span></div>';
@@ -144,7 +148,8 @@ function renderFinale() {
   }
 
   document.querySelectorAll('[data-email]').forEach((a) => { a.href = `mailto:${contacto.email}`; });
-  document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
+  // Mínimo 2027: la web ya presenta la temporada 2027
+  document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = Math.max(2027, new Date().getFullYear()); });
 }
 
 export function renderClosing() {

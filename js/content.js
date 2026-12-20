@@ -216,7 +216,7 @@ export const numeros = {
   desde: '2024-08-01', // inicio de Furor
   items: [
     { valor: 300, prefijo: '+', label: 'negocios activos' },
-    { valor: null, prefijo: '+', label: 'mensajes a WhatsApp generados', pendiente: true },
+    { valor: 100000, prefijo: '+', label: 'mensajes a WhatsApp generados' },
     { valor: 3, label: 'sedes en el NOA' },
     { auto: 'anios', label: 'años trabajando', nota: 'desde agosto de 2024' },
   ],
@@ -434,15 +434,16 @@ export const faq = {
    · mes: 'auto' usa el mes actual; o escribilo ('Enero').
    · Si `disponibles` es 0, el bloque pasa a "Lista de espera".
    · Con `pendiente: true` se muestra marcado como dato pendiente.
+   · Sin números (total: 0) y sin pendiente: muestra "Agenda abierta", sin contador.
    Nada de contadores falsos: poné los números reales.
    ------------------------------------------------------------------------ */
 export const cupos = {
-  mes: 'auto',   // 'auto' = mes actual, o escribí uno: 'Enero'
-  anio: 'auto',  // 'auto' = año en curso, o fijo: 2027
-  disponibles: 0,
+  mes: 'Enero',  // 'auto' = mes actual, o escribí uno: 'Enero'
+  anio: 2027,    // 'auto' = año en curso, o fijo: 2027
+  disponibles: 0, // cuando estén los números reales: disponibles y total
   total: 0,
-  pendiente: true,
-  texto: 'Tomamos pocos negocios nuevos por mes para atender bien a cada uno.',
+  pendiente: false,
+  texto: 'Ya estamos armando la agenda 2027. Tomamos pocos negocios nuevos por mes para atender bien a cada uno.',
   textoEspera: 'Este mes no quedan lugares. Escribinos y te sumamos a la lista de espera.',
 };
 
