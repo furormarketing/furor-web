@@ -140,21 +140,43 @@ export const video = {
 
 /* ---------------------------------------------------------------------------
    Franja de confianza (marquee)
-   Hoy muestra rubros. Cuando tengas permiso de clientes para mostrar su logo,
-   agregá items con `logo` (ruta a un PNG/SVG en assets/img/clientes/) y
-   `nombre` (se usa como texto alternativo):
+   Logos de clientes reales (de las carpetas de clientes de Furor). Solo
+   clientes que estén de acuerdo en aparecer. Para sumar uno, agregá su logo
+   en assets/img/clientes/ y un item con `logo` y `nombre` (texto alternativo):
      { nombre: 'Nombre del cliente', logo: 'assets/img/clientes/cliente.svg' }
    ------------------------------------------------------------------------ */
 export const marquee = {
   titulo: 'Negocios que ya confían en Furor',
   items: [
-    { nombre: 'Gastronomía', icono: 'utensils' },
-    { nombre: 'Automotor', icono: 'car' },
-    { nombre: 'Salud y estética', icono: 'sparkles' },
-    { nombre: 'Tecnología', icono: 'cpu' },
-    { nombre: 'Industria', icono: 'factory' },
-    { nombre: 'Indumentaria', icono: 'shirt' },
-    { nombre: 'Turismo', icono: 'plane' },
+    { nombre: 'Derecho a Medida', logo: 'assets/img/clientes/derecho-a-medida.jpg' },
+    { nombre: 'Wish Travel Tucumán', logo: 'assets/img/clientes/wish-travel.jpg' },
+    { nombre: 'Herrajes Ya', logo: 'assets/img/clientes/herrajes-ya.jpg' },
+    { nombre: 'Óptica Sol', logo: 'assets/img/clientes/optica-sol.jpg' },
+    { nombre: 'Apple Max', logo: 'assets/img/clientes/apple-max.jpg' },
+    { nombre: 'Rutas Folclóricas', logo: 'assets/img/clientes/rutas-folcloricas.jpg' },
+    { nombre: 'Urbancred Equipamientos', logo: 'assets/img/clientes/urbancred.jpg' },
+    { nombre: 'Pan Sagrado', logo: 'assets/img/clientes/pan-sagrado.jpg' },
+    { nombre: 'Viajes TDH Salta', logo: 'assets/img/clientes/tdh-viajes.jpg' },
+    { nombre: 'Leguina Informática', logo: 'assets/img/clientes/leguina-informatica.jpg' },
+    { nombre: 'La Fabri\'k II', logo: 'assets/img/clientes/la-fabrik.jpg' },
+    { nombre: 'MT Seguros Generales', logo: 'assets/img/clientes/mt-seguros.jpg' },
+    { nombre: 'Picon Store', logo: 'assets/img/clientes/picon-store.jpg' },
+    { nombre: 'Aires de Montaña', logo: 'assets/img/clientes/aires-de-montana.jpg' },
+    { nombre: 'Kubrex Tucumán', logo: 'assets/img/clientes/kubrex.jpg' },
+    { nombre: 'La Economía Mini Super', logo: 'assets/img/clientes/la-economia.jpg' },
+    { nombre: 'Grupo Innova', logo: 'assets/img/clientes/grupo-innova.jpg' },
+    { nombre: 'iPhone Xclusive Tucumán', logo: 'assets/img/clientes/iphone-xclusive.jpg' },
+    { nombre: 'Alumat Aberturas de Aluminio', logo: 'assets/img/clientes/alumat.jpg' },
+    { nombre: 'Calchaquí Música & Rock', logo: 'assets/img/clientes/calchaqui-rock.jpg' },
+    { nombre: 'Start Phone', logo: 'assets/img/clientes/start-phone.jpg' },
+    { nombre: 'El Pájaro 24 hs', logo: 'assets/img/clientes/el-pajaro.jpg' },
+    { nombre: 'Bar Joao', logo: 'assets/img/clientes/bar-joao.jpg' },
+    { nombre: 'Select Tucumán', logo: 'assets/img/clientes/select-tucuman.jpg' },
+    { nombre: 'Vibra Estética', logo: 'assets/img/clientes/vibra-estetica.jpg' },
+    { nombre: 'Silvina Jaime', logo: 'assets/img/clientes/silvina-jaime.jpg' },
+    { nombre: 'Birminngham', logo: 'assets/img/clientes/birminngham.jpg' },
+    { nombre: 'Kenka Calzados', logo: 'assets/img/clientes/kenka-calzados.jpg' },
+    { nombre: 'Vendedor Feiberg', logo: 'assets/img/clientes/vendedor-feiberg.jpg' },
   ],
 };
 
