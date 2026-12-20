@@ -1762,6 +1762,18 @@
 .slots__title { margin-top: .6rem; font-size: clamp(1.8rem, 3.6vw, 2.8rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
 .slots__text { margin-top: .9rem; max-width: 46ch; color: var(--muted); }
 .slots__meter { display: grid; gap: 1rem; justify-items: start; }
+/* Reloj de la reserva (cuenta hasta el cierre real) */
+.slots__clock { display: grid; gap: .6rem; }
+.slots__clock-label { font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--green-700); }
+.slots__clock-grid { display: flex; gap: .5rem; }
+.slots__unit {
+  display: grid; justify-items: center; gap: .2rem;
+  min-width: clamp(58px, 6vw, 72px); padding: .6rem .5rem .5rem;
+  border-radius: 14px; background: var(--green-900); color: var(--white);
+}
+.slots__unit b { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.slots__unit small { font-size: .62rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--green-300); }
+.slots__unit:last-child b { color: var(--green-300); }
 .slots__status { font-size: 1.05rem; font-weight: 600; }
 .slots__status strong { font-size: 1.6em; letter-spacing: -.02em; color: var(--green-700); }
 .slots__status--pending,
