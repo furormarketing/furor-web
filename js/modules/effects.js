@@ -87,14 +87,44 @@ export function initBackgrounds() {
   const MID = '#A7C4B2';
   const scrub = reduceMotion ? true : 0.5;
 
+  // Fundidos arriba/abajo de cada sección oscura: elementos sin hijos, así
+  // animar su color no obliga a recalcular el resto de la página
+  const edges = [];
+  document.querySelectorAll('.section-dark').forEach((section) => {
+    const top = document.createElement('div');
+    top.className = 'edge edge--top'; top.setAttribute('aria-hidden', 'true');
+    section.prepend(top); edges.push(top);
+    if (!section.classList.contains('finale')) {
+      const bottom = document.createElement('div');
+      bottom.className = 'edge edge--bottom'; bottom.setAttribute('aria-hidden', 'true');
+      section.append(bottom); edges.push(bottom);
+    }
+  });
+  document.documentElement.classList.add('has-edges');
+  // La franja de logos sigue visible durante el cambio: su gris pasa a verde claro
+  const css = (n, d) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d;
+  const toRgb = (h) => h.replace('#', '').match(/../g).map((x) => parseInt(x, 16));
+  const mix = (a, b, t) => `rgb(${toRgb(a).map((v, i) => Math.round(v + (toRgb(b)[i] - v) * t)).join(',')})`;
+  const light = css('--green-300', '#8FC1A4');
+  const tints = [
+    [document.querySelector('.marquee__title'), css('--muted', '#5B625E')],
+    [document.querySelector('.marquee__viewport'), '#8A908C'],
+  ].filter(([el]) => el);
+
+  // Un tramo del cambio de color: lienzo, fundidos y franja, todo junto
+  const step = (tl, from, to, dFrom, dTo) => {
+    const opts = { ease: 'none', immediateRender: false };
+    tl.fromTo(canvas, { backgroundColor: from }, { backgroundColor: to, ...opts }, '>')
+      .fromTo(edges, { '--edge': from }, { '--edge': to, ...opts }, '<');
+    tints.forEach(([el, gray]) => tl.fromTo(el, { color: mix(gray, light, dFrom) }, { color: mix(gray, light, dTo), ...opts }, '<'));
+    return tl;
+  };
+
   document.querySelectorAll('[data-bg]').forEach((section) => {
     const color = section.dataset.bg;
-    // --canvas-bg: color del lienzo · --dark (0 → 1) lo usan los textos que quedan visibles durante el cambio
-    gsap.timeline({ scrollTrigger: { trigger: section, start: section.dataset.bgStart || 'top 85%', end: section.dataset.bgEnd || 'top 25%', scrub } })
-      .fromTo(canvas, { '--canvas-bg': base, '--dark': 0 }, { '--canvas-bg': MID, '--dark': 0.5, ease: 'none', immediateRender: false })
-      .to(canvas, { '--canvas-bg': color, '--dark': 1, ease: 'none' });
-    gsap.timeline({ scrollTrigger: { trigger: section, start: 'bottom 70%', end: 'bottom 25%', scrub } })
-      .fromTo(canvas, { '--canvas-bg': color, '--dark': 1 }, { '--canvas-bg': MID, '--dark': 0.5, ease: 'none', immediateRender: false })
-      .to(canvas, { '--canvas-bg': base, '--dark': 0, ease: 'none' });
+    const enter = gsap.timeline({ scrollTrigger: { trigger: section, start: section.dataset.bgStart || 'top 85%', end: section.dataset.bgEnd || 'top 25%', scrub } });
+    step(enter, base, MID, 0, 0.5); step(enter, MID, color, 0.5, 1);
+    const leave = gsap.timeline({ scrollTrigger: { trigger: section, start: 'bottom 70%', end: 'bottom 25%', scrub } });
+    step(leave, color, MID, 1, 0.5); step(leave, MID, base, 0.5, 0);
   });
 }

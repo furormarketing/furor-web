@@ -1,7 +1,7 @@
 /* =============================================================================
    REVEAL · sistema global de entradas al hacer scroll
    - [data-split]         títulos: las palabras suben desde abajo de una máscara
-   - [data-reveal]        elemento suelto: opacity + y 40 + blur 6 → 0
+   - [data-reveal]        elemento suelto: opacity + y 32 → 0 (sin blur: es caro de pintar)
    - [data-reveal-group]  sus hijos entran escalonados (stagger 0.08)
    ========================================================================== */
 import { splitWords } from './render.js';
@@ -24,8 +24,8 @@ export function initReveal(root = document) {
     });
   });
 
-  const from = { opacity: 0, y: 40, filter: 'blur(6px)' };
-  const to = { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: 'expo.out', clearProps: 'filter' };
+  const from = { opacity: 0, y: 32 };
+  const to = { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', clearProps: 'transform' };
 
   root.querySelectorAll('[data-reveal]').forEach((el) => {
     gsap.fromTo(el, from, { ...to, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
