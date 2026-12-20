@@ -3,7 +3,7 @@
    Orden de entrada: badge → titular (CSS, por líneas) → subtítulo → CTAs →
    curva que se dibuja + chips → foto que sube con clip-path.
    ========================================================================== */
-import { reduceMotion } from './motion.js';
+import { reduceMotion } from './motion.js?v=202612201616';
 
 const { gsap, ScrollTrigger } = window;
 

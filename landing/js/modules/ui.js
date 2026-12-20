@@ -1,8 +1,8 @@
 /* =============================================================================
    UI · cursor personalizado y modal de video
    ========================================================================== */
-import { video } from '../content.js';
-import { reduceMotion, stopScroll, startScroll } from './motion.js';
+import { video } from '../content.js?v=202612201616';
+import { reduceMotion, stopScroll, startScroll } from './motion.js?v=202612201616';
 
 const { gsap } = window;
 

@@ -1,9 +1,9 @@
 /* =============================================================================
    TRABAJOS · filtros con animación FLIP, reels que se reproducen y lightbox
    ========================================================================== */
-import { trabajos } from '../content.js';
-import { workMedia, workTitle } from './sections.js';
-import { reduceMotion, stopScroll, startScroll } from './motion.js';
+import { trabajos } from '../content.js?v=202612201616';
+import { workMedia, workTitle } from './sections.js?v=202612201616';
+import { reduceMotion, stopScroll, startScroll } from './motion.js?v=202612201616';
 
 const { gsap, ScrollTrigger } = window;
 const TIPO = { reel: 'Reel', placa: 'Placa', resultado: 'Resultado' };
