@@ -1,6 +1,6 @@
 # Guion · "Nos hicimos la web" · Furor Marketing
 
-Duración: 1:11 · Horizontal 1920×1080 · Voz: Franco (ElevenLabs, acento argentino)
+Duración: 1:11 · Horizontal 1920×1080 y vertical 1080×1920 · Voz: Franco (ElevenLabs, acento argentino)
 Estructura tomada del reel de referencia; textos, marca e imágenes son de Furor.
 
 | Tiempo | Voz | En pantalla |
