@@ -2052,3 +2052,21 @@ td:has(> .sede-dot){white-space:nowrap}
 }
 /* Visitas en la compu: nombre del filmaker completo */
 @media (min-width:1251px){ table.vtbl input.inl[type=text]{width:100%;min-width:118px;text-overflow:ellipsis} }
+
+/* CBU / alias (Dirección > Cobros) */
+.cb-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.cb-h h2{margin:0}
+.cb-p{margin:-8px 0 14px}
+.cb-l{font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.cb-l2{margin-top:20px}
+.cb-b{background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:10px;padding:11px 14px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.cb-ac{display:flex;gap:8px;margin:8px 0}
+.cb-ac .btn{flex:1;justify-content:center}
+/* Cobros en compu: que el lápiz no quede cortado */
+@media(min-width:1251px) and (max-width:1500px){
+  .rt-cob td,.rt-cob th{padding-left:9px;padding-right:9px}
+  .rt-cob .inl.obs{width:150px;min-width:0}
+  .rt-cob .inl-m input{width:96px!important}
+  .rt-cob .acts-td .btn{padding-left:8px;padding-right:8px}
+  .rt-cob .acts-td .btn.ic{padding:5px}
+}

@@ -378,6 +378,7 @@ function vCobros(){
   const t=totalesMes(m), pc=porCobrar(m), sinGen=pc.filter(x=>!x.cobro).length;
   return `<div class="toolbar">${seg}<span style="flex:1"></span>
     ${sinGen?`<button class="btn" onclick="DIR.generar()">${icon("plus")}Generar ${sinGen} cobro${sinGen>1?"s":""} pendiente${sinGen>1?"s":""}</button>`:""}
+    <button class="btn" onclick="DIR.cbu()">${icon("copy")}CBU / alias</button>
     <button class="btn pri" onclick="DIR.formCobro()">${icon("plus")}Registrar cobro</button></div>
   <div class="kpis k2" style="margin-bottom:14px"><div class="kpi"><div class="v" style="color:var(--ok)">${money(t.cobrado)}</div><div class="l">Cobrado</div></div><div class="kpi"><div class="v">${list.filter(c=>c.estado!=="Pendiente").length} / ${list.length}</div><div class="l">Pagos realizados</div></div></div>
   <div class="table-wrap"><table class="rtable rt-cob"><thead><tr><th>Fecha</th><th>Cliente</th><th>Monto</th><th>Estado</th><th>Observaciones</th><th></th></tr></thead><tbody>
@@ -1344,7 +1345,59 @@ const SIM = {
   async _promoCopiar(){ const t=v("pmMsg"); try{ await navigator.clipboard.writeText(t); }catch(e){ const ta=$("#pmMsg"); ta.select(); document.execCommand("copy"); } toast("Mensaje copiado"); }
 };
 
+/* ---------- CBU / alias: mensaje para que el cliente transfiera ----------
+   Los datos bancarios viven en fin_config (solo admin), nunca en el código. */
+let BK=null;
+const cbNum = v => String(v||"").replace(/\D/g,"");
+function cbuOk(v){ // dígitos verificadores del CBU/CVU
+  if(!/^\d{22}$/.test(v)) return false;
+  const dv=(t,w)=>(10-[...t].reduce((a,x,i)=>a+Number(x)*w[i%4],0)%10)%10;
+  return dv(v.slice(0,7),[7,1,3,9])===Number(v[7]) && dv(v.slice(8,21),[3,9,7,1])===Number(v[21]);
+}
+function cbTexto(){
+  const l=[["Titular",BK.titular],["Banco",BK.banco],["CBU",BK.cbu],["Alias",BK.alias]].filter(x=>x[1]).map(([k,v])=>`*${k}:* ${v}`).join("\n");
+  return `*FUROR MARKETING*\nDatos para transferencia\n\n${l}\n\nUna vez realizado el pago, por favor envianos el comprobante por este medio.\n\n¡Muchas gracias!`;
+}
+async function cbu(){
+  if(!BK){
+    const { data, error } = await sb.from("fin_config").select("valor").eq("clave","datos_cobro").limit(1);
+    if(error){ toast("No se pudieron cargar tus datos. Probá de nuevo."); return; }
+    try{ BK=data&&data[0]?JSON.parse(data[0].valor):null; }catch(e){ BK=null; }
+  }
+  if(!BK||!(BK.cbu||BK.alias)) return formCbu();
+  const solo=BK.cbu||BK.alias, ac=k=>`<div class="cb-ac"><button type="button" class="btn pri" onclick="DIR._cb('${k}')">${icon("copy")}Copiar</button><button type="button" class="btn wa" onclick="DIR._cb('${k}',1)">${icon("wa")}WhatsApp</button></div>`;
+  openModal(`<div class="cb-h"><h2>CBU / alias</h2><button type="button" class="btn sm" onclick="DIR.formCbu()">${icon("edit")}Mis datos</button></div>
+    <div class="cb-l">1. Datos bancarios</div><div class="cb-b">${esc(cbTexto()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>")}</div>${ac("datos")}
+    <div class="cb-l cb-l2">2. ${BK.cbu?"CBU":"Alias"} solo, para copiar</div><div class="cb-b">${esc(solo)}</div>${ac("solo")}
+    <div class="form"><div class="actions"><button type="button" class="btn" onclick="closeModal()">Cerrar</button></div></div>`);
+}
+function cbEnviar(k,wa){
+  const t=k==="solo"?(BK.cbu||BK.alias):cbTexto();
+  if(wa) window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener"); else copyText(t);
+}
+function formCbu(){
+  const d=BK||{};
+  openModal(`<h2>Mis datos de cobro</h2><p class="s cb-p">Se cargan una sola vez. Solo los ves vos.</p>
+    <form class="form" onsubmit="DIR.saveCbu(event)">
+      <label class="f full" for="cbC">CBU o CVU<input type="text" id="cbC" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="22 números" value="${esc(d.cbu||"")}"></label>
+      <label class="f full" for="cbA">Alias (opcional)<input type="text" id="cbA" maxlength="20" autocomplete="off" autocapitalize="off" value="${esc(d.alias||"")}"></label>
+      <label class="f" for="cbT">Titular<input type="text" id="cbT" maxlength="80" required value="${esc(d.titular||"")}"></label>
+      <label class="f" for="cbB">Banco<input type="text" id="cbB" maxlength="40" value="${esc(d.banco||"")}"></label>
+      <div class="actions"><button type="button" class="btn" onclick="${BK?"DIR.cbu()":"closeModal()"}">Cancelar</button><button class="btn pri">Guardar</button></div>
+    </form>`);
+}
+async function saveCbu(e){
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim(), n={titular:v("cbT"),banco:v("cbB"),cbu:cbNum(v("cbC")),alias:v("cbA")};
+  if(!n.cbu&&!n.alias){ toast("Cargá el CBU o el alias."); return; }
+  if(n.cbu&&!cbuOk(n.cbu)){ toast(n.cbu.length!==22?`El CBU tiene 22 números y pusiste ${n.cbu.length}.`:"Ese CBU no es válido. Revisá los números."); return; }
+  const { error } = await sb.from("fin_config").upsert({clave:"datos_cobro",valor:JSON.stringify(n)},{onConflict:"clave"});
+  if(error){ toast("No se pudo guardar. Probá de nuevo."); return; }
+  BK=n; toast("Datos guardados"); cbu();
+}
+
 window.DIR = {
+  cbu, formCbu, saveCbu, _cb:cbEnviar,
   vista,
   tab(k){ D.tab=k; render(); window.scrollTo(0,0); }, sub(k){ D.sub=k; render(); }, anual(b){ D.anual=b; render(); },
   mes(k){ D.mes=addMes(D.mes,k); render(); }, buscar(q){ D.q=q; render(); },
