@@ -2013,3 +2013,10 @@ body.ag-mov{user-select:none;-webkit-user-select:none}
 @keyframes spBar{0%{left:-40%}100%{left:100%}}
 @keyframes spIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.splash img{animation:none}.splash .sp-bar i{animation:none;left:30%}}
+/* Rubro largo (ej. cargado desde el formulario de alta): una sola línea con "…", el texto completo al pasar el mouse y en la ficha */
+.ch-main > div{flex:1;min-width:0}
+.ch-meta .ch-rubro{display:inline-block;max-width:min(100%,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.cli-tr .cl-rubro{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcard.cli .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+@media (max-width:900px){ .ch-meta .ch-rubro{max-width:100%} }
+dl.ficha > div.full{grid-column:1/-1} dl.ficha > div.full dd{font-size:14px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
