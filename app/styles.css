@@ -544,15 +544,15 @@ table.anual td,table.anual th{padding:9px 10px;font-size:13px}
 .cal .day.feriado{background:color-mix(in srgb,var(--danger) 7%,var(--surface))}
 .cal .day.feriado .num{color:var(--danger);font-weight:800}
 .cal .day.feriado.today .num{background:var(--danger);color:#fff}
-.fer{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);background:var(--danger-soft);border-radius:5px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fer:not(button){font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);background:var(--danger-soft);border-radius:5px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .week th.ferth{color:var(--danger);background:color-mix(in srgb,var(--danger) 7%,var(--surface-2))}
 .week th.ferth .pill{display:block;width:max-content;margin:4px auto 0;font-size:10px}
 .form.es-fer .nofer{display:none}
-@media (max-width:900px){ .fer{font-size:0;height:6px;padding:0;border:0;background:var(--danger);border-radius:3px} }
+@media (max-width:900px){ .fer:not(button){font-size:0;height:6px;padding:0;border:0;background:var(--danger);border-radius:3px} }
 /* Agenda: agregar rápido desde el día */
 .daypanel{align-self:start;position:sticky;top:16px}
 .dp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.dp-h h2{text-transform:capitalize;margin:0}
+.dp-h h2{margin:0} .dp-h h2::first-letter{text-transform:uppercase}
 .qadd{background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 22%,transparent);border-radius:12px;padding:12px;margin-bottom:14px}
 .qtipos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .qtipos button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
@@ -2020,3 +2020,35 @@ body.ag-mov{user-select:none;-webkit-user-select:none}
 .mcard.cli .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 @media (max-width:900px){ .ch-meta .ch-rubro{max-width:100%} }
 dl.ficha > div.full{grid-column:1/-1} dl.ficha > div.full dd{font-size:14px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+
+/* ---------- Revisión general 23/12 ---------- */
+/* Mi semana: la ✕ dentro de la tarjeta y notas largas con "…" */
+.ns-col .ns-row input.ns-in{flex:1 1 0!important;width:0;min-width:0;text-overflow:ellipsis}
+.ns-bar .btn{max-width:100%;white-space:normal;text-align:left}
+.ns-cuenta{flex-wrap:wrap}
+/* Dirección: aire entre los totales y el calendario */
+.dir-kpis + .cpg-card{margin-top:16px}
+/* Clientes: el punto de la sede no se separa del nombre */
+td:has(> .sede-dot){white-space:nowrap}
+.alta-head h2{display:flex;align-items:center;gap:8px} .alta-head h2 .ico{flex:none}
+.hero > .btn,.alta-grid .btn{justify-content:center}
+/* Cobros: totales que siempre entran */
+@media (max-width:900px){ .dir .kpi:not(.big) .v{font-size:clamp(17px,5.6vw,24px);white-space:nowrap} .dir .kpi:not(.big){padding:12px} }
+@media (max-width:360px){
+  table.rtable.rt-cob tr{grid-template-columns:minmax(0,1fr) auto}
+  table.rtable.rt-cob td.num,table.rtable.rt-cob td.rt-est{grid-column:1/-1}
+  table.rtable.rt-cob td.rt-obs{grid-column:1/2} table.rtable.rt-cob td.acts-td{grid-column:2/-1!important}
+  .drow{grid-template-columns:minmax(0,1fr)} .dt{grid-column:1;grid-row:auto;justify-content:space-between}
+}
+/* Notebooks (901 a 1250 px): cobros en una línea y visitas en dos */
+@media (min-width:901px) and (max-width:1250px){
+  table.rtable.rt-cob tr{grid-template-columns:130px 250px minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+  table.rtable.rt-cob td[data-l]::before{display:none}
+  table.rtable.rt-cob td.rt-est,table.rtable.rt-cob td.rt-obs{grid-column:auto}
+  table.rtable.rt-cob td.acts-td{grid-column:auto!important;align-items:center}
+  table.rtable.rt-cob td.rt-est .estsel{display:flex;width:100%} table.rtable.rt-cob td.rt-est .estsel button{flex:1;padding:7px 4px}
+  table.rtable.vtbl td[data-l="Pago"]{grid-column:auto}
+  table.rtable.vtbl tr > td:last-child:not([data-l]){position:absolute;top:8px;right:8px;grid-column:auto!important;display:block!important}
+}
+/* Visitas en la compu: nombre del filmaker completo */
+@media (min-width:1251px){ table.vtbl input.inl[type=text]{width:100%;min-width:118px;text-overflow:ellipsis} }
