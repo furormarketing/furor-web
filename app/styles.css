@@ -2070,3 +2070,25 @@ td:has(> .sede-dot){white-space:nowrap}
   .rt-cob .acts-td .btn{padding-left:8px;padding-right:8px}
   .rt-cob .acts-td .btn.ic{padding:5px}
 }
+
+/* Mensajes (Dirección) */
+.mj-top{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.mj-top label{width:280px}
+.mj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.mj-c{display:flex;flex-direction:column;padding:15px 16px}
+.mj-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.mj-h b{font-size:15.5px;min-width:0;overflow-wrap:anywhere}
+.mj-t{white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.45;color:var(--ink-2);flex:1}
+.mj-otra{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;padding:9px 0 3px;text-align:left;display:flex;justify-content:space-between}
+.mj-otra span{font-weight:400;color:var(--muted)}
+.mj-c .cb-ac{margin-bottom:0}
+.mj-v textarea{min-height:170px;field-sizing:content;max-height:420px}
+@media(max-width:900px){
+  .mj-top{flex-direction:column;align-items:stretch}
+  .mj-top label{width:auto}
+  .mj-top .btn{justify-content:center}
+}
+@media(max-width:360px){
+  table.rtable.rt-cob .inl.obs{font-size:13px;padding:6px}
+  table.rtable.vtbl input.inl,.sim-nom{font-size:13px!important;padding-left:6px;padding-right:4px}
+}

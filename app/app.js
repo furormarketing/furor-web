@@ -306,7 +306,10 @@ async function doAuth(e){
     renderLogin();
   }
 }
-async function logout(){ await sb.auth.signOut(); location.hash=""; }
+async function logout(){
+  // al salir, este dispositivo deja de recibir los avisos de esta cuenta
+  try{ const reg=await navigator.serviceWorker?.getRegistration(), sub=await reg?.pushManager?.getSubscription(); if(sub) await sb.from("push_subs").delete().eq("endpoint",sub.endpoint); }catch(e){}
+  await sb.auth.signOut(); location.hash=""; }
 async function handleRecovery(){
   // Si el usuario viene del mail de recuperación, pedimos contraseña nueva
   if(!/type=recovery/.test(location.hash)) return;
@@ -1555,13 +1558,22 @@ async function estadoPush(){
     const reg=await navigator.serviceWorker.ready;
     let sub=await reg.pushManager.getSubscription();
     if(!sub && Notification.permission==="granted"){ try{ sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(CFG.VAPID_PUBLIC)}); }catch(e){} }
-    if(sub && Notification.permission==="granted"){ S.push="on"; guardarSub(sub); } else S.push="off";
+    if(sub && Notification.permission==="granted"){
+      S.push="on";
+      const { error } = await registrarDisp(reg,sub); if(error&&error.code==="42501") S.push="off";
+    } else S.push="off";
   }catch(e){ S.push="off"; }
 }
 async function guardarSub(sub){
   const j=sub.toJSON();
   const disp=(esIOS?"iPhone":/android/i.test(navigator.userAgent)?"Android":/mac/i.test(navigator.userAgent)?"Mac":/win/i.test(navigator.userAgent)?"Windows":"Otro")+(esInstalada?" · app":" · navegador");
   return sb.from("push_subs").upsert({miembro_id:S.me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,dispositivo:disp,ultima_vez:new Date().toISOString()},{onConflict:"endpoint"});
+}
+// Si el dispositivo había quedado registrado con otra cuenta (error de permiso), pide un registro nuevo.
+async function registrarDisp(reg,sub){
+  const r=await guardarSub(sub); if(!r.error||r.error.code!=="42501") return r;
+  await sub.unsubscribe();
+  return guardarSub(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(CFG.VAPID_PUBLIC)}));
 }
 async function activarNotis(){
   if(S.push==="ios"){ openModal(`<h2>Notificaciones en iPhone</h2><p>En iPhone, las notificaciones funcionan solo si la app está agregada a la pantalla de inicio:</p><ol style="line-height:1.7"><li>Abrí este link en <b>Safari</b>.</li><li>Tocá el botón <b>Compartir</b> (el cuadrado con la flecha).</li><li>Elegí <b>"Agregar a inicio"</b>.</li><li>Abrí la app <b>Furor</b> desde el ícono y tocá de nuevo "Activar notificaciones".</li></ol><div class="form"><div class="actions"><span></span><button class="btn pri" onclick="closeModal()">Entendido</button></div></div>`); return; }
@@ -1572,12 +1584,16 @@ async function activarNotis(){
     const reg=await navigator.serviceWorker.ready;
     let sub=await reg.pushManager.getSubscription();
     if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(CFG.VAPID_PUBLIC)});
-    const { error } = await guardarSub(sub);
+    const { error } = await registrarDisp(reg,sub);
     if(error) throw error;
     S.push="on"; render();
     await sb.rpc("probar_notificacion");
     toast("Listo. Te mandamos una notificación de prueba.");
   }catch(e){ console.error(e); toast("No se pudieron activar: "+(e.message||e)); }
+}
+async function probarNotis(){
+  const { error } = await sb.rpc("probar_notificacion");
+  toast(error?"No se pudo mandar la prueba. Probá de nuevo.":"Notificación de prueba enviada");
 }
 async function desactivarNotis(){
   try{
@@ -1588,7 +1604,7 @@ async function desactivarNotis(){
 }
 function bannerNotis(){
   if(S.push==="on"||S.push==="nosoporta"||!S.push||ls.get("furor-notis-later","")===today()) return "";
-  return `<div class="notibar">${icon("bell")}<div style="flex:1"><b>Activá las notificaciones en este ${S.mobile?"celular":"dispositivo"}</b><div class="s">Te avisamos cuando te asignan una tarea, te escriben o tenés un seguimiento pendiente.</div></div><button class="btn pri sm" onclick="activarNotis()">Activar</button><button class="btn ghost sm" onclick="ls.set('furor-notis-later',today());render()">Más tarde</button></div>`;
+  return `<div class="notibar">${icon("bell")}<div style="flex:1"><b>Activá las notificaciones en este ${S.mobile?"celular":"dispositivo"}</b><div class="s">Te avisamos cuando te asignan una tarea, te escriben o te agendan algo.</div></div><button class="btn pri sm" onclick="activarNotis()">Activar</button><button class="btn ghost sm" onclick="ls.set('furor-notis-later',today());render()">Más tarde</button></div>`;
 }
 if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e=>{ if(e.data?.tipo==="ir"){ location.hash=e.data.url; } });
 
@@ -1599,7 +1615,7 @@ function vDireccion(){
   if(window.DIR) return DIR.vista();
   if(!_dirCargando){
     _dirCargando=true;
-    const sc=document.createElement("script"); sc.src="direccion.js?v=65"; sc.onload=()=>render();
+    const sc=document.createElement("script"); sc.src="direccion.js?v=66"; sc.onload=()=>render();
     sc.onerror=()=>{ _dirCargando=false; toast("No se pudo abrir Dirección. Revisá la conexión."); };
     document.body.appendChild(sc);
   }
@@ -1644,7 +1660,7 @@ async function probarA(mid){
 function vEquipo(){
   const list=S.miembros.slice().sort((a,b)=>(b.activo-a.activo)||String(a.nombre).localeCompare(String(b.nombre)));
   return `<div class="head"><div><div class="eyebrow">Equipo</div><h1>Equipo</h1><p>Quién es quién y qué tiene cada uno en curso</p></div>${isAdmin()?`<button class="btn pri" onclick="formMiembro()">${icon("plus")}Sumar integrante</button>`:""}</div>
-  <section class="card" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">${icon("bell")}<div style="flex:1;min-width:200px"><b>Tus notificaciones en este dispositivo</b><div class="s">${S.push==="on"?"Activadas. Te llegan avisos de agenda, tareas, mensajes y el resumen de la mañana.":S.push==="nosoporta"?"Este navegador no permite notificaciones. Probá con Chrome o con la app instalada.":S.push==="ios"?"En iPhone, primero agregá la app a la pantalla de inicio.":S.push==="bloqueada"?"Están bloqueadas en este navegador.":"Desactivadas."}</div></div>${S.push==="on"?`<button class="btn sm" onclick="sb.rpc('probar_notificacion');toast('Notificación de prueba enviada')">Probar</button><button class="btn sm ghost" onclick="desactivarNotis()">Desactivar</button>`:S.push!=="nosoporta"?`<button class="btn sm pri" onclick="activarNotis()">Activar</button>`:""}</section>
+  <section class="card" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">${icon("bell")}<div style="flex:1;min-width:200px"><b>Tus notificaciones en este dispositivo</b><div class="s">${S.push==="on"?"Activadas. Te llegan avisos de agenda, tareas, mensajes y el resumen de la mañana.":S.push==="nosoporta"?"Este navegador no permite notificaciones. Probá con Chrome o con la app instalada.":S.push==="ios"?"En iPhone, primero agregá la app a la pantalla de inicio.":S.push==="bloqueada"?"Están bloqueadas en este navegador.":"Desactivadas."}</div></div>${S.push==="on"?`<button class="btn sm" onclick="probarNotis()">Probar</button><button class="btn sm ghost" onclick="desactivarNotis()">Desactivar</button>`:S.push!=="nosoporta"?`<button class="btn sm pri" onclick="activarNotis()">Activar</button>`:""}</section>
   ${isAdmin()?`<div class="note">${icon("users")}<span>Al sumar a alguien, avisale que entre al link del panel, toque <b>"Crear mi acceso"</b> con ese mismo mail y elija su contraseña. Si lo desactivás, pierde el acceso al instante.</span></div>`:""}
   <div class="people">${list.map(m=>{ const ab=openTasks().filter(t=>t.asignado===m.id), v=overdue(ab).length, cuentas=S.clientes.filter(c=>c.responsable===m.id&&c.estado!=="Baja").length;
     return `<div class="card" style="display:flex;gap:12px;${m.activo?"":"opacity:.55"}"><div class="avatar">${esc(initials(m.nombre||m.email))}</div><div style="min-width:0;flex:1">

@@ -105,11 +105,11 @@ function vista(){
   if(!isAdmin()) return `<div class="card">${emptyMsg("Esta sección es privada.","alert")}</div>`;
   if(!D.loaded){ cargar(); return `<div class="card">${emptyMsg("Cargando Dirección…","clock")}</div>`; }
   // Clientes Furor se carga a mano: no se sincroniza con Clientes ni con Prospectos.
-  const tabs=[["resumen","Resumen"],["cobros","Cobros"],["visitas","Visitas"],["gastos","Gastos"],["equipo","Equipo"],["comercial","Comercial"],["simulador","Simulador"]];
-  const body={resumen:vResumen,cobros:vCobros,gastos:vGastos,equipo:vEquipo,comercial:vComercial,visitas:vVisitas,simulador:vSimulador}[D.tab]();
+  const tabs=[["resumen","Resumen"],["cobros","Cobros"],["visitas","Visitas"],["gastos","Gastos"],["equipo","Equipo"],["comercial","Comercial"],["mensajes","Mensajes"],["simulador","Simulador"]];
+  const body={resumen:vResumen,cobros:vCobros,gastos:vGastos,equipo:vEquipo,comercial:vComercial,mensajes:vMensajes,visitas:vVisitas,simulador:vSimulador}[D.tab]();
   return `<div class="dir">
     <div class="dir-head"><div><div class="eyebrow">${icon("lock")} Privado · solo vos</div><h1>Dirección</h1></div>
-      <div class="mes-sel"><button class="btn" onclick="DIR.mes(-1)" aria-label="Mes anterior">‹</button><b>${mesLabel(D.mes)}</b><button class="btn" onclick="DIR.mes(1)" aria-label="Mes siguiente">›</button></div></div>
+      ${D.tab==="mensajes"?"":`<div class="mes-sel"><button class="btn" onclick="DIR.mes(-1)" aria-label="Mes anterior">‹</button><b>${mesLabel(D.mes)}</b><button class="btn" onclick="DIR.mes(1)" aria-label="Mes siguiente">›</button></div>`}</div>
     <div class="tabs dir-tabs">${tabs.map(([k,l])=>`<button class="${D.tab===k?"on":""}" onclick="DIR.tab('${k}')">${l}</button>`).join("")}</div>
     ${body}</div>`;
 }
@@ -1396,10 +1396,120 @@ async function saveCbu(e){
   BK=n; toast("Datos guardados"); cbu();
 }
 
+/* ---------- Mensajes: plantillas generales para los clientes ----------
+   Cada plantilla tiene varias versiones y cada semana (desde el domingo) toca la siguiente.
+   Lo que Marcelo edita se guarda en fin_config (solo admin). */
+const MSJ_BASE=[
+ {id:"inicio",t:"Inicio de semana",v:[
+  "Hola, buen día. Buena semana.\n\nEn el transcurso de estos días estaremos publicando en redes el contenido generado en la visita, y avanzamos también con las campañas publicitarias.\n\nSi tiene alguna novedad o promoción para sumar, me indica y lo organizamos.\n\nGracias.",
+  "Buen día, ¿cómo está?\n\nEsta semana seguimos con el calendario de trabajo, accionando en redes con el material de la visita y con las campañas en marcha.\n\nCualquier cosa puntual que quiera comunicar, me avisa.\n\nGracias.",
+  "Hola, buen día. Buen comienzo de semana.\n\nYa tenemos organizado el contenido de estos días para publicar en sus redes, y seguimos de cerca las campañas.\n\nSi hay algún producto que quiera destacar, me indica.\n\nGracias.",
+  "Buen día. Buena semana.\n\nLe cuento que estos días continuamos con las publicaciones en redes y el trabajo sobre las campañas publicitarias.\n\nSi surge algo nuevo en el negocio, me escribe y lo sumamos.\n\nGracias."]},
+ {id:"ads",t:"Gestión de ads",v:[
+  "Hola, buen día. Buena semana.\n\nEn el transcurso de esta semana le estaré enviando el reporte de cómo van las campañas al día de hoy.\n\nGracias.",
+  "Buen día, ¿cómo está?\n\nEstoy revisando las campañas y en estos días le paso el reporte con los resultados.\n\nCualquier consulta, me escribe.",
+  "Hola, buen día. Buen comienzo de semana.\n\nSeguimos con las campañas activas. En la semana le comparto cómo vienen los números.\n\nGracias.",
+  "Buen día. Buena semana.\n\nYa estamos con el seguimiento de las campañas. Apenas tenga el reporte listo, se lo envío.\n\nGracias."]},
+ {id:"info",t:"Pedir información",v:[
+  "Hola, buen día. Buena semana.\n\nEstoy organizando las historias de estos días. Me indica en qué producto o servicio quiere que hagamos enfoque y ya avanzamos con eso.\n\nGracias.",
+  "Buen día, ¿cómo está?\n\nPara organizar mejor el contenido de la semana, ¿hay algún producto o promoción que quiera que mostremos en redes?\n\nQuedo atento, gracias.",
+  "Hola, buen día.\n\nEstamos armando las publicaciones de estos días. Si tiene novedades, precios o alguna oferta para comunicar, me los pasa y lo preparamos.\n\nGracias.",
+  "Buen día. Buena semana.\n\nLe consulto qué le gustaría destacar esta semana en sus redes, así lo dejamos organizado con el equipo.\n\nGracias."]},
+ {id:"visita",t:"Visita de contenido",v:[
+  "Hola, buen día. ¿Cómo está?\n\nEstoy organizando las próximas visitas para generar contenido nuevo. Me indica qué día y horario le queda cómodo y lo dejo agendado.\n\nGracias.",
+  "Buen día. Buena semana.\n\nQueremos coordinar la próxima visita para grabar contenido. ¿Qué día le viene bien?\n\nQuedo atento, gracias.",
+  "Hola, buen día.\n\nEstamos armando el calendario de visitas. Me pasa un día y horario que le sirva y lo coordinamos con el equipo.\n\nGracias.",
+  "Buen día, ¿cómo está?\n\nPara seguir con material nuevo en sus redes, necesitamos coordinar una visita. Me indica cuándo puede y lo agendo.\n\nGracias."]},
+ {id:"feriado",t:"Semana con feriado",v:[
+  "Hola, buen día. Buena semana.\n\nEsta semana tenemos feriado, pero seguimos con el calendario de trabajo y accionando en redes.\n\nMe indica si va a cerrar o cambia el horario, así lo comunicamos.\n\nGracias.",
+  "Buen día, ¿cómo está?\n\nPor el feriado de esta semana, le consulto si trabaja con horario normal o cierra. Con eso lo avisamos en sus redes.\n\nGracias.",
+  "Hola, buen día.\n\nComo esta semana hay feriado, ya dejamos organizado el contenido para que sus redes sigan activas.\n\nSi cambia el horario de atención, me avisa y lo publicamos.\n\nGracias.",
+  "Buen día. Buena semana.\n\nLe escribo por el feriado: me indica qué días y horarios atiende, así lo dejamos comunicado en redes.\n\nGracias."]},
+ {id:"cierre",t:"Cierre de semana",v:[
+  "Hola, buen día.\n\nCerramos la semana con el contenido publicado y las campañas en marcha.\n\nEl lunes le escribo para contarle cómo seguimos.\n\nBuen fin de semana.",
+  "Buen día, ¿cómo está?\n\nTerminamos la semana con sus redes al día y las campañas activas.\n\nSi necesita algo para el fin de semana, me escribe.\n\nQue descanse.",
+  "Hola, buen día.\n\nLe cuento que esta semana avanzamos con lo organizado en redes y en campañas. El lunes continuamos con lo que sigue.\n\nBuen fin de semana.",
+  "Buen día.\n\nYa cerramos el trabajo de esta semana y dejamos todo encaminado para la próxima.\n\nCualquier novedad, me avisa. Buen fin de semana."]}
+];
+const MJ={l:null,nom:"",mas:{},cargando:false};
+async function leerMsj(){
+  const { data, error } = await sb.from("fin_config").select("valor").eq("clave","mensajes").limit(1);
+  if(error) throw error;
+  try{ const l=data&&data[0]?JSON.parse(data[0].valor):null; if(Array.isArray(l)) return l; }catch(e){}
+  return JSON.parse(JSON.stringify(MSJ_BASE));
+}
+async function cargarMsj(){
+  if(MJ.cargando) return; MJ.cargando=true;
+  try{ MJ.l=await leerMsj(); }catch(e){ console.error(e); if(!MJ.l) MJ.l=JSON.parse(JSON.stringify(MSJ_BASE)); toast("No se pudieron cargar tus cambios. Probá de nuevo."); }
+  MJ.cargando=false;
+  if(D.tab==="mensajes"&&!(document.activeElement&&document.activeElement.id==="mjNom")) renderSoon();
+}
+// Se vuelve a leer antes de guardar, para no pisar lo editado desde otro dispositivo.
+async function guardarMsj(cambio){
+  try{
+    const l=cambio(await leerMsj());
+    const { error } = await sb.from("fin_config").upsert({clave:"mensajes",valor:JSON.stringify(l)},{onConflict:"clave"});
+    if(error) throw error;
+    MJ.l=l; return true;
+  }catch(e){ console.error(e); toast("No se pudo guardar. Probá de nuevo."); return false; }
+}
+function semanaNro(){ const [a,m,d]=today().split("-").map(Number); return Math.floor((Date.UTC(a,m-1,d)/864e5+18)/7); }
+const mjIdx = x => (semanaNro()+(MJ.mas[x.id]||0))%x.v.length;
+function mjTexto(x){
+  const t=x.v[mjIdx(x)], n=MJ.nom.trim(); if(!n) return t;
+  const m=t.match(/^(hola|buen d[ií]a|buenos d[ií]as|buenas tardes|buenas noches|buenas)(?=[\s,.!?]|$)/i);
+  if(!m) return n+", "+t.charAt(0).toLowerCase()+t.slice(1);
+  const r=t.slice(m[0].length); return m[0]+" "+n+(/^ /.test(r)?",":"")+r;
+}
+function vMensajes(){
+  if(!MJ.l){ cargarMsj(); return `<div class="card">${emptyMsg("Cargando mensajes…","clock")}</div>`; }
+  return `<div class="mj-top"><label class="f" for="mjNom">Nombre (opcional)<input type="text" id="mjNom" maxlength="40" autocomplete="off" placeholder="Vacío: sale general" value="${esc(MJ.nom)}" oninput="DIR._mjNom(this.value)"></label>
+    <button class="btn pri" onclick="DIR.formMsj()">${icon("plus")}Nueva plantilla</button></div>
+  ${MJ.l.length?`<div class="mj-grid">${MJ.l.map(x=>`<div class="card mj-c"><div class="mj-h"><b>${esc(x.t)}</b><button class="btn sm ghost ic" onclick="DIR.formMsj('${x.id}')" aria-label="Editar ${esc(x.t)}" title="Editar">${icon("edit")}</button></div>
+    <div class="mj-t" id="mj-${x.id}">${esc(mjTexto(x))}</div>
+    ${x.v.length>1?`<button class="mj-otra" onclick="DIR._mjOtra('${x.id}')">Otra versión<span>${mjIdx(x)+1} de ${x.v.length}</span></button>`:""}
+    <div class="cb-ac"><button class="btn" onclick="DIR._mjEnviar('${x.id}')">${icon("copy")}Copiar</button><button class="btn wa" onclick="DIR._mjEnviar('${x.id}',1)">${icon("wa")}WhatsApp</button></div></div>`).join("")}</div>`:`<div class="card">${emptyMsg("Todavía no hay plantillas.","message")}</div>`}`;
+}
+function mjNom(v){ MJ.nom=v; MJ.l.forEach(x=>{ const e=document.getElementById("mj-"+x.id); if(e) e.textContent=mjTexto(x); }); }
+function mjOtra(id){ MJ.mas[id]=(MJ.mas[id]||0)+1; render(); }
+function mjEnviar(id,wa){
+  const x=MJ.l.find(k=>k.id===id); if(!x) return; const t=mjTexto(x);
+  if(wa) window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener"); else copyText(t);
+}
+const mjCampo=(i,t)=>`<label class="f full mj-v">Versión ${i}<textarea rows="7" maxlength="1500">${esc(t)}</textarea></label>`;
+function formMsj(id){
+  const x=id?MJ.l.find(k=>k.id===id):null; if(id&&!x) return;
+  const v=x?x.v:[""];
+  openModal(`<h2>${x?"Editar plantilla":"Nueva plantilla"}</h2><form class="form" onsubmit="DIR.saveMsj(event,'${x?x.id:""}')">
+    <label class="f full" for="mjT">Título<input type="text" id="mjT" maxlength="40" required value="${esc(x?x.t:"")}"></label>
+    ${v.map((t,i)=>mjCampo(i+1,t)).join("")}
+    <div class="full"><button type="button" class="btn sm" onclick="DIR._mjMas(this)">${icon("plus")}Agregar versión</button></div>
+    <div class="actions"><div>${x?`<button type="button" class="btn danger" onclick="DIR._mjBorrar('${x.id}')">Borrar</button>`:""}</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></div></form>`);
+}
+function mjMas(b){
+  const n=document.querySelectorAll(".mj-v").length; if(n>=8){ toast("Hasta 8 versiones por plantilla."); return; }
+  b.parentElement.insertAdjacentHTML("beforebegin",mjCampo(n+1,"")); b.parentElement.previousElementSibling.querySelector("textarea").focus();
+}
+async function saveMsj(e,id){
+  e.preventDefault();
+  const t=document.getElementById("mjT").value.trim(), v=[...document.querySelectorAll(".mj-v textarea")].map(a=>a.value.trim()).filter(Boolean);
+  if(!t||!v.length){ toast(t?"Escribí al menos un mensaje.":"Poné un título."); return; }
+  const b=e.submitter; if(b) b.disabled=true;
+  const nid=id||"m"+Date.now().toString(36);
+  const ok=await guardarMsj(l=>{ const i=l.findIndex(k=>k.id===nid); if(i>=0) l[i]={id:nid,t,v}; else l.push({id:nid,t,v}); return l; });
+  if(b) b.disabled=false;
+  if(ok){ closeModal(); toast("Guardado"); render(); }
+}
+async function mjBorrar(id){
+  if(!confirm("¿Borrar esta plantilla?")) return;
+  if(await guardarMsj(l=>l.filter(k=>k.id!==id))){ closeModal(); toast("Plantilla borrada"); render(); }
+}
+
 window.DIR = {
+  formMsj, saveMsj, _mjNom:mjNom, _mjOtra:mjOtra, _mjEnviar:mjEnviar, _mjMas:mjMas, _mjBorrar:mjBorrar,
   cbu, formCbu, saveCbu, _cb:cbEnviar,
   vista,
-  tab(k){ D.tab=k; render(); window.scrollTo(0,0); }, sub(k){ D.sub=k; render(); }, anual(b){ D.anual=b; render(); },
+  tab(k){ D.tab=k; if(k==="mensajes") cargarMsj(); render(); window.scrollTo(0,0); }, sub(k){ D.sub=k; render(); }, anual(b){ D.anual=b; render(); },
   mes(k){ D.mes=addMes(D.mes,k); render(); }, buscar(q){ D.q=q; render(); },
   cobrar, marcarPagado, campo, generar, recordar, formCobro, saveCobro, formCuenta, saveCuenta, async recargar(){ if(!D.loaded||D.loading) return; const res=await Promise.all(FT.map(t=>sb.from(t).select("*"))); res.forEach((r,i)=>{ if(!r.error) D[FT[i]]=r.data||[]; }); D.fin_cuentas.sort((a,b)=>a.negocio.localeCompare(b.negocio)); render(); }, formGasto, saveGasto, copiarGastos, pagoGasto, abrirPago, diaPagos, cobroPend, _drag, _drop, moverPago, agregarCal, _agregar, formNota, saveNota,
   formPago, savePago, _cbCli, copiarEquipo, formCampana, saveCampana, borrar, nuevaVisita, desdeAgenda, hecha, cantVis, deudaAcc, _deuda, _deudaMonto, formDeuda, saveDeuda,
