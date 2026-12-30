@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Furor Marketing</title>
+<meta name="description" content="Material enviado por Furor Marketing.">
+<meta property="og:title" content="Furor Marketing">
+<meta property="og:description" content="Tocá para ver la información que le enviamos.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#185638">
+<link rel="icon" href="../app/img/logo-furor.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:#185638;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px;text-align:center}
+img{width:96px;height:96px}h1{font-size:23px;margin:14px 0 8px;line-height:1.25}p{margin:0 auto 22px;max-width:34ch;line-height:1.5;color:#DCEBE2}
+a{display:inline-block;background:#fff;color:#185638;font-weight:700;text-decoration:none;padding:15px 28px;border-radius:11px;font-size:17px}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main><img src="../app/img/logo-furor.png" alt="Furor Marketing"><h1 id="t">Abriendo…</h1><p id="d" aria-live="polite"></p><a id="b" hidden>Ver ahora</a></main>
+<script src="../app/config.js"></script>
+<script>
+(async()=>{
+  const $=i=>document.getElementById(i), k=new URLSearchParams(location.search).get("k")||"";
+  const mal=(t,d)=>{ $("t").textContent=t; $("d").textContent=d; };
+  try{
+    const r=await fetch(window.FUROR_CONFIG.SUPABASE_URL+"/functions/v1/material?k="+encodeURIComponent(k));
+    if(r.status===404) return mal("Este enlace ya no está disponible","Escríbanos por WhatsApp y se lo volvemos a enviar.");
+    const j=await r.json(); if(!r.ok||!/^https:\/\//.test(j.url||"")) throw 0;
+    document.title=j.titulo+" · Furor Marketing"; $("t").textContent=j.titulo; $("d").textContent="Si no se abre solo, toque el botón.";
+    $("b").href=j.url; $("b").hidden=false; location.href=j.url;
+  }catch(e){ mal("No se pudo abrir","Revise su conexión y vuelva a tocar el enlace."); }
+})();
+</script>
+</body>
+</html>

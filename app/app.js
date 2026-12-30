@@ -1621,7 +1621,7 @@ function vDireccion(){
 /* ---------- Botón flotante (celular) ---------- */
 function renderFab(){
   const f=$("#fab"); if(!f) return;
-  const map={inicio:["Agendar","formEvento()"],agenda:["Agendar","formEvento()"],tareas:(S.tareaId||S.f.tScope==="semana")?null:["Nueva tarea","formTarea()"],prospectos:["Nuevo prospecto","formProspecto()"],ads:["Nueva campaña","formCampAds()"],clientes:S.cliId?null:["Nuevo cliente","formCliente()"],contenido:S.ctTab==="pub"?["Cargar link","formPublicado()"]:null,material:isAdmin()?["Subir material","formMaterial()"]:null,equipo:isAdmin()?["Sumar integrante","formMiembro()"]:null};
+  const map={inicio:["Agendar","formEvento()"],agenda:["Agendar","formEvento()"],tareas:(S.tareaId||S.f.tScope==="semana")?null:["Nueva tarea","formTarea()"],prospectos:["Nuevo prospecto","formProspecto()"],ads:["Nueva campaña","formCampAds()"],clientes:S.cliId?null:["Nuevo cliente","formCliente()"],contenido:S.ctTab==="pub"?["Cargar link","formPublicado()"]:null,material:null,equipo:isAdmin()?["Sumar integrante","formMiembro()"]:null};
   const a=S.tab&&S.view==="agenda"&&S.agVista!=="lista"?null:map[S.view]; // en tablet, "Agendar" va arriba y no tapa el calendario
   document.body.classList.toggle("has-fab",!!a);
   if(!a){ f.hidden=true; return; }
@@ -2127,26 +2127,7 @@ async function savePlantilla(e,id){
 }
 
 /* ---------- Material ---------- */
-function vMaterial(){
-  const sv=S.f.matServ||"";
-  const base=S.material.filter(m=>!sv||servMat(m)===sv);
-  const list=base.filter(m=>!S.f.matCat||m.categoria===S.f.matCat).sort((a,b)=>(CAT_MAT.indexOf(a.categoria)-CAT_MAT.indexOf(b.categoria))||String(b.actualizado).localeCompare(String(a.actualizado)));
-  const cats=CAT_MAT.filter(c=>base.some(m=>m.categoria===c));
-  if(S.f.matCat && !cats.includes(S.f.matCat)) S.f.matCat="";
-  const servTabs=`<div class="serv-tabs"><button class="${!sv?"on":""}" onclick="S.f.matServ='';render()">${icon("grid")}<span>Todo</span><b>${S.material.length}</b></button>${SERV_MAT.map(([n,ic])=>`<button class="${sv===n?"on":""}" onclick="S.f.matServ='${n}';S.f.matCat='';render()">${icon(ic)}<span>${n}</span><b>${S.material.filter(m=>servMat(m)===n).length}</b></button>`).join("")}</div>`;
-  return `${pageHead("Ventas","Material","Honorarios, propuestas, contratos y presentaciones de cada servicio para usar con prospectos y clientes.",isAdmin()?`<button class="btn pri" onclick="formMaterial()">${icon("plus")}Subir material</button>`:"")}
-  ${servTabs}
-  ${cats.length>1?`<div class="toolbar"><div class="seg">${["",...cats].map(c=>`<button class="${S.f.matCat===c?"on":""}" onclick="S.f.matCat='${c}';render()">${c||"Todas las categorías"}</button>`).join("")}</div></div>`:""}
-  <div class="grid g2">${list.map(docCard).join("")||`<div class="card">${emptyMsg("No hay material cargado todavía.","file")}</div>`}</div>`;
-}
-function docCard(m){
-  const a=m.archivo, ext=a?(a.nombre.split(".").pop()||"").slice(0,4).toUpperCase():"LINK", link=safeUrl(m.link);
-  return `<div class="doc"><div class="fic ${a?"":"link"}">${esc(ext)}</div><div class="main">
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="t">${esc(m.titulo)}</span></div>
-    ${m.descripcion?`<div style="font-size:14px;white-space:pre-wrap">${esc(m.descripcion)}</div>`:""}
-    <div class="acts">${a?`<button class="btn sm pri" onclick="abrirMaterial('${m.id}',false)">${icon("eye")}Ver</button><button class="btn sm" onclick="abrirMaterial('${m.id}',true)">${icon("download")}Descargar</button>`:""}${link?`<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Abrir link</a>`:""}${isAdmin()?`<button class="btn sm ghost" onclick="formMaterial('${m.id}')">Editar</button>`:""}</div>
-  </div></div>`;
-}
+// La pantalla de Material está en material.js
 async function abrirMaterial(id, descargar){
   const m=S.material.find(x=>x.id===id); if(!m?.archivo) return;
   const w = descargar ? null : window.open("", "_blank");
@@ -2182,7 +2163,7 @@ async function saveMaterial(e,id){
     if(prev.archivo) await sb.storage.from("material").remove([prev.archivo.path]);
     archivo={path,nombre:f.name,tipo:f.type,tam:f.size};
   }
-  const data={titulo:v("maTit"),servicio:v("maServ")||"General",categoria:v("maCat"),sede:v("maSede"),link:v("maLink"),descripcion:v("maDes"),vigente:true,archivo,actualizado:new Date().toISOString()};
+  const data={titulo:v("maTit"),servicio:v("maServ")||"General",categoria:v("maCat"),sede:v("maSede"),link:v("maLink"),descripcion:v("maDes"),vigente:true,archivo,...(f?{portada:null}:{}),actualizado:new Date().toISOString()};
   const ok = id ? await run(sb.from("material").update(data).eq("id",id),"Material actualizado") : await run(sb.from("material").insert(Object.assign({autor:S.me.id},data)),"Material subido");
   if(ok) closeModal(); else { $("#maSave").disabled=false; $("#maSave").textContent="Guardar"; }
 }

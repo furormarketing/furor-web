@@ -155,3 +155,8 @@ Copiar `app/` a una carpeta aparte y, en esa copia de `index.html`, reemplazar e
 - Recordatorio de cobros (día de vencimiento y a los 3 días) y resumen de los lunes para el admin.
 - Conexión con la API de Meta para completar solos los números del reporte de Ads.
 - Metas reemplazó a Novedades (la tabla `novedades` queda en la base, sin uso). Entregas casi sin uso: evaluar si se esconde.
+
+## Material (`material.js`)
+- Se carga antes que `app.js`. Dibuja los PDF con pdf.js 3.11.174 (jsdelivr, `isEvalSupported:false`). Las miniaturas quedan en `material.portada` y las genera dirección al entrar.
+- Envío: en celular/tablet comparte el archivo (`COPIA.entregar`); en compu manda un link `/p/?k=código`. El código vive en `material_links` (60 días) y lo resuelve la función pública `material`, que devuelve una URL firmada de 1 hora.
+- Tablas nuevas: en este proyecto NO reciben permisos solas; hay que hacer `grant` a `authenticated` (y a `service_role` si las usa una función).
