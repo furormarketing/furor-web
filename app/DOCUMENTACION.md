@@ -56,7 +56,7 @@ Sin build, sin dependencias, sin `npm`. Es copiar archivos.
 - **Estado:** objeto `S` (usuario, tablas cargadas, filtros en `S.f`, vista actual).
 - **Rutas:** por hash (`#inicio`, `#agenda`, `#clientes`, `#cliente-<id>`, `#tarea-<id>`, `#contenido`, `#publicados` → pestaña de Contenido, `#ads`, `#prospectos`, `#direccion`…). Función `route()`.
 - **Menú:** constante `NAV` (id, nombre, ícono, grupo). En celular, `MOBILE_NAV` define la barra de abajo y el resto va a "Más".
-- **Vistas:** funciones `vInicio`, `vAgenda`, `vTareas`, `vChat`, `vClientes`, `vContenido`, `vAds`, `vProspectos`, `vPlantillas`, `vMaterial`, `vNovedades`, `vEquipo`, `vDireccion`. Mapa `views` dentro de `render()`.
+- **Vistas:** funciones `vInicio`, `vAgenda`, `vTareas`, `vChat`, `vClientes`, `vContenido`, `vAds`, `vProspectos`, `vPlantillas`, `vMaterial`, `vMetas`, `vEquipo`, `vDireccion`. Mapa `views` dentro de `render()`.
 - **Datos:** `TABLES` lista las tablas que se cargan al entrar (`loadTable`) y a las que se suscribe Realtime (`subscribe`). Cada cambio llega por `applyChange(tabla, payload)`, que actualiza `S` de forma incremental y repinta.
 - **Guardar:** patrón "optimista": se cambia `S`, se repinta, se manda a Supabase y si falla se revierte y se muestra `toast(...)`.
 - **Íconos:** objeto `ICONS` (SVG propios) y función `icon(nombre)`.
@@ -109,6 +109,8 @@ Sin build, sin dependencias, sin `npm`. Es copiar archivos.
 - `validar_registro()` (trigger en `auth.users`): solo pueden crear cuenta los mails cargados en `miembros` (activos). Si no, `MAIL_NO_AUTORIZADO`. Confirma el mail automáticamente.
 - `notificar(destinos, titulo, cuerpo, url, excluir)`: llama por `pg_net` a la Edge Function `notificar` con el header `x-furor-secret`.
 - Triggers `trg_notif_*` en tareas, mensajes, eventos, prospectos, novedades y material.
+- `aviso_seguimientos()`: cron `furor-seguimientos` (`30 11 * * 1-5` UTC = 8:30 Argentina, lunes a viernes, saltea feriados). Usa `seguimientos_de(sede,día)`, que tiene la misma regla que `mtLista()` en app.js: si se cambia una, cambiar la otra.
+- `prospectos_seguimiento()` (trigger): guarda `ganado_el`, `llamada_el`, `intentos` y `proximo` al cambiar la etapa. Metas (config `metas`) lee todo de `prospectos`.
 - `resumen_diario()`: cron `furor-resumen-diario` (`30 11 * * 1-6` UTC = 8:30 Argentina, lunes a sábado).
 - `prospectos_etapa_compat()`: traduce nombres de etapas viejos a los nuevos.
 
@@ -152,4 +154,4 @@ Copiar `app/` a una carpeta aparte y, en esa copia de `index.html`, reemplazar e
 - Copia de seguridad semanal a Google Sheets.
 - Recordatorio de cobros (día de vencimiento y a los 3 días) y resumen de los lunes para el admin.
 - Conexión con la API de Meta para completar solos los números del reporte de Ads.
-- Novedades y Entregas casi sin uso: evaluar si se esconden.
+- Metas reemplazó a Novedades (la tabla `novedades` queda en la base, sin uso). Entregas casi sin uso: evaluar si se esconde.

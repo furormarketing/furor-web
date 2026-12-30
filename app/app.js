@@ -13,7 +13,7 @@ const NAV = [
   ["inicio","Inicio","home","Operación"],["agenda","Agenda","cal","Operación"],["tareas","Tareas","check","Operación"],["chat","Chat","chat","Operación"],
   ["clientes","Clientes","briefcase","Cuentas"],["contenido","Contenido","grid","Cuentas"],["ads","Ads clientes","mega","Cuentas"],
   ["prospectos","Prospectos","target","Ventas"],["plantillas","Plantillas","message","Ventas"],["material","Material","file","Ventas"],
-  ["novedades","Novedades","bell","Equipo"],["equipo","Equipo","users","Equipo"],
+  ["metas","Metas","meta","Equipo"],["equipo","Equipo","users","Equipo"],
   ["direccion","Dirección","lock","Privado"]
 ];
 const navItems = () => NAV.filter(n=>n[0]!=="direccion"||isAdmin());
@@ -32,6 +32,7 @@ const ICONS = {
   file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  meta:'<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
   lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',
@@ -79,13 +80,13 @@ const DKEYS = ["lun","mar","mie","jue","vie","sab","dom"];
 const DIAS = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const MES_C = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-const TABLES = ["miembros","clientes","tareas","eventos","entregas","publicaciones","mensajes","novedades","config","material","plantillas","prospectos","publicados","lecturas","ads_campanas","ads_saldos","ads_reportes","notas_semana"];
+const TABLES = ["miembros","clientes","tareas","eventos","entregas","publicaciones","mensajes","config","material","plantillas","prospectos","publicados","lecturas","ads_campanas","ads_saldos","ads_reportes","notas_semana"];
 const MAX_MB = 50;
 
 /* ---------- Estado ---------- */
 const S = {
   session:null, me:null, loading:true, authMode:"entrar", authErr:"", authBusy:false,
-  miembros:[], clientes:[], tareas:[], eventos:[], entregas:[], publicaciones:[], mensajes:[], novedades:[], config:[], material:[], plantillas:[], prospectos:[], publicados:[], ads_campanas:[], ads_saldos:[], ads_reportes:[], notas_semana:[], nsOff:0, adsAll:false, adsQ:"", adsOpen:{}, adsTab:"cli", rep:null, adsHist:{}, selPub:{}, lecturas:[], rec:null,
+  miembros:[], clientes:[], tareas:[], eventos:[], entregas:[], publicaciones:[], mensajes:[], config:[], material:[], plantillas:[], prospectos:[], publicados:[], ads_campanas:[], ads_saldos:[], ads_reportes:[], notas_semana:[], nsOff:0, adsAll:false, adsQ:"", adsOpen:{}, adsTab:"cli", rep:null, adsHist:{}, selPub:{}, lecturas:[], rec:null,
   more:false, chatOpen:false, tEstM:'pendiente', pendAtt:{}, sending:false, tareaId:null, mobile:window.matchMedia('(max-width:900px)').matches, tab:false, pEtM:'',
   view:"inicio", cliId:null, cliTab:"resumen",
   f:{ cliQ:"", cliSede:"", cliEstado:"Activo", tScope:"todas", tArea:"", agSede:"", calSel:null, ctScope:"todas", chatQ:"", pScope:"todos", pSede:"", pQ:"", matCat:"", tplEt:"", pubEst:"pendientes", pubCli:"", pubQ:"" },
@@ -126,7 +127,7 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("sh
 const ls = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
 
 /* ---------- Datos ---------- */
-const ORDER = { mensajes:["creado",true], novedades:["creado",false], miembros:["nombre",true], clientes:["nombre",true], material:["creado",false], plantillas:["orden",true], prospectos:["actualizado",false], publicados:["fecha",false], ads_campanas:["inicio",false], ads_saldos:["fecha",false], ads_reportes:["hasta",false], notas_semana:["orden",true] };
+const ORDER = { mensajes:["creado",true], miembros:["nombre",true], clientes:["nombre",true], material:["creado",false], plantillas:["orden",true], prospectos:["actualizado",false], publicados:["fecha",false], ads_campanas:["inicio",false], ads_saldos:["fecha",false], ads_reportes:["hasta",false], notas_semana:["orden",true] };
 async function loadTable(t){
   let q = sb.from(t).select("*");
   if(ORDER[t]) q = q.order(ORDER[t][0], {ascending:ORDER[t][1]});
@@ -321,6 +322,7 @@ async function saveNewPass(e){ e.preventDefault(); if(await run(sb.auth.updateUs
 function route(){
   const h=(location.hash||"").replace(/^#/,"");
   if(h.startsWith("cliente-")){ S.view="clientes"; S.cliId=h.slice(8); }
+  else if(h==="metas"||h==="metas-hoy"||h==="novedades"){ S.view="metas"; S.cliId=null; S.tareaId=null; S.mSel=null; S.mSede=h==="metas-hoy"&&S.me&&SEDES.slice(0,3).includes(S.me.sede)?S.me.sede:null; }
   else if(h==="publicados"){ S.view="contenido"; S.ctTab="pub"; S.cliId=null; S.tareaId=null; }
   else if(h.startsWith("tarea-")){ S.view="tareas"; S.tareaId=h.slice(6); S.cliId=null; }
   else { S.view = NAV.some(n=>n[0]===h) ? h : "inicio"; S.cliId=null; S.tareaId=null; if(h==="contenido") S.ctTab="cal"; }
@@ -417,7 +419,7 @@ function render(){
       <nav class="bottom-nav" id="bnav"></nav><button class="fab" id="fab" hidden></button><div class="more-sheet" id="more" onclick="if(event.target.id==='more'){S.more=false;render()}"></div>`;
   }
   renderNav();
-  const views={inicio:vInicio,agenda:vAgenda,contenido:vContenido,clientes:vClientes,tareas:vTareas,chat:vChat,novedades:vNovedades,equipo:vEquipo,prospectos:vProspectos,plantillas:vPlantillas,material:vMaterial,ads:vAds,direccion:vDireccion};
+  const views={inicio:vInicio,agenda:vAgenda,contenido:vContenido,clientes:vClientes,tareas:vTareas,chat:vChat,metas:vMetas,equipo:vEquipo,prospectos:vProspectos,plantillas:vPlantillas,material:vMaterial,ads:vAds,direccion:vDireccion};
   const HS=".table-wrap,.week,.etcells,.cdays,.tabs,.serv-tabs";
   const hsPrev=S.view===S._lastView?[...document.querySelectorAll("#main "+HS)].map(e=>e.scrollLeft):[];
   // cajas con desplazamiento propio (ej. la vista del contrato): se mantiene dónde estabas leyendo
@@ -508,14 +510,6 @@ function taskRow(t,mv){
   ${t.vence?`<span class="pill ${late?"bad":t.vence===today()?"warn":""}">${esc(late?"Venció "+fmtDate(t.vence):fmtDate(t.vence))}</span>`:""}
   ${mv&&t.vence?`<button type="button" class="mv-h" onpointerdown="agTouch(event,'t','${t.id}')" onclick="event.preventDefault()" aria-label="Arrastrar a otro día" title="Mantené apretado y arrastrá hasta el día nuevo"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>Mover</button>`:""}<button class="btn sm" onclick="advance('${t.id}')">${t.estado==="curso"?"Terminar":"Empezar"}</button></div>`;
 }
-function postHtml(n,compact){
-  const d=new Date(n.creado);
-  return `<div class="row post"><div class="avatar">${esc(initials(memName(n.autor)))}</div><div class="main">
-  <div><b>${esc(memName(n.autor))}</b> <span class="s">${d.getDate()} ${MES_C[d.getMonth()]} · ${pad(d.getHours())}:${pad(d.getMinutes())}</span> ${n.fijada?`<span class="pill ok">Fijada</span>`:""} ${n.etiqueta?`<span class="pill info">${esc(n.etiqueta)}</span>`:""}</div>
-  <div style="white-space:pre-wrap;margin-top:4px;overflow-wrap:anywhere">${esc(n.texto)}</div></div>
-  ${!compact&&(isAdmin()||n.autor===S.me.id)?`<div><button class="btn sm ghost" onclick="pinNov('${n.id}')">${n.fijada?"Desfijar":"Fijar"}</button><button class="btn sm ghost danger" onclick="askDel('novedades','${n.id}','esta novedad')">Borrar</button></div>`:""}</div>`;
-}
-const sortNov = () => S.novedades.slice().sort((a,b)=>(b.fijada?1:0)-(a.fijada?1:0) || String(b.creado).localeCompare(String(a.creado)));
 const EST_CLS = {"Activo":"ok","Alta pendiente":"info","En pausa":"warn","Baja":"bad"};
 const estSel = c => `<div class="estsel" role="group" aria-label="Estado de ${esc(c.nombre)}" onclick="event.preventDefault();event.stopPropagation()">${ESTADOS_CLI.map(e=>`<button type="button" class="${EST_CLS[e]} ${c.estado===e?"on":""}" ${c.estado===e?'aria-pressed="true"':""} onclick="event.preventDefault();event.stopPropagation();setEstadoCli('${c.id}','${e}')">${esc(e)}</button>`).join("")}</div>`;
 async function setEstadoCli(id, estado){
@@ -590,8 +584,7 @@ function vInicio(){
         <div class="list">${mine.length?mine.slice(0,7).map(taskRow).join(""):emptyMsg("No tenés tareas pendientes.","check")}</div></section>
       <section class="card">${cardH(`Pedidos abiertos <span class="count">${ped.length}</span>`, `<a href="#chat">Chat →</a>`)}
         <div class="list">${ped.length?ped.slice(-6).reverse().map(m=>`<div class="row"><div class="main"><div class="t">${esc(m.texto.length>110?m.texto.slice(0,110)+"…":m.texto)}</div><div class="s">${esc(memName(m.autor))} · ${esc(m.cliente_id?cliName(m.cliente_id):"General")}</div></div><button class="btn sm" onclick="resolver('${m.id}')">Resuelto</button></div>`).join(""):emptyMsg("No hay pedidos abiertos.","chat")}</div></section>
-      <section class="card">${cardH("Novedades", `<a href="#novedades">Ver todas →</a>`)}
-        <div class="list">${S.novedades.length?sortNov().slice(0,3).map(n=>postHtml(n,true)).join(""):emptyMsg("Sin novedades.","bell")}</div></section>
+      ${mtInicio()}
     </div>
   </div>`;
 }
@@ -1628,7 +1621,7 @@ function vDireccion(){
 /* ---------- Botón flotante (celular) ---------- */
 function renderFab(){
   const f=$("#fab"); if(!f) return;
-  const map={inicio:["Agendar","formEvento()"],agenda:["Agendar","formEvento()"],tareas:(S.tareaId||S.f.tScope==="semana")?null:["Nueva tarea","formTarea()"],prospectos:["Nuevo prospecto","formProspecto()"],ads:["Nueva campaña","formCampAds()"],clientes:S.cliId?null:["Nuevo cliente","formCliente()"],contenido:S.ctTab==="pub"?["Cargar link","formPublicado()"]:null,material:isAdmin()?["Subir material","formMaterial()"]:null,novedades:null,equipo:isAdmin()?["Sumar integrante","formMiembro()"]:null};
+  const map={inicio:["Agendar","formEvento()"],agenda:["Agendar","formEvento()"],tareas:(S.tareaId||S.f.tScope==="semana")?null:["Nueva tarea","formTarea()"],prospectos:["Nuevo prospecto","formProspecto()"],ads:["Nueva campaña","formCampAds()"],clientes:S.cliId?null:["Nuevo cliente","formCliente()"],contenido:S.ctTab==="pub"?["Cargar link","formPublicado()"]:null,material:isAdmin()?["Subir material","formMaterial()"]:null,equipo:isAdmin()?["Sumar integrante","formMiembro()"]:null};
   const a=S.tab&&S.view==="agenda"&&S.agVista!=="lista"?null:map[S.view]; // en tablet, "Agendar" va arriba y no tapa el calendario
   document.body.classList.toggle("has-fab",!!a);
   if(!a){ f.hidden=true; return; }
@@ -1655,17 +1648,219 @@ function ajustarCal(){
   });
 }
 
-/* ---------- Novedades ---------- */
-function vNovedades(){
-  return `<div class="head"><div><div class="eyebrow">Equipo</div><h1>Novedades</h1><p>Avisos, cambios de clientes y anuncios del equipo</p></div></div>
-  <section class="card" style="margin-bottom:16px"><h2>Publicar</h2><form class="form" onsubmit="postNov(event)">
-    <label class="f full" for="novTxt">Mensaje<textarea id="novTxt" required placeholder="Ej: Desde el lunes, las reuniones con prospectos de Salta las toma el setter de Salta."></textarea></label>
-    <label class="f" for="novTag">Etiqueta<select id="novTag"><option value="">Sin etiqueta</option><option>Aviso</option><option>Cliente nuevo</option><option>Baja de cliente</option><option>Proceso</option><option>Logro</option></select></label>
-    <div class="actions" style="justify-content:flex-end;align-items:end"><button class="btn pri">Publicar</button></div></form></section>
-  <section class="card"><div class="list">${S.novedades.length?sortNov().map(postHtml).join(""):`<div class="empty">Sin novedades todavía.</div>`}</div></section>`;
+/* ---------- Metas ----------
+   Todo sale de Prospectos. La base guarda sola las fechas (trigger prospectos_seguimiento):
+   llamada_el, ganado_el, intentos y el próximo seguimiento (a los 3 días).
+   La lista del día usa la misma regla que seguimientos_de() en la base (la del aviso de la mañana). */
+const MT_SEDES = SEDES.slice(0,3);
+const mtSede = p => MT_SEDES.includes(p.sede)&&p.sede!=="Tucumán" ? p.sede : "Tucumán";
+const mtCfg = () => cfg("metas")||{};
+const mtDiaDe = ts => ts ? ymd(new Date(ts)) : "";
+const mtMesNom = m => MESES[+m.slice(5)-1];
+const mtResp = sede => S.miembros.find(m=>m.activo&&m.sede===sede&&m.rol==="setter") || S.miembros.find(m=>m.activo&&m.sede===sede&&m.rol==="admin");
+/* La meta de un mes; si no se cargó, sigue la del último mes que tenga */
+function mtMeta(mes, sede){
+  const M=mtCfg().meses||{}, k=Object.keys(M).filter(x=>x<=mes).sort().pop(); if(!k) return null;
+  const s=o=>sede?Number((o||{})[sede]||0):MT_SEDES.reduce((a,x)=>a+Number((o||{})[x]||0),0);
+  return {clientes:s(M[k].clientes), llamadas:s(M[k].llamadas)};
 }
-async function postNov(e){ e.preventDefault(); const txt=$("#novTxt").value.trim(); if(!txt) return; if(await run(sb.from("novedades").insert({texto:txt,etiqueta:$("#novTag").value,autor:S.me.id}),"Publicado")) $("#novTxt").value=""; }
-async function pinNov(id){ const n=S.novedades.find(x=>x.id===id); if(n) await run(sb.from("novedades").update({fijada:!n.fijada}).eq("id",id)); }
+const mtClis = (mes, sede) => S.prospectos.filter(p=>p.etapa==="Ganado"&&(!sede||mtSede(p)===sede)&&(!mes||String(p.ganado_el||"").slice(0,7)===mes)).sort((a,b)=>String(a.ganado_el||"").localeCompare(String(b.ganado_el||"")));
+const mtLlams = (mes, sede) => S.prospectos.filter(p=>(!sede||mtSede(p)===sede)&&String(p.llamada_el||"").slice(0,7)===mes).length;
+const mtEvento = p => S.eventos.filter(e=>e.prospecto_id===p.id&&!e.hecho).sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")))[0];
+function mtLista(sede){
+  const t=today(), d4=addDays(t,-4), todos=S.prospectos.filter(p=>mtSede(p)===sede), hoyLlama=p=>p.etapa==="Llamada"&&p.proximo&&p.proximo>=d4&&p.proximo<=t;
+  const hechos=todos.filter(p=>mtDiaDe(p.ultimo_contacto)===t).sort((a,b)=>String(a.ultimo_contacto).localeCompare(String(b.ultimo_contacto)));
+  const rank=p=>hoyLlama(p)?0:(p.intentos||0)>=3?9:({"Pendiente avanzar":1,"Reunión":2,"Honorarios enviados":3,"Llamada":4}[p.etapa]||5);
+  const base=p=>new Date(p.ultimo_contacto||p.actualizado).getTime();
+  const vence=p=>p.proximo||addDays(mtDiaDe(Math.max(p.ultimo_contacto?new Date(p.ultimo_contacto):0,new Date(p.actualizado))),3);
+  const pend=todos.filter(p=>activeProsp(p)&&mtDiaDe(p.ultimo_contacto)<t&&vence(p)<=t).sort((a,b)=>rank(a)-rank(b)||base(a)-base(b)||(a.id<b.id?-1:1));
+  const tope=(Number(mtCfg().dia)||10)+((S.mExtra||{})[sede]||0), ll=pend.filter(hoyLlama).length;
+  const ver=pend.slice(0,Math.max(ll,tope-hechos.length,0));
+  return {hechos, ver, total:hechos.length+ver.length, quedan:pend.length-ver.length};
+}
+
+/* Mensajes predeterminados: 1°, 2° y último seguimiento de cada etapa. Dirección los cambia desde "Mensajes". */
+const MT_MSJ = {
+  "Contactado":[
+    "Hola {nombre}, ¿cómo está? Soy {setter}, de Furor Marketing.\n\nLe escribo porque nos había consultado por publicidad para su negocio. ¿Le parece si coordinamos una llamada corta y le cuento cómo trabajamos?",
+    "Hola {nombre}, ¿cómo le va? Le escribo de nuevo por si no llegó a ver mi mensaje.\n\nSi me dice qué día y en qué horario le queda cómodo, me comunico y vemos su caso.",
+    "Hola {nombre}, no quiero insistir de más.\n\nSi más adelante quiere trabajar la publicidad de su negocio, me escribe por acá y lo vemos. Que tenga una buena semana."],
+  "Honorarios enviados":[
+    "Hola {nombre}, ¿cómo está? Le escribo para saber si pudo ver la propuesta que le envié.\n\nSi le parece, coordinamos una llamada corta y le saco las dudas.",
+    "Hola {nombre}, ¿cómo le va? ¿Pudo revisar los honorarios?\n\nSi quiere ajustar algo del plan o arrancar de a poco, lo vemos juntos. Dígame cuándo le queda bien que hablemos.",
+    "Hola {nombre}, le escribo una última vez por la propuesta.\n\n¿Le gustaría avanzar o lo dejamos para más adelante? Cualquiera de las dos está bien, así me organizo."],
+  "Llamada":[
+    "Hola {nombre}, ¿cómo está? Le escribo por la llamada que teníamos pendiente.\n\n¿En qué horario le queda bien hoy? Son unos minutos y le cuento cómo sería el trabajo.",
+    "Hola {nombre}, ¿cómo le va? No pudimos coincidir con la llamada.\n\nDígame qué día y en qué horario le queda cómodo y me comunico.",
+    "Hola {nombre}, no quiero insistir de más con la llamada.\n\nCuando tenga un momento me escribe y lo retomamos. Quedo a disposición."],
+  "Reunión":[
+    "Hola {nombre}, ¿cómo está? Le escribo por la reunión que coordinamos.\n\n¿Seguimos en pie? Si le surge algo, me avisa y la reprogramamos sin problema.",
+    "Hola {nombre}, gracias por el tiempo que nos dio.\n\n¿Le quedó alguna duda de lo que hablamos? Si quiere, lo repasamos en una llamada corta.",
+    "Hola {nombre}, ¿cómo le va? Quería saber si pudo pensar lo que conversamos en la reunión.\n\nSi quiere avanzar, le paso los pasos para arrancar."],
+  "Pendiente avanzar":[
+    "Hola {nombre}, ¿cómo está? Le escribo para saber si pudo pensar lo que conversamos.\n\nSi le quedó alguna duda con la inversión o con la forma de trabajo, me dice y lo vemos.",
+    "Hola {nombre}, ¿cómo le va? Quería saber cómo sigue con la decisión.\n\nSi le sirve, arrancamos con un plan más chico y lo vamos ajustando según los resultados.",
+    "Hola {nombre}, le escribo una última vez por este tema.\n\nSi quiere avanzar, me confirma y le paso los pasos. Y si no es el momento, lo dejamos para más adelante sin problema."]
+};
+const mtMsjs = et => { const g=(mtCfg().msj||{})[et]; return (MT_MSJ[et]||MT_MSJ["Contactado"]).map((x,i)=>(g&&g[i])||x); };
+function mtNombre(n){ // primer nombre prolijo; si lo cargado no es un nombre ("SIN NOMBRE", "Prospecto 3"), se saluda sin nombre
+  const w=String(n||"").trim().split(/\s+/)[0]||""; if(/^(sin|prospecto|cliente|consulta)$/i.test(w)||w.length<3||/\d/.test(w)) return "";
+  return w[0].toUpperCase()+w.slice(1).toLowerCase();
+}
+function mtTexto(p){
+  const e=(S.mTxt||{})[p.id]; if(e!=null) return e;
+  const l=mtMsjs(p.etapa), i=((S.mVar||{})[p.id]??Math.min(p.intentos||0,2))%l.length, nom=mtNombre(p.nombre);
+  return fillTpl(nom?l[i]:l[i].replace(/ ?\{nombre\}/g,""),{nombre:nom,negocio:p.negocio||"su negocio",sede:p.sede||"",setter:(S.me.nombre||"").split(" ")[0]});
+}
+const mtHref = p => "https://wa.me/"+waNumber(p.whatsapp)+"?text="+encodeURIComponent(mtTexto(p));
+function mtOtro(id){ const p=S.prospectos.find(x=>x.id===id); S.mVar=S.mVar||{}; S.mVar[id]=((S.mVar[id]??Math.min(p.intentos||0,2))+1)%3; if(S.mTxt) delete S.mTxt[id]; S.mEdit=null; render(); }
+function mtEditar(id){ const p=S.prospectos.find(x=>x.id===id); S.mTxt=S.mTxt||{}; S.mTxt[id]=mtTexto(p); S.mEdit=S.mEdit===id?null:id; render(); if(S.mEdit){ const t=$("#mtTxt"); if(t) t.focus(); } }
+function mtEscribe(id,el){ S.mTxt[id]=el.value; const a=$("#mtWa"), p=S.prospectos.find(x=>x.id===id); if(a&&p) a.href=mtHref(p); }
+
+/* Ya figura en Clientes: puede faltar pasarlo a "Cliente nuevo" */
+function mtYaCli(p){
+  const n=norm(p.nombre), g=norm(p.negocio), largo=n.includes(" ");
+  return S.clientes.find(c=>c.estado!=="Baja"&&((largo&&(norm(c.contacto)===n||norm(c.nombre)===n))||(g.length>4&&norm(c.nombre)===g)));
+}
+/* Próximo día hábil a partir de n días */
+const mtHabil = n => { let d=addDays(today(),n); while([0,6].includes(parseYmd(d).getDay())||feriadosDe(d,S.me.sede).length) d=addDays(d,1); return d; };
+
+async function mtGuardar(id, data, msg){
+  const p=S.prospectos.find(x=>x.id===id); if(!p||S._mtBusy) return; S._mtBusy=true;
+  const prev={etapa:p.etapa,proximo:p.proximo||today(),contactos:p.contactos||0,intentos:p.intentos||0,ultimo_contacto:p.ultimo_contacto,actualizado:p.actualizado,llamada_el:p.llamada_el||null,ganado_el:p.ganado_el||null};
+  const ev=data.etapa&&p.etapa==="Llamada"?mtEvento(p):null;
+  const ok=await run(sb.from("prospectos").update(Object.assign({actualizado:new Date().toISOString()},data)).eq("id",id)); S._mtBusy=false; if(!ok) return;
+  if(ev&&ev.fecha<=today()) await run(sb.from("eventos").update({hecho:true}).eq("id",ev.id));
+  S.mSel=null; S.mEdit=null; if(S.mTxt) delete S.mTxt[id]; if(S.mVar) delete S.mVar[id]; render();
+  toastAccion(msg,"Deshacer",async()=>{ if(await run(sb.from("prospectos").update(prev).eq("id",id),"Listo, quedó como estaba")){ if(ev&&ev.fecha<=today()) await run(sb.from("eventos").update({hecho:false}).eq("id",ev.id)); S.mSel=id; render(); } },7000);
+}
+const mtAhora = () => new Date().toISOString();
+function mtEnviado(id){ setTimeout(()=>{ const p=S.prospectos.find(x=>x.id===id); if(p) mtGuardar(id,{contactos:(p.contactos||0)+1,ultimo_contacto:mtAhora(),proximo:mtHabil(3)},"Anotado: "+p.nombre+". Vuelve el "+fmtDate(mtHabil(3))); },80); }
+function mtNoAtendio(id){ const p=S.prospectos.find(x=>x.id===id), d=mtHabil(1); mtGuardar(id,{contactos:(p.contactos||0)+1,ultimo_contacto:mtAhora(),proximo:d},"No atendió. Vuelve el "+fmtDate(d)); }
+function mtEtapa(id,et){ const p=S.prospectos.find(x=>x.id===id); mtGuardar(id,Object.assign({etapa:et,ultimo_contacto:mtAhora()},["Ganado","Perdido"].includes(et)?{proximo:null}:{proximo:mtHabil(3)}), et==="Ganado"?"¡Cliente nuevo! "+p.nombre:p.nombre+": "+(et==="Perdido"?"no le interesa":etapaL(et))); }
+function mtOtroDia(id){
+  const p=S.prospectos.find(x=>x.id===id), o=[["Mañana",mtHabil(1)],["En una semana",mtHabil(7)],["En un mes",mtHabil(30)]];
+  if(o[0][1]!==addDays(today(),1)) o[0][0]="Próximo día hábil";
+  openModal(`<h2>¿Cuándo le escribimos a ${esc(p.nombre)}?</h2><div class="mt-dias">${o.map(([l,d])=>`<button type="button" class="btn" onclick="mtPosponer('${id}','${d}')"><b>${l}</b><span>${esc(fmtDayLong(d))}</span></button>`).join("")}</div>
+  <form class="form" onsubmit="event.preventDefault();mtPosponer('${id}',v('mtFec'))"><label class="f full" for="mtFec">Otra fecha<input type="date" id="mtFec" required min="${addDays(today(),1)}"></label><div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar fecha</button></div></form>`);
+}
+function mtPosponer(id,d){ closeModal(); const p=S.prospectos.find(x=>x.id===id); mtGuardar(id,{proximo:d},p.nombre+" vuelve el "+fmtDate(d)); }
+function mtLlamada(id){
+  const p=S.prospectos.find(x=>x.id===id), ev=mtEvento(p);
+  openModal(`<h2>Llamada con ${esc(p.nombre)}</h2><form class="form" onsubmit="mtSaveLlamada(event,'${id}')">
+    <label class="f" for="mlF">Día<input type="date" id="mlF" required min="${today()}" value="${ev&&ev.fecha>=today()?ev.fecha:mtHabil(1)}"></label>
+    <label class="f" for="mlH">Hora<input type="time" id="mlH" value="${ev?hhmm(ev.hora):""}"></label>
+    <label class="check full"><input type="checkbox" id="mlA" checked><span>Cargarla también en la Agenda</span></label>
+    <div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar llamada</button></div></form>`);
+}
+async function mtSaveLlamada(e,id){
+  e.preventDefault(); const b=e.submitter; if(b) b.disabled=true;
+  const p=S.prospectos.find(x=>x.id===id), f=v("mlF"), h=nz(v("mlH")), ag=$("#mlA").checked, ev=mtEvento(p), resp=mtResp(mtSede(p))||S.me;
+  if(!await run(sb.from("prospectos").update({etapa:"Llamada",proximo:f,ultimo_contacto:mtAhora(),actualizado:mtAhora()}).eq("id",id))){ if(b) b.disabled=false; return; }
+  let ok=true;
+  if(ag) ok = ev ? await run(sb.from("eventos").update({fecha:f,hora:h}).eq("id",ev.id))
+    : await run(sb.from("eventos").insert({titulo:"Llamada: "+p.nombre,tipo:"Llamada",fecha:f,hora:h,sede:mtSede(p),contacto:[p.nombre,p.negocio].filter(Boolean).join(" · "),notas:p.whatsapp?"Número: "+p.whatsapp:"",participantes:[resp.id],prospecto_id:id,creado_por:S.me.id}));
+  closeModal(); S.mSel=null; S.mEdit=null; render();
+  if(ok) toast(`Llamada con ${p.nombre}: ${fmtDate(f)}${h?" "+hhmm(h):""}`);
+}
+
+const mtBar = (n,m,c) => `<div class="mt-bar"><i style="width:${m?Math.min(100,n/m*100):0}%;background:${c||"var(--brand)"}"></i></div>`;
+function mtRing(n,m,c){
+  const R=53,L=2*Math.PI*R,f=m?Math.min(1,n/m):0;
+  return `<div class="mt-ring"><svg viewBox="0 0 118 118" aria-hidden="true"><circle cx="59" cy="59" r="${R}" fill="none" stroke="var(--line)" stroke-width="12"/>${f?`<circle cx="59" cy="59" r="${R}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L*f} ${L}" transform="rotate(-90 59 59)"/>`:""}</svg><div><b>${n}${m?"/"+m:""}</b><span>cliente${(m||n)===1?"":"s"}</span></div></div>`;
+}
+function mtProgreso(mes, sede){
+  const cl=mtClis(mes,sede), M=mtMeta(mes,sede), m=M?M.clientes:0, ll=mtLlams(mes,sede), f=m-cl.length, n=Math.max(m,cl.length);
+  const prox=!M&&Object.keys(mtCfg().meses||{}).filter(k=>k>mes).sort()[0], pm=prox&&mtMeta(prox,sede);
+  const tit = !m ? `${cl.length} cliente${cl.length===1?"":"s"} nuevo${cl.length===1?"":"s"} en ${mtMesNom(mes)}` : f>0 ? `${sede&&sede===S.me.sede?(f===1?"Te falta":"Te faltan"):(f===1?"Falta":"Faltan")} ${f} cliente${f===1?"":"s"} para la meta de ${mtMesNom(mes)}` : `¡Meta de ${mtMesNom(mes)} cumplida! ${cl.length} cliente${cl.length===1?"":"s"}`;
+  return `<section class="card mt-prog"><div class="mt-ph"><b>${tit}</b><span><strong>${ll}</strong> ${M&&M.llamadas?"de "+M.llamadas+" ":""}llamada${(M&&M.llamadas||ll)===1?"":"s"}</span></div>
+    ${n&&n<=12?`<div class="mt-circ" style="--n:${n};--p:${n>1?Math.max(0,cl.length-1)/(n-1)*100:0}%">${Array.from({length:n},(_,i)=>cl[i]?`<button type="button" class="ok" title="${esc(cl[i].nombre)}" aria-label="${esc(cl[i].nombre)}" onclick="formProspecto('${cl[i].id}')">${esc(initials(cl[i].nombre))}</button>`:`<i>${i+1}</i>`).join("")}</div>`:n?mtBar(cl.length,m):""}
+    ${pm?`<p class="mt-nota">La meta arranca en ${mtMesNom(prox)}: ${pm.clientes} cliente${pm.clientes===1?"":"s"}.</p>`:""}</section>`;
+}
+function mtClientes(mes, sede){
+  const todos=!!S.mTodos, l=mtClis(todos?"":mes,sede).reverse();
+  return `<section class="card mt-cl"><div class="mt-clh"><h2>Clientes conseguidos <span class="count">${l.length}</span></h2><div class="mt-cla"><div class="seg"><button class="${todos?"":"on"}" onclick="S.mTodos=false;render()">${esc(mtMesNom(mes)[0].toUpperCase()+mtMesNom(mes).slice(1))}</button><button class="${todos?"on":""}" onclick="S.mTodos=true;render()">Todos</button></div><button class="btn sm" onclick="formProspecto(null,{etapa:'Ganado',sede:'${sede||S.me.sede||""}'})">${icon("plus")}Agregar</button></div></div>
+    <div class="list">${l.length?l.map(p=>{ const w=waNumber(p.whatsapp||""); return `<div class="row mt-cr"><div class="avatar" style="background:${sedeColor(mtSede(p))};color:#fff">${esc(initials(p.nombre))}</div><div class="main"><button type="button" class="mt-nom" onclick="formProspecto('${p.id}')">${esc(p.nombre)}</button><div class="s">${esc([p.negocio,sede?"":mtSede(p)].filter(Boolean).join(" · "))||"Sin negocio cargado"}</div></div>
+      <button type="button" class="mt-fec" title="Cambiar la fecha" aria-label="Fecha de alta de ${esc(p.nombre)}, tocar para cambiarla" onclick="mtFormFecha('${p.id}')">${p.ganado_el?esc(fmtDate(p.ganado_el)):"Sin fecha"}</button>${w?`<a class="mt-wai" href="https://wa.me/${w}" target="_blank" rel="noopener" aria-label="WhatsApp de ${esc(p.nombre)}">${icon("wa")}</a>`:""}</div>`; }).join(""):emptyMsg(todos?"Todavía no hay clientes.":`Todavía no hay clientes en ${mtMesNom(mes)}. Aparecen solos cuando un prospecto pasa a “Cliente nuevo”.`,"users")}</div></section>`;
+}
+function mtFormFecha(id){
+  const p=S.prospectos.find(x=>x.id===id);
+  openModal(`<h2>¿Cuándo se hizo cliente ${esc(p.nombre)}?</h2><form class="form" onsubmit="mtSaveFecha(event,'${id}')"><label class="f full" for="mfF">Fecha<input type="date" id="mfF" required max="${today()}" value="${esc(p.ganado_el||today())}"></label><div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);
+}
+async function mtSaveFecha(e,id){ e.preventDefault(); if(await run(sb.from("prospectos").update({ganado_el:v("mfF")}).eq("id",id),"Fecha guardada")) closeModal(); }
+
+function vMetas(){
+  const mia=MT_SEDES.includes(S.me.sede)?S.me.sede:"", sede=S.mSede||(isAdmin()?"":mia);
+  return sede?mtVistaSede(sede):mtVistaTodas();
+}
+function mtVistaTodas(){
+  const hoyM=today().slice(0,7), mes=S.mMes||hoyM, mv=n=>{ const d=parseYmd(mes+"-01"); d.setMonth(d.getMonth()+n); return ymd(d).slice(0,7); };
+  const adm=isAdmin(), nm=mtMesNom(mes);
+  return `<div class="head mt-head"><div><div class="eyebrow">Equipo</div><h1>Metas</h1></div><div class="acts"><div class="mt-mes"><button class="btn" aria-label="Mes anterior" onclick="S.mMes='${mv(-1)}';render()">‹</button><b>${nm[0].toUpperCase()+nm.slice(1)} ${mes.slice(0,4)}</b><button class="btn" aria-label="Mes siguiente" onclick="S.mMes='${mv(1)}';render()">›</button></div>${adm?`<button class="btn" onclick="mtFormMsj()">${icon("message")}Mensajes</button><button class="btn" onclick="mtFormMeta('${mes}')">${icon("edit")}Editar meta</button>`:""}</div></div>
+  ${mtProgreso(mes,"")}
+  <div class="mt-sedes">${MT_SEDES.map(s=>{ const c=sedeColor(s), M=mtMeta(mes,s), r=mtResp(s), ll=mtLlams(mes,s), L=mtLista(s), h=S.prospectos.filter(p=>mtSede(p)===s&&p.llamada_el===today()).length, mio=s===S.me.sede;
+    return `<section class="card mt-sc"><div class="mt-sh" style="background:${c}"><b>${esc(s)}</b><span>${esc(mio?(S.me.nombre||"").split(" ")[0]:r?(r.nombre||"").split(" ")[0]:"")}</span></div>
+     <div class="mt-sr">${mtRing(mtClis(mes,s).length,M?M.clientes:0,c)}<div class="mt-sl"><span>Llamadas</span><b>${ll}${M&&M.llamadas?`<small> de ${M.llamadas}</small>`:""}</b></div></div>
+     ${mes===hoyM?`<div class="mt-hoy"><div><b>Hoy</b><span>${L.total?`${L.hechos.length} de ${L.total} seguimientos`:"Sin seguimientos"}</span></div>${mtBar(L.hechos.length,L.total,c)}<em>${h?h+(h===1?" llamada agendada":" llamadas agendadas"):"Sin llamadas agendadas todavía"}</em></div>`:""}
+     <button class="btn ${mio?"pri":""} block" onclick="S.mSede='${s}';S.mSel=null;render();scrollTo(0,0)">${mio?(L.hechos.length?"Seguir con mi lista":"Empezar mi lista"):"Ver su lista"}</button></section>`; }).join("")}</div>
+  ${mtClientes(mes,"")}`;
+}
+function mtEstadoHoy(p){ const t=today(); return p.etapa==="Ganado"?"Cliente nuevo":p.etapa==="Perdido"?"No le interesa":p.llamada_el===t&&p.etapa==="Llamada"?"Agendó llamada":p.etapa==="Llamada"&&p.proximo>t&&p.intentos===0?"Llamada "+fmtDate(p.proximo):"Contactado hoy"; }
+function mtTag(p){
+  const t=today(), ev=mtEvento(p);
+  if(mtDiaDe(p.ultimo_contacto)===t) return `<span class="pill ok">${mtEstadoHoy(p)}</span>`;
+  if(p.etapa==="Llamada"&&p.proximo===t) return `<span class="pill info">Llamada hoy${ev&&ev.fecha===t&&ev.hora?" "+hhmm(ev.hora):""}</span>`;
+  const n=Math.max(0,Math.round((parseYmd(t)-parseYmd(mtDiaDe(p.ultimo_contacto||p.actualizado)))/86400000));
+  return `<span class="pill warn">${esc(ETAPA_CORTA[p.etapa])}${n?` hace ${n} día${n===1?"":"s"}`:""}</span>`;
+}
+function mtVistaSede(sede){
+  const adm=isAdmin(), mes=today().slice(0,7), L=mtLista(sede), lista=[...L.hechos,...L.ver], p=(S.mSel&&lista.find(x=>x.id===S.mSel))||L.ver[0], i=lista.indexOf(p);
+  const r=mtResp(sede);
+  const head=`<div class="head mt-head"><div><div class="eyebrow">${adm?`<button type="button" class="mt-volver" onclick="S.mSede=null;S.mSel=null;render();scrollTo(0,0)">← Las tres sedes</button>`:"Equipo"}</div><h1>Metas</h1></div><div class="acts"><span class="pill mt-sede"><span class="sede-dot" style="--sc:${sedeColor(sede)}"></span>${esc(sede)}${adm&&r&&sede!==S.me.sede?" · "+esc((r.nombre||"").split(" ")[0]):""}</span></div></div>`;
+  let card;
+  if(!p) card=`<section class="card mt-fin">${icon("ok")}<h2>${L.hechos.length?"Lista de hoy terminada":"No hay seguimientos para hoy"}</h2><p>${L.hechos.length?`${L.hechos.length} seguimiento${L.hechos.length===1?"":"s"} hecho${L.hechos.length===1?"":"s"}.`:"Los prospectos vuelven a los 3 días sin respuesta."}</p>${L.quedan?`<button class="btn pri" onclick="S.mExtra=S.mExtra||{};S.mExtra['${sede}']=(S.mExtra['${sede}']||0)+5;render()">Seguir con ${Math.min(5,L.quedan)} más</button>`:`<a class="btn" href="#prospectos">Ver prospectos</a>`}</section>`;
+  else {
+    const w=waNumber(p.whatsapp||""), ya=mtYaCli(p), act=activeProsp(p), ll=p.etapa==="Llamada", B=(ic,l,f)=>`<button type="button" class="btn" onclick="${f}">${ic?icon(ic):""}${l}</button>`, E=(ic,l,et)=>B(ic,l,`mtEtapa('${p.id}','${et}')`);
+    const no=E("","No le interesa","Perdido"), si=E("ok","Es cliente","Ganado"), dia=B("clock","Otro día",`mtOtroDia('${p.id}')`), ag=B("phone","Agendó llamada",`mtLlamada('${p.id}')`), hon=E("file","Envié honorarios","Honorarios enviados");
+    const acc={"Contactado":[ag,hon,dia,no],"Honorarios enviados":[ag,si,dia,no],"Llamada":[E("users","Pasó a reunión","Reunión"),si,B("clock","Reprogramar",`mtLlamada('${p.id}')`),B("phone","No atendió",`mtNoAtendio('${p.id}')`),hon,no],"Reunión":[E("clock","Lo está pensando","Pendiente avanzar"),si,dia,no],"Pendiente avanzar":[ag,si,dia,no]}[p.etapa]||[];
+    card=`<section class="card mt-card"><div class="mt-pos"><b>Prospecto ${i+1} de ${L.total}</b><div class="mt-pts" aria-hidden="true">${lista.length<=20?lista.map((x,k)=>`<i class="${k===i?"on":k<L.hechos.length?"ok":""}"></i>`).join(""):""}</div></div>
+     <div class="mt-quien"><div class="avatar">${esc(initials(p.nombre))}</div><div><button type="button" class="mt-nom" onclick="formProspecto('${p.id}')" title="Ver la ficha">${esc(p.nombre)}</button><span>${esc(p.negocio||"Sin negocio cargado")}</span>${w?`<a class="mt-tel" href="tel:+${w}">${esc(p.whatsapp)}</a>`:""}</div>${mtTag(p)}</div>
+     ${p.notas?`<p class="mt-notas">${esc(p.notas)}</p>`:""}
+     ${ya&&act?`<div class="mt-aviso">Ya figura en Clientes (${esc(ya.nombre)}, ${esc(ya.estado)}). Si ya cerró, tocá “Es cliente”.</div>`:act&&(p.intentos||0)>=3?`<div class="mt-aviso">Ya le escribieron ${p.intentos} veces. Si no contesta, pasalo a “No le interesa”.</div>`:""}
+     ${act?`${S.mEdit===p.id?`<textarea id="mtTxt" class="mt-edit" aria-label="Mensaje" oninput="mtEscribe('${p.id}',this)">${esc(mtTexto(p))}</textarea><button type="button" class="mt-lk" onclick="mtEditar('${p.id}')">Listo</button>`:`<div class="mt-msj"><div>${esc(mtTexto(p))}</div><span><button type="button" class="mt-lk" onclick="mtOtro('${p.id}')">Otro mensaje</button><button type="button" class="mt-lk" onclick="mtEditar('${p.id}')">Editar</button></span></div>`}
+     <div class="mt-env">${w?`${ll?`<a class="btn mt-llamar" href="tel:+${w}">${icon("phone")}Llamar</a>`:""}<a class="btn wa" id="mtWa" href="${esc(mtHref(p))}" target="_blank" rel="noopener" onclick="mtEnviado('${p.id}')">${icon("wa")}Enviar por WhatsApp</a>`:`<button type="button" class="btn" onclick="formProspecto('${p.id}')">${icon("edit")}No tiene número: cargarlo</button>`}</div>
+     <div class="mt-acc ${acc.length>4?"seis":""}">${acc.join("")}</div>`:`<div class="mt-aviso">${esc(mtEstadoHoy(p))}. Para cambiarlo, abrí la ficha.</div><button class="btn" onclick="formProspecto('${p.id}')">Abrir ficha</button>`}</section>`;
+  }
+  const li=(x,k)=>{ const hecho=k<L.hechos.length, lla=hecho?/llamada/i.test(mtEstadoHoy(x)):x.etapa==="Llamada"; return `<button type="button" class="mt-li ${x===p?"on":""} ${hecho?"ok":""}" ${x===p?'aria-current="true"':""} onclick="S.mSel='${x.id}';S.mEdit=null;render();if(S.mobile)document.querySelector('.mt-card')?.scrollIntoView({block:'start',behavior:'smooth'})"><i>${hecho?icon("ok"):lla?icon("phone"):""}</i><b>${esc(x.nombre)}</b><span>${esc(hecho?mtEstadoHoy(x):ETAPA_CORTA[x.etapa])}</span></button>`; };
+  return `${head}${mtProgreso(mes,sede)}
+  <div class="mt-dos">${card}<section class="card mt-lista"><h2>Lista de hoy <span class="count">${L.hechos.length} de ${L.total}</span></h2>${lista.length?lista.map(li).join(""):`<p class="s">Sin seguimientos por ahora.</p>`}</section></div>
+  ${mtClientes(mes,sede)}`;
+}
+
+function mtFormMeta(mes){
+  const M=mtCfg().meses||{}, k=Object.keys(M).filter(x=>x<=mes).sort().pop(), m=M[k]||{}, nm=mtMesNom(mes);
+  openModal(`<h2>Meta de ${nm} ${mes.slice(0,4)}</h2><form onsubmit="mtSaveMeta(event,'${mes}')"><div class="mt-tab"><span></span><b>Clientes</b><b>Llamadas</b>${MT_SEDES.map((s,i)=>`<span><span class="sede-dot" style="--sc:${sedeColor(s)}"></span>${esc(s)}</span><input type="number" inputmode="numeric" min="0" max="99" id="mmC${i}" aria-label="Clientes ${esc(s)}" value="${Number((m.clientes||{})[s]||0)}"><input type="number" inputmode="numeric" min="0" max="999" id="mmL${i}" aria-label="Llamadas ${esc(s)}" value="${Number((m.llamadas||{})[s]||0)}">`).join("")}<span>Seguimientos por día, cada uno</span><input type="number" inputmode="numeric" min="1" max="50" id="mmD" aria-label="Seguimientos por día" value="${Number(mtCfg().dia)||10}"><span></span></div>
+    <p class="s">Los meses siguientes siguen con esta meta hasta que la cambies.</p><div class="form"><div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar meta</button></div></div></form>`);
+}
+const mtSaveCfg = (cambio,msg) => { const x=JSON.parse(JSON.stringify(mtCfg())); cambio(x); return run(sb.from("config").upsert({clave:"metas",valor:x,actualizado:new Date().toISOString()}),msg); };
+async function mtSaveMeta(e,mes){
+  e.preventDefault(); const n=id=>Math.max(0,parseInt(v(id),10)||0), o=q=>Object.fromEntries(MT_SEDES.map((s,i)=>[s,n(q+i)]));
+  if(await mtSaveCfg(x=>{ x.dia=Math.max(1,n("mmD")); x.meses=x.meses||{}; x.meses[mes]={clientes:o("mmC"),llamadas:o("mmL")}; },"Meta guardada")) closeModal();
+}
+function mtFormMsj(et){
+  et=et||"Contactado"; const l=mtMsjs(et);
+  openModal(`<h2>Mensajes de seguimiento</h2><form class="form" onsubmit="mtSaveMsj(event,'${et}')"><label class="f full" for="mgE">Etapa del prospecto<select id="mgE" onchange="mtFormMsj(this.value)">${Object.keys(MT_MSJ).map(x=>`<option ${x===et?"selected":""}>${x}</option>`).join("")}</select></label>
+    ${["Primer seguimiento","Segundo seguimiento","Último seguimiento"].map((t,i)=>`<label class="f full" for="mg${i}">${t}<textarea id="mg${i}" style="min-height:120px" required>${esc(l[i])}</textarea></label>`).join("")}
+    <p class="full s" style="margin:0"><b>{nombre}</b>, <b>{negocio}</b> y <b>{setter}</b> (quien lo manda) se completan solos.</p>
+    <div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar mensajes</button></div></form>`);
+}
+async function mtSaveMsj(e,et){ e.preventDefault(); const l=[0,1,2].map(i=>$("#mg"+i).value.trim()); if(await mtSaveCfg(x=>{ x.msj=x.msj||{}; x.msj[et]=l; },"Mensajes guardados")) closeModal(); }
+/* Resumen chico para Inicio */
+function mtInicio(){
+  const mes=today().slice(0,7), sede=MT_SEDES.includes(S.me.sede)?S.me.sede:"", g=isAdmin()?"":sede, M=mtMeta(mes,g), n=mtClis(mes,g).length, L=sede?mtLista(sede):null;
+  return `<section class="card">${cardH("Metas",`<a href="#metas">Ver metas →</a>`)}<div class="mt-ini"><div><b>${n}${M&&M.clientes?` de ${M.clientes}`:""}</b><span>cliente${(M&&M.clientes||n)===1?"":"s"} en ${mtMesNom(mes)}</span></div>${M&&M.clientes?mtBar(n,M.clientes):""}
+    ${L?(L.ver.length?`<a class="btn pri block" href="#metas-hoy">Seguimientos de hoy: ${L.hechos.length} de ${L.total}</a>`:`<p class="s">${L.hechos.length?"Seguimientos de hoy terminados.":"Sin seguimientos para hoy."}</p>`):""}</div></section>`;
+}
 
 /* ---------- Equipo ---------- */
 function avisoEstado(mid){
@@ -1681,7 +1876,7 @@ async function probarA(mid){
 function vEquipo(){
   const list=S.miembros.slice().sort((a,b)=>(b.activo-a.activo)||String(a.nombre).localeCompare(String(b.nombre)));
   return `<div class="head"><div><div class="eyebrow">Equipo</div><h1>Equipo</h1><p>Quién es quién y qué tiene cada uno en curso</p></div>${isAdmin()?`<button class="btn pri" onclick="formMiembro()">${icon("plus")}Sumar integrante</button>`:""}</div>
-  <section class="card" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">${icon("bell")}<div style="flex:1;min-width:200px"><b>Tus notificaciones en este dispositivo</b><div class="s">${S.push==="on"?"Activadas. Te llegan avisos de agenda, tareas, mensajes y el resumen de la mañana.":S.push==="nosoporta"?"Este navegador no permite notificaciones. Probá con Chrome o con la app instalada.":S.push==="ios"?"En iPhone, primero agregá la app a la pantalla de inicio.":S.push==="bloqueada"?"Están bloqueadas en este navegador.":"Desactivadas."}</div></div>${S.push==="on"?`<button class="btn sm" onclick="probarNotis()">Probar</button><button class="btn sm ghost" onclick="desactivarNotis()">Desactivar</button>`:S.push!=="nosoporta"?`<button class="btn sm pri" onclick="activarNotis()">Activar</button>`:""}</section>
+  <section class="card" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">${icon("bell")}<div style="flex:1;min-width:200px"><b>Tus notificaciones en este dispositivo</b><div class="s">${S.push==="on"?"Activadas. Te llegan avisos de agenda, tareas, mensajes, el resumen y los seguimientos de la mañana.":S.push==="nosoporta"?"Este navegador no permite notificaciones. Probá con Chrome o con la app instalada.":S.push==="ios"?"En iPhone, primero agregá la app a la pantalla de inicio.":S.push==="bloqueada"?"Están bloqueadas en este navegador.":"Desactivadas."}</div></div>${S.push==="on"?`<button class="btn sm" onclick="probarNotis()">Probar</button><button class="btn sm ghost" onclick="desactivarNotis()">Desactivar</button>`:S.push!=="nosoporta"?`<button class="btn sm pri" onclick="activarNotis()">Activar</button>`:""}</section>
   ${isAdmin()?`<div class="note">${icon("users")}<span>Al sumar a alguien, avisale que entre al link del panel, toque <b>"Crear mi acceso"</b> con ese mismo mail y elija su contraseña. Si lo desactivás, pierde el acceso al instante.</span></div>`:""}
   <div class="people">${list.map(m=>{ const ab=openTasks().filter(t=>t.asignado===m.id), v=overdue(ab).length, cuentas=S.clientes.filter(c=>c.responsable===m.id&&c.estado!=="Baja").length;
     return `<div class="card" style="display:flex;gap:12px;${m.activo?"":"opacity:.55"}"><div class="avatar">${esc(initials(m.nombre||m.email))}</div><div style="min-width:0;flex:1">
@@ -1793,9 +1988,9 @@ async function moverEtapa(id, etapa){
   const prev={etapa:p.etapa,proximo:p.proximo,actualizado:p.actualizado}; Object.assign(p,data); render();
   if(!await run(sb.from("prospectos").update(data).eq("id",id), etapa==="Ganado"?"¡Cliente nuevo!":"Movido a "+etapaL(etapa))){ Object.assign(p,prev); render(); }
 }
-function formProspecto(id){
-  const p=id?S.prospectos.find(x=>x.id===id)||{}:{etapa:"Contactado",setter:S.me.id,sede:S.f.pSede||S.me.sede||""};
-  openModal(`<h2>${id?esc(p.nombre):"Nuevo prospecto"}</h2><form class="form" onsubmit="saveProspecto(event,'${id||""}')" oninput="if(event.target.id==='pWa'){S._pDupOk=null;const d=document.getElementById('pDup');if(d)d.hidden=true;}">
+function formProspecto(id, ini){
+  const p=id?S.prospectos.find(x=>x.id===id)||{}:{etapa:"Contactado",setter:S.me.id,sede:S.f.pSede||S.me.sede||"",...(ini||{})};
+  openModal(`<h2>${id?esc(p.nombre):p.etapa==="Ganado"?"Nuevo cliente":"Nuevo prospecto"}</h2><form class="form" onsubmit="saveProspecto(event,'${id||""}')" oninput="if(event.target.id==='pWa'){S._pDupOk=null;const d=document.getElementById('pDup');if(d)d.hidden=true;}">
     <label class="f" for="pNom">Nombre del contacto<input type="text" id="pNom" required value="${esc(p.nombre)}"></label>
     <label class="f" for="pNeg">Negocio<input type="text" id="pNeg" value="${esc(p.negocio)}"></label>
     <label class="f" for="pWa">Número de contacto (WhatsApp)<input type="tel" id="pWa" value="${esc(p.whatsapp)}" placeholder="381 555 1234" inputmode="tel"></label>
@@ -1880,7 +2075,7 @@ function waNumber(raw){
   if(!d) return "";
   if(d.startsWith("00")) d=d.slice(2);
   if(d.startsWith("0")) d=d.slice(1);
-  d=d.replace(/^(\d{2,4})15(\d{6,8})$/,"$1$2");
+  const pais=d.length>=12&&d.startsWith("54"); if(!pais&&d.length===12) d=d.replace(/^(\d{2,4})15(\d{6,8})$/,"$1$2"); // el "15" solo sobra si el número tiene 12 cifras (381 15 5551234)
   if(!d.startsWith("54")) d="549"+d; else if(!d.startsWith("549")) d="549"+d.slice(2);
   return d;
 }
@@ -1900,6 +2095,7 @@ async function enviarUso(modo){
   if(log&&log.checked&&S.uso.prosp){
     const p=S.prospectos.find(x=>x.id===S.uso.prosp); if(!p) return;
     const data={contactos:(p.contactos||0)+1,ultimo_contacto:new Date().toISOString(),actualizado:new Date().toISOString()};
+    if(activeProsp(p)) data.proximo=mtHabil(3); // vuelve a la lista de Metas
     if(p.etapa==="Nuevo") data.etapa="Contactado";
     await run(sb.from("prospectos").update(data).eq("id",p.id),"Contacto registrado");
     log.checked=false;
