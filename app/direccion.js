@@ -166,7 +166,7 @@ function calPagos(m){
   const hoy=today(), semanas=[];
   while(d<=`${m}-${pad(last)}`){ semanas.push([0,1,2,3,4].map(i=>addDays(d,i))); d=addDays(d,7); }
   const head=cardH(`Mi calendario · ${MES_L[mm-1].toLowerCase()}`,`<div class="cpg-hr"><span class="cpg-leg"><span class="cob">Cobro cliente</span><span class="gas">Pago / gasto</span><span class="eq">Sueldo</span><span class="nota">Nota</span></span><button class="btn sm pri" onclick="DIR.agregarCal()">${icon("plus")}Agregar</button></div>`);
-  if(S.mobile){
+  if(S.mobile&&!S.tab){
     // en el celular: lista por día; los días ya pasados solo si quedó algo sin hacer
     const dias=Object.keys(porDia).sort();
     return `<section class="card cpg-card">${head}<div class="cpg-mlist">${dias.map(k=>`<div class="cpg-md ${k===hoy?"hoy":""}"><div class="cpg-mdh">${DIAS_L[parseYmd(k).getDay()]} ${parseYmd(k).getDate()}${k===hoy?" · hoy":""}</div>${porDia[k].map(i=>chipPago(items[i],i)).join("")}</div>`).join("")||emptyMsg("Nada agendado este mes. Tocá “Agregar”.","cal")}</div></section>`;
@@ -217,7 +217,7 @@ function formNota(id,fecha){
     <label class="f full" for="noT">Qué es<input type="text" id="noT" required value="${esc(n.texto)}" placeholder="Ej: Pago Miki Delivery, Sueldo Anabella, Claude…"></label>
     <label class="f full" for="noF">Fecha<input type="date" id="noF" required value="${esc(n.fecha)}"></label>
     <div class="actions"><div>${id?`<button type="button" class="btn danger" onclick="DIR.borrar('fin_notas','${id}')">Borrar</button>`:""}</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></div></form>`);
-  if(!S.mobile && !id) setTimeout(()=>{ const i=document.getElementById("noT"); if(i) i.focus(); });
+  if(!S.mobile && !S.tab && !id) setTimeout(()=>{ const i=document.getElementById("noT"); if(i) i.focus(); });
 }
 
 async function saveNota(e,id){
@@ -269,7 +269,7 @@ function deudaAcc(id){
     <label class="f" for="dmMon">Monto que debe<input ${MONTO_IN} id="dmMon" value="${montoVal(r)}"></label>
     <div class="actions"><div><button type="button" class="btn" onclick="DIR._deuda('${id}','nocobra')">Ya no se cobra</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Guardar monto</button><button type="button" class="btn pri" onclick="DIR._deuda('${id}','cobrado')">${icon("ok")}Cobrado</button></div></div>
   </form>`);
-  if(!S.mobile) setTimeout(()=>{ const i=document.getElementById("dmMon"); if(i){ i.focus(); i.select(); } },50);
+  if(!S.mobile&&!S.tab) setTimeout(()=>{ const i=document.getElementById("dmMon"); if(i){ i.focus(); i.select(); } },50);
 }
 async function _deuda(id,acc){
   const x=D.fin_cobros.find(c=>c.id===id); if(!x) return;
@@ -627,7 +627,7 @@ function formCobro(id){
 }
 function _cbCli(val){
   const nv=$("#cbNuevo"); if(nv) nv.style.display = val==="nuevo" ? "" : "none";
-  if(val==="nuevo"){ setTimeout(()=>{ const i=$("#cbNN"); if(i&&!S.mobile) i.focus(); }); return; }
+  if(val==="nuevo"){ setTimeout(()=>{ const i=$("#cbNN"); if(i&&!S.mobile&&!S.tab) i.focus(); }); return; }
   const k=val?(ultimoMonto(val)??cuenta(val)?.pack):null; if(k) $("#cbM").value=montoVal(k);
 }
 async function saveCobro(e,id){
@@ -900,7 +900,7 @@ function cargarScript(src){
     const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=()=>mal(new Error("No se pudo cargar "+src)); document.head.appendChild(s); });
 }
 async function capturar(){
-  await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+  await cargarScript("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js");
   const orig=$("#fdoc"); const holder=document.createElement("div");
   holder.style.cssText="position:fixed;left:-10000px;top:0;width:560px;background:#fff";
   const clon=orig.cloneNode(true); clon.style.transform=""; clon.removeAttribute("id"); holder.appendChild(clon); document.body.appendChild(holder);
@@ -946,14 +946,12 @@ async function docAcc(acc){
   toast("Generando…");
   let canvas;
   try{ canvas=await capturar(); }catch(e){ toast("No se pudo generar: "+(e.message||e)); return; }
-  if(acc==="img"){ canvas.toBlob(b=>{ bajar(b,nombreArchivo("png")); toast("Imagen descargada"); },"image/png"); return; }
+  if(acc==="img"){ const b=await new Promise(r=>canvas.toBlob(r,"image/png")); if(await COPIA.entregar(b,nombreArchivo("png"))==="bajado") toast("Imagen descargada"); return; }
   const pdf=await hacerPDF(canvas);
-  if(acc==="pdf"){ bajar(pdf,nombreArchivo("pdf")); toast("PDF descargado"); return; }
-  // WhatsApp: en el celular se comparte el PDF directo; en la compu se descarga y se abre el chat.
+  if(acc==="pdf"){ if(await COPIA.entregar(pdf,nombreArchivo("pdf"))==="bajado") toast("PDF descargado"); return; }
+  // WhatsApp: en celular y tablet se comparte el PDF directo; en la compu se descarga y se abre el chat.
   const file=new File([pdf],nombreArchivo("pdf"),{type:"application/pdf"});
-  if(S.mobile && navigator.canShare && navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file],text:msg}); return; }catch(e){ if(e && e.name==="AbortError") return; }
-  }
+  if(COPIA.tactil && navigator.canShare && navigator.canShare({files:[file]})){ await COPIA.entregar(pdf,nombreArchivo("pdf"),msg); return; }
   bajar(pdf,nombreArchivo("pdf"));
   const n=waNumber(DOC.wa||"");
   window.open(`https://wa.me/${n||""}?text=${encodeURIComponent(msg)}`,"_blank","noopener");

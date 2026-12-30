@@ -2092,3 +2092,105 @@ td:has(> .sede-dot){white-space:nowrap}
   table.rtable.rt-cob .inl.obs{font-size:13px;padding:6px}
   table.rtable.vtbl input.inl,.sim-nom{font-size:13px!important;padding-left:6px;padding-right:4px}
 }
+
+/* =========================================================
+   Tablet (iPad parado o acostado). html.tab lo pone app.js
+   ========================================================= */
+.ctr-paper.ctr-full{max-height:calc(100vh - 120px)}
+.ev[hidden]{display:none!important}
+/* Agenda: el mes completo en pantalla */
+html.tab .cal-layout{grid-template-columns:1fr}
+html.tab .cal .day{min-height:0;padding:5px;overflow:hidden}
+html.tab .cal .day .num{flex:none}
+html.tab .cal .ev{flex:none;height:auto;font-size:12px;padding:3px 7px;border-radius:4px}
+html.tab .cal .ev.more{font-size:11px;padding:0 4px}
+html.tab .cal .fer:not(button){height:auto}
+html.tab body[data-v="agenda"] main{padding-bottom:0}
+html.tab body[data-v="agenda"] .head{margin-bottom:12px}
+html.tab .daysheet-bg{align-items:center;justify-content:center;padding:20px}
+html.tab .daypanel.sheet{max-width:600px;border-radius:18px;padding-bottom:18px}
+/* Contenido: los cinco días a la vista, sin deslizar de costado */
+@media (max-width:1400px){
+  .week{overflow-x:visible}
+  .week table{min-width:0;width:100%;table-layout:fixed}
+  .week thead th{padding:9px 6px;letter-spacing:.04em}
+  .week thead th:first-child{width:17%}
+  .week td{min-width:0;padding:4px 24px 4px 5px}
+  .week td.cli{min-width:0;padding:6px 8px;position:static}
+  .week td.cli a{font-size:13px;overflow-wrap:anywhere}
+  .week .pz-add{right:3px}
+  .week .chip{font-size:12px;padding:4px 7px}
+  .week .pzc{max-width:100%}
+}
+html.tab .week .pz-add{width:20px;height:28px}
+html.tab .week .pz-mv{padding:4px 5px}
+/* Mi semana: cinco columnas también con la tablet parada */
+@media (min-width:700px) and (max-width:1100px){
+  .ns-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .ns-grid .ns-col{min-height:180px;padding:10px 8px}
+  .ns-grid .ns-h{flex-wrap:wrap;gap:2px 6px}
+}
+/* Secciones con la tablet parada: aprovechan el ancho */
+@media (min-width:700px) and (max-width:900px){
+  .dir-tabs{flex-wrap:nowrap}
+  .dir-tabs button{padding:8px 6px;font-size:13px;white-space:nowrap}
+  .mcards:has(> .mcard.cli){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .mcards .estsel button{padding:5px 6px;font-size:11.5px}
+  .prow3{grid-template-columns:minmax(0,1fr) auto auto}
+  .pr3-id{grid-column:1} .pr3-tel{grid-column:2} .pr3-sede{grid-column:3;justify-self:end;min-width:110px}
+  .prow3 .pr-steps{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .pr-steps button.lost{grid-column:auto!important}
+  .prow3 .pr-steps button{font-size:12px;padding:8px 2px}
+  .cpg-d{min-height:84px}
+  .cpg-cal .cpg{font-size:11.5px}
+}
+/* iPad acostado: menú más angosto y completo, sin tener que deslizarlo */
+@media (min-width:901px) and (max-width:1400px) and (pointer:coarse){
+  .app{grid-template-columns:212px minmax(0,1fr)}
+  main{padding:22px 20px 40px}
+  .side{padding:12px 10px;gap:2px;height:100dvh}
+  .brand{padding:2px 6px 10px;margin-bottom:2px;gap:10px}
+  .brand img{width:38px;height:38px}
+  .nav-group{padding:8px 10px 2px}
+  .nav a{padding:7px 10px;font-size:14px}
+  .me{padding:10px 6px 2px}
+}
+.composer textarea::placeholder,.thread textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Contenido en tablet: controles al lado del título, para que entre la semana entera */
+html.tab body[data-v="contenido"] .head p{display:none}
+html.tab body[data-v="contenido"] .head{margin-bottom:12px}
+html.tab body[data-v="contenido"] main .toolbar{margin-bottom:10px}
+@media (min-width:901px){ html.tab body[data-v="contenido"] main{padding-bottom:14px} html.tab body[data-v="contenido"] main .tabs{margin-bottom:12px} }
+.p-mes{margin-bottom:8px}
+/* La ventana del día se esconde mientras hay un formulario abierto encima */
+body.modal-open .daysheet-bg{display:none}
+/* Tablet parada: una sola línea donde entra */
+@media (min-width:700px) and (max-width:900px){
+  .tabs.dir-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .tabs.dir-tabs button{padding:8px 2px;font-size:12.5px}
+  .p-fil{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;align-items:start}
+  .p-fil .m-filters,.p-fil .p-mes,.p-fil #pQ{margin:0 0 12px!important;width:100%}
+  .sede-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ch-acts .btn{flex:1 1 0}
+  .toolbar>.btn{flex:0 0 auto}
+  .toolbar .btn{padding-left:11px;padding-right:11px;font-size:13.5px}
+  .sede-cards.zocalo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mj-top{flex-direction:row;align-items:flex-end;justify-content:space-between}
+  .mj-top label{width:280px}
+  .serv-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .serv-tabs button:first-child{grid-column:auto}
+  .serv-tabs button{padding:10px 9px;font-size:13px;gap:6px}
+  .hero .btn{width:auto;justify-self:start}
+}
+@media (min-width:901px) and (max-width:1250px){ .sede-cards.zocalo{grid-template-columns:repeat(4,minmax(0,1fr))} .sede-cards.zocalo .sc-m{padding:0 10px 12px;gap:8px 6px} .sede-cards.zocalo .sc-h b{font-size:14px}
+  table.rtable.rt-cob tr{grid-template-columns:120px 236px minmax(0,1fr) auto} table.rtable.rt-cob td.rt-obs{min-width:0} table.rtable.rt-cob .inl.obs{min-width:0!important} }
+/* Gastos y pagos del equipo: cada registro en una línea */
+@media (min-width:700px) and (max-width:1250px){
+  table.rtable:not(.rt-cob):not(.vtbl) tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px 12px;align-items:end}
+  table.rtable:not(.rt-cob):not(.vtbl) td:last-child:not([data-l]):not(.rt-full){grid-column:4!important;padding:0;margin:0}
+  .split > .table-wrap table.rtable:not(.rt-cob):not(.vtbl) tr{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+}
+/* Dirección: el mes entero a la vista en tablet */
+html.tab .cpg-d{min-height:66px;padding:3px 4px 4px}
+html.tab .dir-kpis .kpi.big{padding:10px 14px}
+@media (min-width:700px) and (max-width:900px){ .modal .form{grid-template-columns:repeat(2,minmax(0,1fr))} .modal .form .full,.modal .form .actions{grid-column:1/-1} }

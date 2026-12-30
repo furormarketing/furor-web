@@ -93,6 +93,7 @@ function tab(c){
           <button class="btn" onclick="CTR.guardar('${c.id}',false)">${guardado ? "Guardar cambios" : "Generar link"}</button>
           ${lk ? `<button class="btn" data-v="${esc(lk)}" onclick="copyText(this.dataset.v)">${icon("copy")}Copiar link</button>` : `<span></span>`}
         </div>
+        <button class="btn" onclick="CTR.copia('${c.id}',this)">${icon("download")}Guardar copia en PDF</button>
         ${lk ? `<a class="btn ghost" href="${esc(lk)}" target="_blank" rel="noopener">${icon("eye")}Ver como lo ve el cliente</a>` : ""}
       </div>
       <p class="s" style="margin:10px 0 0">${c.contrato_enviado_el ? `Enviado el ${fh(c.contrato_enviado_el)}. ` : ""}El cliente abre el link, lo lee y firma con el dedo. Al firmar se tilda solo "Contrato firmado" y el link queda cerrado.</p>
@@ -104,6 +105,15 @@ function tab(c){
 }
 function prev(c){ const d = Object.assign({}, borr(c), { logo: "img/logo-furor.png", agencia: datosAgencia() }); return K.html(d, null) + K.calendario(c.calendario); }
 
+/* "Mozilla/5.0 (iPhone; …) CriOS/…" → "iPhone · Chrome" (el dato completo sigue guardado) */
+const equipo = u => { u = String(u||""); if(!u) return "—";
+  const eq = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) ? "iPad" : /android/i.test(u) ? "Android" : /windows/i.test(u) ? "Windows" : /mac os/i.test(u) ? "Mac" : "Dispositivo";
+  const nav = /edg/i.test(u) ? "Edge" : /crios|chrome/i.test(u) ? "Chrome" : /fxios|firefox/i.test(u) ? "Firefox" : /safari/i.test(u) ? "Safari" : ""; return eq + (nav ? " · " + nav : ""); };
+/* Contrato tal como se firmó: sus datos, su calendario y la firma del cliente */
+function docFirmado(c){
+  const d = Object.assign({}, c.contrato_datos || {}, { logo: "img/logo-furor.png" });
+  return K.html(d, Object.assign({ firmado_el: c.contrato_firmado_el }, c.contrato_firma || {})) + K.calendario(d.calendario);
+}
 function firmado(c){
   const f = c.contrato_firma || {}, lk = link(c);
   return `<section class="card ctr-ok"><h2>${icon("ok")}Contrato firmado</h2>
@@ -114,19 +124,28 @@ function firmado(c){
         <div><dt>Sistema</dt><dd>${esc((c.contrato_datos||{}).sistema||"—")} · ${esc(String((c.contrato_datos||{}).periodo||"—"))} meses · ${K.pesos(K.honDe(c.contrato_datos||{}))}/mes</dd></div>
         <div><dt>Inicio</dt><dd>${esc(K.fecha((c.contrato_datos||{}).inicio))}</dd></div>
         ${(c.contrato_datos||{}).anticipo ? `<div><dt>Anticipo</dt><dd>${esc(K.pesos(c.contrato_datos.anticipo.monto))} el ${esc(K.fecha(c.contrato_datos.anticipo.fecha))}</dd></div>` : ""}
-        <div><dt>Registro</dt><dd class="s" style="overflow-wrap:anywhere">${f.ip ? "IP " + esc(f.ip) + " · " : ""}${esc(String(f.dispositivo||"").slice(0,120))}</dd></div>
+        <div><dt>Registro</dt><dd style="overflow-wrap:anywhere" title="${esc(f.dispositivo||"")}">${f.ip ? "IP " + esc(f.ip) + " · " : ""}${esc(equipo(f.dispositivo))}</dd></div>
       </dl>
       ${f.imagen ? `<div class="ctr-firma"><img src="${esc(f.imagen)}" alt="Firma de ${esc(f.nombre||"")}"></div>` : ""}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      ${lk ? `<a class="btn pri" href="${esc(lk)}" target="_blank" rel="noopener">${icon("file")}Ver y descargar el contrato firmado</a><button class="btn" data-v="${esc(lk)}" onclick="copyText(this.dataset.v)">${icon("copy")}Copiar link</button>` : ""}
+      <button class="btn pri" onclick="CTR.copia('${c.id}',this)">${icon("download")}Guardar copia en PDF</button>
+      ${lk ? `<button class="btn" data-v="${esc(lk)}" onclick="copyText(this.dataset.v)">${icon("copy")}Copiar link</button>` : ""}
     </div>
     <p class="s" style="margin:10px 0 0">Un contrato firmado no se puede modificar.</p>
-  </section>`;
+  </section>
+  <div class="ctr-prev-h" style="margin-top:18px">Contrato firmado completo</div>
+  <div class="ctr-paper ctr-full" id="ctrFirmado">${docFirmado(c)}</div>`;
 }
 
 window.tabContrato = tab;
 window.CTR = {
+  async copia(id, boton){
+    const c = cli(id); if(!c) return;
+    const fir = !!c.contrato_firmado_el, d = fir ? c.contrato_datos || {} : borr(c);
+    try{ const r = await COPIA.contrato(fir ? docFirmado(c) : prev(c), (d.cliente && d.cliente.razon) || c.nombre, fir, boton); if(r === "bajado") toast("Copia guardada en Descargas"); }
+    catch(e){ console.error(e); toast("No se pudo generar la copia. Revisá la conexión y probá de nuevo."); }
+  },
   fmt(v){ const n = Number(String(v).replace(/\D/g, "")) || 0; return n ? K.pesos(n) : ""; },
   set(id, k, val){
     const c = cli(id); if(!c) return; const d = borr(c);

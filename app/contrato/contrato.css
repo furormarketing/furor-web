@@ -43,3 +43,25 @@
   .ctr-paper .ct-tab td:not(:first-child),.ctr-paper .ct-tab th:not(:first-child){width:19%}
   .ctr-paper .ct-tab th{font-size:10px}
 }
+
+/* Copia en PDF: medidas fijas de hoja A4, sin depender de la pantalla */
+.ct-pdf .ct-doc,.ct-pdf .ct-cal{padding:0!important;max-width:none;font-size:12.5px!important;line-height:1.6}
+.ct-pdf .ct-doc ul{margin:0}
+.ct-pdf .ct-doc li{margin-bottom:5px}
+.ct-pdf .ct-logo{margin-bottom:14px}
+.ct-pdf .ct-tab,.ct-pdf .ct-caltab{font-size:11.5px!important;table-layout:fixed}
+.ct-pdf .ct-tab th,.ct-pdf .ct-tab td{padding:6px 8px!important;font-size:11.5px!important}
+.ct-pdf .ct-tab th:first-child{width:46%}
+.ct-pdf .ct-tab td:not(:first-child),.ct-pdf .ct-tab th:not(:first-child){width:18%}
+.ct-pdf .ct-caltab th:first-child{width:74px}
+.ct-pdf .ct-calscroll{overflow:visible}
+.copia-bg{position:fixed;inset:0;z-index:400;background:rgba(10,20,14,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+.copia-box{background:#fff;color:#17211C;border-radius:16px;padding:22px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;text-align:center;font-family:inherit}
+.copia-box b{font-size:18px}
+.copia-box p{margin:0 0 6px;font-size:13px;color:#4F5C55;overflow-wrap:anywhere}
+.copia-box button{font:inherit;font-weight:700;font-size:15px;min-height:46px;border-radius:10px;cursor:pointer}
+.copia-ok{background:#185638;color:#fff;border:0}
+.copia-no{background:#fff;color:#17211C;border:1px solid #C9D3CD}
+.ct-pdf .ct-doc li{list-style:none;position:relative}
+.ct-pdf .ct-pt{position:absolute;left:-13px;top:0;font-style:normal}
+.ct-tab th,.ct-caltab th{text-transform:none;letter-spacing:0;color:#17211C}

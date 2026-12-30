@@ -86,7 +86,7 @@ const MAX_MB = 50;
 const S = {
   session:null, me:null, loading:true, authMode:"entrar", authErr:"", authBusy:false,
   miembros:[], clientes:[], tareas:[], eventos:[], entregas:[], publicaciones:[], mensajes:[], novedades:[], config:[], material:[], plantillas:[], prospectos:[], publicados:[], ads_campanas:[], ads_saldos:[], ads_reportes:[], notas_semana:[], nsOff:0, adsAll:false, adsQ:"", adsOpen:{}, adsTab:"cli", rep:null, adsHist:{}, selPub:{}, lecturas:[], rec:null,
-  more:false, chatOpen:false, tEstM:'pendiente', pendAtt:{}, sending:false, tareaId:null, mobile:window.matchMedia('(max-width:900px)').matches, pEtM:'',
+  more:false, chatOpen:false, tEstM:'pendiente', pendAtt:{}, sending:false, tareaId:null, mobile:window.matchMedia('(max-width:900px)').matches, tab:false, pEtM:'',
   view:"inicio", cliId:null, cliTab:"resumen",
   f:{ cliQ:"", cliSede:"", cliEstado:"Activo", tScope:"todas", tArea:"", agSede:"", calSel:null, ctScope:"todas", chatQ:"", pScope:"todos", pSede:"", pQ:"", matCat:"", tplEt:"", pubEst:"pendientes", pubCli:"", pubQ:"" },
   cal:(()=>{const d=new Date();return {y:d.getFullYear(),m:d.getMonth()};})(),
@@ -436,6 +436,8 @@ function render(){
   if(S.view==="clientes" && S.cliId && S.cliTab==="chat") markSeen(S.cliId);
   if(S.view==="tareas" && S.tareaId) markSeen("t-"+S.tareaId);
   renderFab();
+  document.body.dataset.v=S.view;
+  ajustarCal();
   hidratarImagenes();
 }
 function navBadges(){
@@ -657,7 +659,7 @@ function vAgenda(){
     const evs=it.e.filter(e=>!esFer(e)).sort((a,b)=>String(a.hora||"").localeCompare(String(b.hora||"")));
     const ts=it.t;
     const list=[...evs.map(evChip), ...ts.map(x=>`<div class="ev gc" style="--tc:${tcol("Tarea")}" title="${esc("Tarea: "+x.titulo)}"${x.vence&&x.estado!=="hecha"?agArr("t",x.id):""}>${esc(x.titulo)}</div>`)];
-    cells+=`<div class="day ${d.getMonth()!==m?"out":""} ${k===t?"today":""} ${S.f.calSel===k?"sel":""} ${fer.length?"feriado":""}" tabindex="0" onclick="abrirDia('${k}')" onkeydown="if(event.key==='Enter')abrirDia('${k}')" data-k="${k}" ondragover="agOver(event)" ondragleave="this.classList.remove('drop')" ondrop="agDrop(event,'${k}')"><div class="num">${d.getDate()}</div>${fer.length?`<div class="ev gc" style="--tc:${tcol("Feriado")}" title="Feriado">${esc(fer[0].titulo||"Feriado")}</div>`:""}${list.slice(0,4).join("")}${list.length>4?`<div class="ev more">+${list.length-4} más</div>`:""}</div>`;
+    cells+=`<div class="day ${d.getMonth()!==m?"out":""} ${k===t?"today":""} ${S.f.calSel===k?"sel":""} ${fer.length?"feriado":""}" tabindex="0" onclick="abrirDia('${k}')" onkeydown="if(event.key==='Enter')abrirDia('${k}')" data-k="${k}" data-mas="${Math.max(0,list.length-(S.tab?8:4))}" ondragover="agOver(event)" ondragleave="this.classList.remove('drop')" ondrop="agDrop(event,'${k}')"><div class="num">${d.getDate()}</div>${fer.length?`<div class="ev gc" style="--tc:${tcol("Feriado")}" title="Feriado">${esc(fer[0].titulo||"Feriado")}</div>`:""}${list.slice(0,S.tab?8:4).join("")}${list.length>(S.tab?8:4)?`<div class="ev more">+${list.length-(S.tab?8:4)} más</div>`:""}</div>`;
   }
   const sel=S.f.calSel||t, si=by[sel]||{e:[],t:[]};
   return `
@@ -666,7 +668,7 @@ function vAgenda(){
   <div class="toolbar">${agVistaSeg()}
     <div class="legend">${Object.keys(TIPO_COL).map(t=>`<span><span class="sede-dot" style="background:${tcol(t)}"></span>${t}</span>`).join("")}</div></div>
   <div class="cal-layout"><div class="cal">${cells}</div>
-    ${S.mobile?(S.diaSheet?`<div class="daysheet-bg" onclick="if(event.target===this){S.diaSheet=false;render()}"><section class="card daypanel sheet">${dayPanel(sel,si)}</section></div>`:""):`<section class="card daypanel">${dayPanel(sel,si)}</section>`}</div>`;
+    ${S.mobile||S.tab?(S.diaSheet?`<div class="daysheet-bg" onclick="if(event.target===this){S.diaSheet=false;render()}"><section class="card daypanel sheet">${dayPanel(sel,si)}</section></div>`:""):`<section class="card daypanel">${dayPanel(sel,si)}</section>`}</div>`;
 }
 /* Lista / historial: ver qué se hizo y cuándo, con buscador */
 const AG_FIL=[["","Todo"],["Actividad","Actividades"],["reu","Reuniones y llamadas"],["Visita","Visitas"],["tarea","Tareas"]];
@@ -700,9 +702,9 @@ function dayPanel(sel, si){
   if(S.qa==="Feriado") S.qa="Actividad";
   const tp=S.qa||"Actividad", conHora=tp!=="Tarea", esF=si.e.some(esFer);
   const ph={Actividad:"Ej: Campaña diciembre, lanzamiento, grabación",Reunión:"Ej: Reunión con Cálido",Llamada:"Ej: Llamar a prospecto de Salta",Videollamada:"Ej: Presentación de propuesta",Tarea:"Ej: Diseñar placas de DG Service",Visita:"Qué se produce (opcional)",Feriado:"Ej: Día de la Soberanía Nacional"}[tp];
-  return `<div class="dp-h"><h2>${esc(fmtDayLong(sel))}</h2>${S.mobile?`<button class="btn sm ghost" onclick="S.diaSheet=false;render()" aria-label="Cerrar">✕</button>`:""}</div>
+  return `<div class="dp-h"><h2>${esc(fmtDayLong(sel))}</h2>${S.mobile||S.tab?`<button class="btn sm ghost" onclick="S.diaSheet=false;render()" aria-label="Cerrar">✕</button>`:""}</div>
   <form class="qadd" onsubmit="quickAdd(event,'${sel}')">
-    <div class="qtipos">${QA_TIPOS.map(([t,ic])=>`<button type="button" class="${tp===t?"on":""}" style="--tc:${tcol(t)}" onclick="S.qa='${t}';render();setTimeout(()=>{const i=document.getElementById('qaTit');if(i&&!S.mobile)i.focus()})">${icon(ic)}${t}</button>`).join("")}<button type="button" class="fer-t ${esF?"on":""}" onclick="toggleFeriado('${sel}')" title="${esF?"Quitar el feriado de este día":"Marcar este día como feriado"}">${icon("cal")}${esF?"Es feriado · quitar":"Feriado"}</button></div>
+    <div class="qtipos">${QA_TIPOS.map(([t,ic])=>`<button type="button" class="${tp===t?"on":""}" style="--tc:${tcol(t)}" onclick="S.qa='${t}';render();setTimeout(()=>{const i=document.getElementById('qaTit');if(i&&!S.mobile&&!S.tab)i.focus()})">${icon(ic)}${t}</button>`).join("")}<button type="button" class="fer-t ${esF?"on":""}" onclick="toggleFeriado('${sel}')" title="${esF?"Quitar el feriado de este día":"Marcar este día como feriado"}">${icon("cal")}${esF?"Es feriado · quitar":"Feriado"}</button></div>
     ${tp==="Visita"?`<div class="qrow" style="margin-bottom:6px"><select id="qaCli" aria-label="Cliente" onchange="S.qaCli=this.value">${cliOptions(S.qaCli||"").replace("Ninguno / interno","Elegí el cliente…")}</select></div>`:""}
     <div class="qrow"><input type="text" id="qaTit" ${tp==="Visita"?"":"required"} autocomplete="off" placeholder="${esc(ph)}" value="${esc(S.qaTxt||"")}" oninput="S.qaTxt=this.value">
       ${conHora?`<input type="time" id="qaHora" aria-label="Hora" value="${esc(S.qaHora||"")}" oninput="S.qaHora=this.value">`:""}
@@ -711,8 +713,8 @@ function dayPanel(sel, si){
   </form>
   <div class="dp-list">
   ${si.e.length||si.t.length?"":`<div class="empty">Nada para este día todavía.</div>`}
-  ${si.e.length?`<div class="list">${si.e.map(e=>evRow(e,S.mobile)).join("")}</div>`:""}
-  ${si.t.length?`<h3 style="margin:14px 0 4px">Tareas</h3><div class="list">${si.t.slice().sort((a,b)=>(a.estado==="hecha")-(b.estado==="hecha")).map(t=>taskRow(t,S.mobile)).join("")}</div>`:""}</div>`;
+  ${si.e.length?`<div class="list">${si.e.map(e=>evRow(e,S.mobile||S.tab)).join("")}</div>`:""}
+  ${si.t.length?`<h3 style="margin:14px 0 4px">Tareas</h3><div class="list">${si.t.slice().sort((a,b)=>(a.estado==="hecha")-(b.estado==="hecha")).map(t=>taskRow(t,S.mobile||S.tab)).join("")}</div>`:""}</div>`;
 }
 async function toggleFeriado(fecha){
   const ex=S.eventos.filter(e=>esFer(e)&&e.fecha===fecha);
@@ -729,8 +731,8 @@ async function toggleFeriado(fecha){
 }
 function abrirDia(k){
   if(S.f.calSel!==k){ S.qaTxt=""; S.qaHora=""; }
-  S.f.calSel=k; if(S.mobile){ if(!S.diaSheet) S._sheetAnim=true; S.diaSheet=true; } render();
-  if(!S.mobile) setTimeout(()=>{ const i=document.getElementById("qaTit"); if(i) i.focus(); });
+  S.f.calSel=k; if(S.mobile||S.tab){ if(!S.diaSheet) S._sheetAnim=true; S.diaSheet=true; } render();
+  if(!S.mobile&&!S.tab) setTimeout(()=>{ const i=document.getElementById("qaTit"); if(i) i.focus(); });
 }
 function qaMas(fecha){
   const tp=S.qa||"Actividad", tit=S.qaTxt||"";
@@ -752,7 +754,7 @@ async function quickAdd(e, fecha){
   if(res.error){ toast("No se pudo guardar: "+res.error.message); return; }
   applyChange(tp==="Tarea"?"tareas":"eventos",{eventType:"INSERT",new:res.data});
   S.qaTxt=""; S.qaHora=""; S.qaCli=""; render(); toast(tp==="Tarea"?"Tarea agregada":tp==="Visita"?"Visita agendada":tp==="Actividad"?"Actividad registrada":"Agendado");
-  if(!S.mobile) setTimeout(()=>{ const i=document.getElementById("qaTit"); if(i) i.focus(); });
+  if(!S.mobile&&!S.tab) setTimeout(()=>{ const i=document.getElementById("qaTit"); if(i) i.focus(); });
 }
 function calMove(n){ let {y,m}=S.cal; m+=n; if(m<0){m=11;y--;} if(m>11){m=0;y++;} S.cal={y,m}; render(); }
 function calToday(){ const d=new Date(); S.cal={y:d.getFullYear(),m:d.getMonth()}; S.f.calSel=today(); render(); }
@@ -775,12 +777,12 @@ function vCalendarioCont(){
       return `<td class="${d===t?"today":""}" ondragover="pzOver(event,'${c.id}','${d}')" ondragleave="this.classList.remove('drop')" ondrop="pzDrop(event,'${c.id}','${d}')">${exp}${ents}<button class="pz-add" onclick="pzAgregar('${c.id}','${d}')" title="Agregar publicación este día" aria-label="Agregar publicación">+</button></td>`;
     }).join("")}</tr>`).join("");
   return `
-  <div class="head"><div><div class="eyebrow">Cuentas</div><h1>Contenido</h1><p>${S.mobile||innerWidth<=1250?"Tocá cada pieza para marcarla como publicada. Con ⋯ la pasás a otro día o la quitás.":"Tocá cada pieza para marcarla como publicada. Arrastrala para pasarla a otro día; con ⋯ la quitás y con + agregás una extra."}</p></div>
+  <div class="head"><div><div class="eyebrow">Cuentas</div><h1>Contenido</h1><p>${S.mobile||S.tab||innerWidth<=1250?"Tocá cada pieza para marcarla como publicada. Con ⋯ la pasás a otro día o la quitás.":"Tocá cada pieza para marcarla como publicada. Arrastrala para pasarla a otro día; con ⋯ la quitás y con + agregás una extra."}</p></div>
     <div class="acts"><button class="btn" onclick="S.weekOff--;render()" aria-label="Semana anterior">‹</button><h2 style="min-width:170px;text-align:center">${fmtDate(days[0])} – ${fmtDate(days[4])}</h2><button class="btn" onclick="S.weekOff++;render()" aria-label="Semana siguiente">›</button><button class="btn" onclick="S.weekOff=0;render()">Esta semana</button></div></div>
   ${ctTabs()}<div class="toolbar">
     ${late?`<span class="pill bad">${late} publicaciones atrasadas esta semana</span>`:`<span class="pill ok">Semana al día</span>`}
     <span class="s">Verde: publicado · Rojo: atrasado · Línea punteada: pieza programada</span></div>
-  ${list.length&&(S.mobile||innerWidth<=1250)?ctMobile(list,days,t):list.length?`<div class="week"><table><thead><tr><th>Cuenta</th>${days.map((d,i)=>{ const f=feriadosDe(d); return `<th class="${d===t?"today":""} ${f.length?"ferth":""}">${DIAS[i]} ${parseYmd(d).getDate()}${d===t?`<i class="hoy-tag">Hoy</i>`:""}${f.length?`<span class="pill bad" title="${esc(f.map(x=>x.titulo+(x.sede?" ("+x.sede+")":"")).join(" · "))}">Feriado</span>`:""}</th>`; }).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`
+  ${list.length&&innerWidth<700?ctMobile(list,days,t):list.length?`<div class="week"><table><thead><tr><th>Cuenta</th>${days.map((d,i)=>{ const f=feriadosDe(d); return `<th class="${d===t?"today":""} ${f.length?"ferth":""}">${DIAS[i]} ${parseYmd(d).getDate()}${d===t?`<i class="hoy-tag">Hoy</i>`:""}${f.length?`<span class="pill bad" title="${esc(f.map(x=>x.titulo+(x.sede?" ("+x.sede+")":"")).join(" · "))}">Feriado</span>`:""}</th>`; }).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`
     :`<div class="card"><div class="empty">Ninguna cuenta tiene pauta cargada. Entrá a un cliente → pestaña <b>Pauta</b> y marcá qué se publica cada día.</div></div>`}`;
 }
 function ctMobile(list,days,t){
@@ -1548,7 +1550,8 @@ function vTarea(t){
 }
 
 /* ---------- Notificaciones push ---------- */
-const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const esIPad = /ipad/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1); // el iPad se presenta como Mac
+const esIOS = esIPad || /iphone|ipod/i.test(navigator.userAgent);
 const esInstalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function b64ToU8(b64){ const p="=".repeat((4-b64.length%4)%4), s=atob((b64+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...s].map(c=>c.charCodeAt(0))); }
 async function estadoPush(){
@@ -1566,7 +1569,7 @@ async function estadoPush(){
 }
 async function guardarSub(sub){
   const j=sub.toJSON();
-  const disp=(esIOS?"iPhone":/android/i.test(navigator.userAgent)?"Android":/mac/i.test(navigator.userAgent)?"Mac":/win/i.test(navigator.userAgent)?"Windows":"Otro")+(esInstalada?" · app":" · navegador");
+  const disp=(esIPad?"iPad":esIOS?"iPhone":/android/i.test(navigator.userAgent)?"Android":/mac/i.test(navigator.userAgent)?"Mac":/win/i.test(navigator.userAgent)?"Windows":"Otro")+(esInstalada?" · app":" · navegador");
   return sb.from("push_subs").upsert({miembro_id:S.me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,dispositivo:disp,ultima_vez:new Date().toISOString()},{onConflict:"endpoint"});
 }
 // Si el dispositivo había quedado registrado con otra cuenta (error de permiso), pide un registro nuevo.
@@ -1576,7 +1579,7 @@ async function registrarDisp(reg,sub){
   return guardarSub(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(CFG.VAPID_PUBLIC)}));
 }
 async function activarNotis(){
-  if(S.push==="ios"){ openModal(`<h2>Notificaciones en iPhone</h2><p>En iPhone, las notificaciones funcionan solo si la app está agregada a la pantalla de inicio:</p><ol style="line-height:1.7"><li>Abrí este link en <b>Safari</b>.</li><li>Tocá el botón <b>Compartir</b> (el cuadrado con la flecha).</li><li>Elegí <b>"Agregar a inicio"</b>.</li><li>Abrí la app <b>Furor</b> desde el ícono y tocá de nuevo "Activar notificaciones".</li></ol><div class="form"><div class="actions"><span></span><button class="btn pri" onclick="closeModal()">Entendido</button></div></div>`); return; }
+  if(S.push==="ios"){ openModal(`<h2>Notificaciones en ${esIPad?"iPad":"iPhone"}</h2><p>En ${esIPad?"iPad":"iPhone"}, las notificaciones funcionan solo si la app está agregada a la pantalla de inicio:</p><ol style="line-height:1.7"><li>Abrí este link en <b>Safari</b>.</li><li>Tocá el botón <b>Compartir</b> (el cuadrado con la flecha).</li><li>Elegí <b>"Agregar a inicio"</b>.</li><li>Abrí la app <b>Furor</b> desde el ícono y tocá de nuevo "Activar notificaciones".</li></ol><div class="form"><div class="actions"><span></span><button class="btn pri" onclick="closeModal()">Entendido</button></div></div>`); return; }
   if(S.push==="bloqueada"){ openModal(`<h2>Notificaciones bloqueadas</h2><p>Bloqueaste las notificaciones para esta app. Para activarlas:</p><ul style="line-height:1.7"><li><b>Android (Chrome):</b> tocá el candado o los tres puntos → Configuración del sitio → Notificaciones → Permitir.</li><li><b>Compu (Chrome):</b> tocá el candado a la izquierda de la dirección → Notificaciones → Permitir.</li></ul><p>Después recargá la página.</p><div class="form"><div class="actions"><span></span><button class="btn pri" onclick="closeModal()">Entendido</button></div></div>`); return; }
   try{
     const perm=await Notification.requestPermission();
@@ -1615,7 +1618,7 @@ function vDireccion(){
   if(window.DIR) return DIR.vista();
   if(!_dirCargando){
     _dirCargando=true;
-    const sc=document.createElement("script"); sc.src="direccion.js?v=66"; sc.onload=()=>render();
+    const sc=document.createElement("script"); sc.src="direccion.js?v=67"; sc.onload=()=>render();
     sc.onerror=()=>{ _dirCargando=false; toast("No se pudo abrir Dirección. Revisá la conexión."); };
     document.body.appendChild(sc);
   }
@@ -1626,13 +1629,31 @@ function vDireccion(){
 function renderFab(){
   const f=$("#fab"); if(!f) return;
   const map={inicio:["Agendar","formEvento()"],agenda:["Agendar","formEvento()"],tareas:(S.tareaId||S.f.tScope==="semana")?null:["Nueva tarea","formTarea()"],prospectos:["Nuevo prospecto","formProspecto()"],ads:["Nueva campaña","formCampAds()"],clientes:S.cliId?null:["Nuevo cliente","formCliente()"],contenido:S.ctTab==="pub"?["Cargar link","formPublicado()"]:null,material:isAdmin()?["Subir material","formMaterial()"]:null,novedades:null,equipo:isAdmin()?["Sumar integrante","formMiembro()"]:null};
-  const a=map[S.view];
+  const a=S.tab&&S.view==="agenda"&&S.agVista!=="lista"?null:map[S.view]; // en tablet, "Agendar" va arriba y no tapa el calendario
   document.body.classList.toggle("has-fab",!!a);
   if(!a){ f.hidden=true; return; }
   f.hidden=false; f.innerHTML=icon("plus")+`<span>${a[0]}</span>`; f.setAttribute("onclick",a[1]); f.setAttribute("aria-label",a[0]);
 }
-window.matchMedia('(max-width:900px)').addEventListener("change",e=>{ S.mobile=e.matches; render(); });
+window.matchMedia('(max-width:900px)').addEventListener("change",e=>{ S.mobile=e.matches; medirTab(); render(); });
 window.matchMedia('(max-width:1250px)').addEventListener("change",()=>render());
+/* Tablet: de 700 px para arriba en pantallas chicas, o táctil hasta 1400 px (iPad acostado) */
+function medirTab(){ const w=innerWidth; S.tab = w>=700 && (w<=900 || (w<=1400 && matchMedia("(pointer:coarse)").matches)); document.documentElement.classList.toggle("tab",S.tab); return S.tab; }
+medirTab();
+let _tmr; window.addEventListener("resize",()=>{ clearTimeout(_tmr); _tmr=setTimeout(()=>{ const a=S.tab, w=S._ancho; S._ancho=innerWidth; if(medirTab()!==a||(S.tab&&w!==innerWidth)) render(); else ajustarCal(); },120); });
+/* Agenda en tablet: el mes entero entra en la pantalla; lo que no entra en un día queda como "+N más" */
+function ajustarCal(){
+  const c=document.querySelector("#main .cal"); if(!c||!S.tab) return;
+  const filas=c.querySelectorAll(".day").length/5, cab=c.querySelector(".dow").offsetHeight, nav=S.mobile?($("#bnav").offsetHeight+12):16;
+  const libre=innerHeight-(c.getBoundingClientRect().top+scrollY)-nav;
+  c.style.height=Math.max(cab+filas*74,libre)+"px"; c.style.gridTemplateRows=`auto repeat(${filas},minmax(0,1fr))`;
+  c.querySelectorAll(".day").forEach(d=>{
+    const evs=[...d.querySelectorAll(".ev:not(.more)")], extra=+(d.dataset.mas||0); let mas=d.querySelector(".ev.more"), n=extra;
+    evs.forEach(e=>e.hidden=false); if(mas&&!extra) { mas.remove(); mas=null; }
+    const entra=()=>d.scrollHeight<=d.clientHeight+1;
+    for(let i=evs.length-1;i>=0&&!entra();i--){ evs[i].hidden=true; n++; if(!mas){ mas=document.createElement("div"); mas.className="ev more"; d.appendChild(mas); } mas.textContent=`+${n} más`; }
+    if(mas&&n) mas.textContent=`+${n} más`;
+  });
+}
 
 /* ---------- Novedades ---------- */
 function vNovedades(){
@@ -1723,10 +1744,10 @@ function vProspectos(){
   const body = rows.length ? grupos : `<div class="card">${emptyMsg(q||S.f.pSede||S.f.pMes?"No hay prospectos con ese filtro.":"Todavía no hay prospectos. Cargá el primero con “Nuevo prospecto”.","target")}</div>`;
   if(S.mobile){
     return `<div class="m-head"><div><div class="eyebrow">Ventas</div><h1>Prospectos</h1></div><a class="btn sm" href="#plantillas">${icon("message")}Plantillas</a></div>
-    <div class="m-filters">
+    <div class="p-fil"><div class="m-filters">
       <select id="pSedeM" aria-label="Sede" onchange="S.f.pSede=this.value;render()"><option value="">Todas las sedes</option>${SEDES.slice(0,3).map(x=>`<option ${S.f.pSede===x?"selected":""}>${x}</option>`).join("")}</select></div>
-    <div style="margin-bottom:8px">${mesSel}</div>
-    <input type="search" id="pQ" placeholder="Buscar por nombre, negocio o número…" value="${esc(S.f.pQ)}" oninput="S.f.pQ=this.value;render()" style="margin-bottom:10px">
+    <div class="p-mes">${mesSel}</div>
+    <input type="search" id="pQ" placeholder="Buscar por nombre, negocio o número…" value="${esc(S.f.pQ)}" oninput="S.f.pQ=this.value;render()" style="margin-bottom:10px"></div>
     ${body}`;
   }
   return `${pageHead("Ventas","Prospectos","Los datos que ingresan de cada sede y en qué etapa está cada uno. Tocá la etapa para moverlo.",`<a class="btn" href="#plantillas">${icon("message")}Plantillas</a><button class="btn pri" onclick="formProspecto()">${icon("plus")}Nuevo prospecto</button>`)}
@@ -2056,7 +2077,7 @@ async function savePublicado(e,id){
 function openModal(html){
   $("#modal").className="modal"; $("#modal").innerHTML=html; const bg=$("#modalBg"); bg.classList.add("open"); bg.scrollTop=0; document.body.classList.add("modal-open");
   // en el celular no se abre el teclado solo: eso hacía saltar la pantalla al abrir un formulario
-  if(!S.mobile){ const f=$("#modal input:not([type=checkbox]):not([disabled]), #modal select, #modal textarea"); if(f) f.focus(); }
+  if(!S.mobile&&!S.tab){ const f=$("#modal input:not([type=checkbox]):not([disabled]), #modal select, #modal textarea"); if(f) f.focus(); }
 }
 function closeModal(){ $("#modalBg").classList.remove("open"); $("#modal").innerHTML=""; document.body.classList.remove("modal-open"); }
 $("#modalBg").addEventListener("click",e=>{ if(e.target.id==="modalBg") closeModal(); });
@@ -2299,7 +2320,7 @@ function vAds(){
     .sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const seg=`<div class="seg ads-fil"><button class="${fil==="activas"?"on":""}" onclick="S.adsFil='activas';render()">Activas</button><button class="${fil==="poco"?"on":""}" onclick="S.adsFil='poco';render()">Por agotarse${pocos.length?` (${pocos.length})`:""}</button><button class="${fil==="todos"?"on":""}" onclick="S.adsFil='todos';render()">Todas</button></div>`;
   return `<div class="ads-top"><h1>Ads clientes</h1>${seg}${S.mobile?"":`<button class="btn sm ghost ads-nueva" onclick="formCampAds()">${icon("plus")}Nueva campaña</button>`}</div>
-  ${cids.length?(S.mobile||innerWidth<=1100?adsMovil(cids,fil):adsTabla(cids,fil)):`<div class="card">${emptyMsg(fil==="poco"?"Ningún cliente está por quedarse sin saldo.":fil==="todos"?"Todavía no hay campañas cargadas.":"No hay campañas activas. Tocá “Nueva campaña” para cargar la primera.","mega")}</div>`}`;
+  ${cids.length?(S.mobile||innerWidth<=1250?adsMovil(cids,fil):adsTabla(cids,fil)):`<div class="card">${emptyMsg(fil==="poco"?"Ningún cliente está por quedarse sin saldo.":fil==="todos"?"Todavía no hay campañas cargadas.":"No hay campañas activas. Tocá “Nueva campaña” para cargar la primera.","mega")}</div>`}`;
 }
 
 /* ---------- Ads clientes · tabla estilo Administrador de anuncios ---------- */

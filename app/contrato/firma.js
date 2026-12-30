@@ -72,7 +72,9 @@ function firmado(recien){
       <h1>${recien ? "Contrato firmado" : "Este contrato ya fue firmado"}</h1>
       <p>${recien ? `Gracias${nom ? ", " + esc(nom) : ""}. Ya sos parte de Furor Marketing.` : `Se firmó el ${esc(cuando)} hs. Ya no se puede modificar.`}</p></div>
     <div class="card"><div class="r"><span>Sistema</span><b>${esc(d.sistema||"—")}</b></div><div class="r"><span>Inicio</span><b>${esc(K.fecha(d.inicio))}</b></div><div class="r"><span>Firmado por</span><b>${esc(f.nombre||"—")}</b></div><div class="r"><span>Fecha</span><b>${esc(cuando)} hs</b></div></div>
-    <button type="button" class="btn sec" style="flex:none" onclick="window.print()">Descargar mi copia en PDF</button>
+    <button type="button" class="btn sec" style="flex:none" onclick="FIRMA.copia(this)">Guardar mi copia en PDF</button>
+    <button type="button" class="btn" style="flex:none" onclick="FIRMA.ver(this)">Leer el contrato</button>
+    <div class="docbox" id="docFirmado" hidden></div>
     ${recien ? `<a class="btn pri" style="flex:none" href="https://wa.me/${WA_MARCELO}?text=${wa}" target="_blank" rel="noopener">Avisar a Marcelo por WhatsApp</a>` : ""}
   </div>`;
   window.scrollTo(0,0);
@@ -106,6 +108,11 @@ function imagenFirma(){
 }
 
 window.FIRMA = {
+  async copia(b){
+    try{ await COPIA.contrato(docHTML() + calHTML(), D.datos && D.datos.cliente && D.datos.cliente.razon, true, b); }
+    catch(e){ console.error(e); alert("No se pudo generar la copia. Revisá tu conexión y probá de nuevo."); }
+  },
+  ver(b){ const x = document.getElementById("docFirmado"); if(!x) return; x.hidden = !x.hidden; x.innerHTML = x.hidden ? "" : docHTML() + calHTML(); b.textContent = x.hidden ? "Leer el contrato" : "Ocultar el contrato"; if(!x.hidden) x.scrollIntoView({ behavior:"smooth", block:"start" }); },
   tab(t){ tab = t; render(); },
   ir(n){ if(paso === 1) leerCampos(); errorMsg = ""; paso = n; render(); },
   borrar(){ if(!pad) return; pad.ctx.clearRect(0, 0, pad.cv.width, pad.cv.height); pad.trazos = 0; const ph = document.querySelector(".pad .ph"); if(ph) ph.style.display = ""; },
