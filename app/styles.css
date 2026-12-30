@@ -2235,3 +2235,5 @@ html.tab .dir-kpis .kpi.big{padding:10px 14px}
 .mt-quien{flex-wrap:wrap;gap:10px 12px}.mt-quien>div:nth-child(2){flex:1 1 60%}.mt-quien .mt-nom{font-size:19px}.mt-acc.seis{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-head .acts{width:100%}.mt-mes{flex:1 1 100%}.mt-mes b{flex:1}.mt-head .acts>.btn{flex:1;justify-content:center}.mt-head .acts h2{font-size:16px}
 .mt-cla{width:100%;justify-content:space-between}.mt-cr .avatar{display:none}.mt-tab{grid-template-columns:minmax(0,1fr) 72px 72px}}
 @media(max-width:360px){.mt-acc .btn{font-size:12.5px;gap:4px;padding:11px 3px}}
+.mt-sig{margin-top:10px;justify-content:center;padding:12px;background:var(--brand-soft);border-color:var(--brand-line);color:var(--accent)}
+@media(max-width:699px){.toast.show{width:max-content;max-width:calc(100vw - 28px)}}

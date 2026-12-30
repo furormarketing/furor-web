@@ -1651,6 +1651,7 @@ function ajustarCal(){
 /* ---------- Metas ----------
    Todo sale de Prospectos. La base guarda sola las fechas (trigger prospectos_seguimiento):
    llamada_el, ganado_el, intentos y el próximo seguimiento (a los 3 días).
+   Etapa "Llamada" = atendió y hablaron (así lo marca el equipo); eso es lo que suma a la meta. Los que todavía no atendieron siguen en "Contactado": a esos hay que llamar.
    La lista del día usa la misma regla que seguimientos_de() en la base (la del aviso de la mañana). */
 const MT_SEDES = SEDES.slice(0,3);
 const mtSede = p => MT_SEDES.includes(p.sede)&&p.sede!=="Tucumán" ? p.sede : "Tucumán";
@@ -1667,15 +1668,19 @@ function mtMeta(mes, sede){
 const mtClis = (mes, sede) => S.prospectos.filter(p=>p.etapa==="Ganado"&&(!sede||mtSede(p)===sede)&&(!mes||String(p.ganado_el||"").slice(0,7)===mes)).sort((a,b)=>String(a.ganado_el||"").localeCompare(String(b.ganado_el||"")));
 const mtLlams = (mes, sede) => S.prospectos.filter(p=>(!sede||mtSede(p)===sede)&&String(p.llamada_el||"").slice(0,7)===mes).length;
 const mtEvento = p => S.eventos.filter(e=>e.prospecto_id===p.id&&!e.hecho).sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")))[0];
+/* Llamada coordinada para hoy (o que quedó sin hacer en los últimos días) */
+const mtCita = p => { const e=mtEvento(p), t=today(); return e&&e.tipo==="Llamada"&&e.fecha<=t&&e.fecha>=addDays(t,-4)?e:null; };
+const mtALlamar = p => activeProsp(p)&&(p.etapa==="Contactado"||!!mtCita(p));
 function mtLista(sede){
-  const t=today(), d4=addDays(t,-4), todos=S.prospectos.filter(p=>mtSede(p)===sede), hoyLlama=p=>p.etapa==="Llamada"&&p.proximo&&p.proximo>=d4&&p.proximo<=t;
+  const t=today(), todos=S.prospectos.filter(p=>mtSede(p)===sede);
   const hechos=todos.filter(p=>mtDiaDe(p.ultimo_contacto)===t).sort((a,b)=>String(a.ultimo_contacto).localeCompare(String(b.ultimo_contacto)));
-  const rank=p=>hoyLlama(p)?0:(p.intentos||0)>=3?9:({"Pendiente avanzar":1,"Reunión":2,"Honorarios enviados":3,"Llamada":4}[p.etapa]||5);
-  const base=p=>new Date(p.ultimo_contacto||p.actualizado).getTime();
+  const rank=p=>({"Pendiente avanzar":1,"Reunión":2,"Llamada":3,"Honorarios enviados":4}[p.etapa]||5), base=p=>new Date(p.ultimo_contacto||p.actualizado).getTime();
   const vence=p=>p.proximo||addDays(mtDiaDe(Math.max(p.ultimo_contacto?new Date(p.ultimo_contacto):0,new Date(p.actualizado))),3);
-  const pend=todos.filter(p=>activeProsp(p)&&mtDiaDe(p.ultimo_contacto)<t&&vence(p)<=t).sort((a,b)=>rank(a)-rank(b)||base(a)-base(b)||(a.id<b.id?-1:1));
-  const tope=(Number(mtCfg().dia)||10)+((S.mExtra||{})[sede]||0), ll=pend.filter(hoyLlama).length;
-  const ver=pend.slice(0,Math.max(ll,tope-hechos.length,0));
+  // primero las llamadas coordinadas; después se reparte: uno para llamar, uno para escribir; al final los que ya llevan 3 intentos
+  const n={}, pend=todos.filter(p=>activeProsp(p)&&mtDiaDe(p.ultimo_contacto)<t&&vence(p)<=t).sort((a,b)=>rank(a)-rank(b)||base(a)-base(b)||(a.id<b.id?-1:1))
+    .map(p=>{ const b=mtCita(p)?0:(p.intentos||0)>=3?2:1, g=mtALlamar(p)?0:1, k=b+"-"+g; n[k]=(n[k]||0)+1; return {p,b,g,n:n[k]}; }).sort((x,y)=>x.b-y.b||x.n-y.n||x.g-y.g);
+  const tope=(Number(mtCfg().dia)||10)+((S.mExtra||{})[sede]||0), citas=pend.filter(x=>x.b===0).length;
+  const ver=pend.slice(0,Math.max(citas,tope-hechos.length,0)).sort((x,y)=>(x.b===0?0:1)-(y.b===0?0:1)||x.g-y.g||x.b-y.b||x.n-y.n).map(x=>x.p);
   return {hechos, ver, total:hechos.length+ver.length, quedan:pend.length-ver.length};
 }
 
@@ -1683,16 +1688,16 @@ function mtLista(sede){
 const MT_MSJ = {
   "Contactado":[
     "Hola {nombre}, ¿cómo está? Soy {setter}, de Furor Marketing.\n\nLe escribo porque nos había consultado por publicidad para su negocio. ¿Le parece si coordinamos una llamada corta y le cuento cómo trabajamos?",
-    "Hola {nombre}, ¿cómo le va? Le escribo de nuevo por si no llegó a ver mi mensaje.\n\nSi me dice qué día y en qué horario le queda cómodo, me comunico y vemos su caso.",
+    "Hola {nombre}, ¿cómo le va? Quise comunicarme y no pudimos coincidir.\n\nSi me dice qué día y en qué horario le queda cómodo, me comunico y vemos su caso.",
     "Hola {nombre}, no quiero insistir de más.\n\nSi más adelante quiere trabajar la publicidad de su negocio, me escribe por acá y lo vemos. Que tenga una buena semana."],
   "Honorarios enviados":[
     "Hola {nombre}, ¿cómo está? Le escribo para saber si pudo ver la propuesta que le envié.\n\nSi le parece, coordinamos una llamada corta y le saco las dudas.",
     "Hola {nombre}, ¿cómo le va? ¿Pudo revisar los honorarios?\n\nSi quiere ajustar algo del plan o arrancar de a poco, lo vemos juntos. Dígame cuándo le queda bien que hablemos.",
     "Hola {nombre}, le escribo una última vez por la propuesta.\n\n¿Le gustaría avanzar o lo dejamos para más adelante? Cualquiera de las dos está bien, así me organizo."],
   "Llamada":[
-    "Hola {nombre}, ¿cómo está? Le escribo por la llamada que teníamos pendiente.\n\n¿En qué horario le queda bien hoy? Son unos minutos y le cuento cómo sería el trabajo.",
-    "Hola {nombre}, ¿cómo le va? No pudimos coincidir con la llamada.\n\nDígame qué día y en qué horario le queda cómodo y me comunico.",
-    "Hola {nombre}, no quiero insistir de más con la llamada.\n\nCuando tenga un momento me escribe y lo retomamos. Quedo a disposición."],
+    "Hola {nombre}, ¿cómo está? Gracias por el tiempo en la llamada.\n\n¿Le quedó alguna duda de lo que hablamos? Si le parece, coordinamos una reunión y vemos cómo sería el trabajo para su negocio.",
+    "Hola {nombre}, ¿cómo le va? Le escribo para retomar lo que hablamos por teléfono.\n\n¿Qué día le queda cómodo para una reunión corta?",
+    "Hola {nombre}, no quiero insistir de más.\n\nSi quiere seguir con lo que hablamos, me escribe y lo coordinamos. Quedo a disposición."],
   "Reunión":[
     "Hola {nombre}, ¿cómo está? Le escribo por la reunión que coordinamos.\n\n¿Seguimos en pie? Si le surge algo, me avisa y la reprogramamos sin problema.",
     "Hola {nombre}, gracias por el tiempo que nos dio.\n\n¿Le quedó alguna duda de lo que hablamos? Si quiere, lo repasamos en una llamada corta.",
@@ -1725,19 +1730,20 @@ function mtYaCli(p){
 /* Próximo día hábil a partir de n días */
 const mtHabil = n => { let d=addDays(today(),n); while([0,6].includes(parseYmd(d).getDay())||feriadosDe(d,S.me.sede).length) d=addDays(d,1); return d; };
 
-async function mtGuardar(id, data, msg){
+async function mtGuardar(id, data, msg, seguir){
   const p=S.prospectos.find(x=>x.id===id); if(!p||S._mtBusy) return; S._mtBusy=true;
   const prev={etapa:p.etapa,proximo:p.proximo||today(),contactos:p.contactos||0,intentos:p.intentos||0,ultimo_contacto:p.ultimo_contacto,actualizado:p.actualizado,llamada_el:p.llamada_el||null,ganado_el:p.ganado_el||null};
-  const ev=data.etapa&&p.etapa==="Llamada"?mtEvento(p):null;
+  const ev=mtCita(p);
   const ok=await run(sb.from("prospectos").update(Object.assign({actualizado:new Date().toISOString()},data)).eq("id",id)); S._mtBusy=false; if(!ok) return;
-  if(ev&&ev.fecha<=today()) await run(sb.from("eventos").update({hecho:true}).eq("id",ev.id));
-  S.mSel=null; S.mEdit=null; if(S.mTxt) delete S.mTxt[id]; if(S.mVar) delete S.mVar[id]; render();
-  toastAccion(msg,"Deshacer",async()=>{ if(await run(sb.from("prospectos").update(prev).eq("id",id),"Listo, quedó como estaba")){ if(ev&&ev.fecha<=today()) await run(sb.from("eventos").update({hecho:false}).eq("id",ev.id)); S.mSel=id; render(); } },7000);
+  if(ev) await run(sb.from("eventos").update({hecho:true}).eq("id",ev.id));
+  S.mSel=seguir?id:null; S.mEdit=null; if(S.mTxt) delete S.mTxt[id]; if(S.mVar) delete S.mVar[id]; render();
+  toastAccion(msg,"Deshacer",async()=>{ if(await run(sb.from("prospectos").update(prev).eq("id",id),"Listo, quedó como estaba")){ if(ev) await run(sb.from("eventos").update({hecho:false}).eq("id",ev.id)); S.mSel=id; render(); } },7000);
 }
 const mtAhora = () => new Date().toISOString();
 function mtEnviado(id){ setTimeout(()=>{ const p=S.prospectos.find(x=>x.id===id); if(p) mtGuardar(id,{contactos:(p.contactos||0)+1,ultimo_contacto:mtAhora(),proximo:mtHabil(3)},"Anotado: "+p.nombre+". Vuelve el "+fmtDate(mtHabil(3))); },80); }
 function mtNoAtendio(id){ const p=S.prospectos.find(x=>x.id===id), d=mtHabil(1); mtGuardar(id,{contactos:(p.contactos||0)+1,ultimo_contacto:mtAhora(),proximo:d},"No atendió. Vuelve el "+fmtDate(d)); }
 function mtEtapa(id,et){ const p=S.prospectos.find(x=>x.id===id); mtGuardar(id,Object.assign({etapa:et,ultimo_contacto:mtAhora()},["Ganado","Perdido"].includes(et)?{proximo:null}:{proximo:mtHabil(3)}), et==="Ganado"?"¡Cliente nuevo! "+p.nombre:p.nombre+": "+(et==="Perdido"?"no le interesa":etapaL(et))); }
+function mtAtendio(id){ const p=S.prospectos.find(x=>x.id===id); mtGuardar(id,{etapa:"Llamada",ultimo_contacto:mtAhora(),proximo:mtHabil(3)},"Llamada sumada. Marcá cómo siguió",true); }
 function mtOtroDia(id){
   const p=S.prospectos.find(x=>x.id===id), o=[["Mañana",mtHabil(1)],["En una semana",mtHabil(7)],["En un mes",mtHabil(30)]];
   if(o[0][1]!==addDays(today(),1)) o[0][0]="Próximo día hábil";
@@ -1747,16 +1753,16 @@ function mtOtroDia(id){
 function mtPosponer(id,d){ closeModal(); const p=S.prospectos.find(x=>x.id===id); mtGuardar(id,{proximo:d},p.nombre+" vuelve el "+fmtDate(d)); }
 function mtLlamada(id){
   const p=S.prospectos.find(x=>x.id===id), ev=mtEvento(p);
-  openModal(`<h2>Llamada con ${esc(p.nombre)}</h2><form class="form" onsubmit="mtSaveLlamada(event,'${id}')">
+  openModal(`<h2>Agendar llamada con ${esc(p.nombre)}</h2><form class="form" onsubmit="mtSaveLlamada(event,'${id}')">
     <label class="f" for="mlF">Día<input type="date" id="mlF" required min="${today()}" value="${ev&&ev.fecha>=today()?ev.fecha:mtHabil(1)}"></label>
     <label class="f" for="mlH">Hora<input type="time" id="mlH" value="${ev?hhmm(ev.hora):""}"></label>
-    <label class="check full"><input type="checkbox" id="mlA" checked><span>Cargarla también en la Agenda</span></label>
+    <label class="check full"><input type="checkbox" id="mlA" checked><span>Cargarla en la Agenda. Suma a la meta cuando atienda.</span></label>
     <div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar llamada</button></div></form>`);
 }
 async function mtSaveLlamada(e,id){
   e.preventDefault(); const b=e.submitter; if(b) b.disabled=true;
   const p=S.prospectos.find(x=>x.id===id), f=v("mlF"), h=nz(v("mlH")), ag=$("#mlA").checked, ev=mtEvento(p), resp=mtResp(mtSede(p))||S.me;
-  if(!await run(sb.from("prospectos").update({etapa:"Llamada",proximo:f,ultimo_contacto:mtAhora(),actualizado:mtAhora()}).eq("id",id))){ if(b) b.disabled=false; return; }
+  if(!await run(sb.from("prospectos").update({proximo:f,ultimo_contacto:mtAhora(),actualizado:mtAhora()}).eq("id",id))){ if(b) b.disabled=false; return; }
   let ok=true;
   if(ag) ok = ev ? await run(sb.from("eventos").update({fecha:f,hora:h}).eq("id",ev.id))
     : await run(sb.from("eventos").insert({titulo:"Llamada: "+p.nombre,tipo:"Llamada",fecha:f,hora:h,sede:mtSede(p),contacto:[p.nombre,p.negocio].filter(Boolean).join(" · "),notas:p.whatsapp?"Número: "+p.whatsapp:"",participantes:[resp.id],prospecto_id:id,creado_por:S.me.id}));
@@ -1773,7 +1779,7 @@ function mtProgreso(mes, sede){
   const cl=mtClis(mes,sede), M=mtMeta(mes,sede), m=M?M.clientes:0, ll=mtLlams(mes,sede), f=m-cl.length, n=Math.max(m,cl.length);
   const prox=!M&&Object.keys(mtCfg().meses||{}).filter(k=>k>mes).sort()[0], pm=prox&&mtMeta(prox,sede);
   const tit = !m ? `${cl.length} cliente${cl.length===1?"":"s"} nuevo${cl.length===1?"":"s"} en ${mtMesNom(mes)}` : f>0 ? `${sede&&sede===S.me.sede?(f===1?"Te falta":"Te faltan"):(f===1?"Falta":"Faltan")} ${f} cliente${f===1?"":"s"} para la meta de ${mtMesNom(mes)}` : `¡Meta de ${mtMesNom(mes)} cumplida! ${cl.length} cliente${cl.length===1?"":"s"}`;
-  return `<section class="card mt-prog"><div class="mt-ph"><b>${tit}</b><span><strong>${ll}</strong> ${M&&M.llamadas?"de "+M.llamadas+" ":""}llamada${(M&&M.llamadas||ll)===1?"":"s"}</span></div>
+  return `<section class="card mt-prog"><div class="mt-ph"><b>${tit}</b><span><strong>${ll}</strong> ${M&&M.llamadas?"de "+M.llamadas+" ":""}llamada${(M&&M.llamadas||ll)===1?" atendida":"s atendidas"}</span></div>
     ${n&&n<=12?`<div class="mt-circ" style="--n:${n};--p:${n>1?Math.max(0,cl.length-1)/(n-1)*100:0}%">${Array.from({length:n},(_,i)=>cl[i]?`<button type="button" class="ok" title="${esc(cl[i].nombre)}" aria-label="${esc(cl[i].nombre)}" onclick="formProspecto('${cl[i].id}')">${esc(initials(cl[i].nombre))}</button>`:`<i>${i+1}</i>`).join("")}</div>`:n?mtBar(cl.length,m):""}
     ${pm?`<p class="mt-nota">La meta arranca en ${mtMesNom(prox)}: ${pm.clientes} cliente${pm.clientes===1?"":"s"}.</p>`:""}</section>`;
 }
@@ -1800,16 +1806,16 @@ function mtVistaTodas(){
   ${mtProgreso(mes,"")}
   <div class="mt-sedes">${MT_SEDES.map(s=>{ const c=sedeColor(s), M=mtMeta(mes,s), r=mtResp(s), ll=mtLlams(mes,s), L=mtLista(s), h=S.prospectos.filter(p=>mtSede(p)===s&&p.llamada_el===today()).length, mio=s===S.me.sede;
     return `<section class="card mt-sc"><div class="mt-sh" style="background:${c}"><b>${esc(s)}</b><span>${esc(mio?(S.me.nombre||"").split(" ")[0]:r?(r.nombre||"").split(" ")[0]:"")}</span></div>
-     <div class="mt-sr">${mtRing(mtClis(mes,s).length,M?M.clientes:0,c)}<div class="mt-sl"><span>Llamadas</span><b>${ll}${M&&M.llamadas?`<small> de ${M.llamadas}</small>`:""}</b></div></div>
-     ${mes===hoyM?`<div class="mt-hoy"><div><b>Hoy</b><span>${L.total?`${L.hechos.length} de ${L.total} seguimientos`:"Sin seguimientos"}</span></div>${mtBar(L.hechos.length,L.total,c)}<em>${h?h+(h===1?" llamada agendada":" llamadas agendadas"):"Sin llamadas agendadas todavía"}</em></div>`:""}
+     <div class="mt-sr">${mtRing(mtClis(mes,s).length,M?M.clientes:0,c)}<div class="mt-sl"><span>Llamadas atendidas</span><b>${ll}${M&&M.llamadas?`<small> de ${M.llamadas}</small>`:""}</b></div></div>
+     ${mes===hoyM?`<div class="mt-hoy"><div><b>Hoy</b><span>${L.total?`${L.hechos.length} de ${L.total} seguimientos`:"Sin seguimientos"}</span></div>${mtBar(L.hechos.length,L.total,c)}<em>${h?h+(h===1?" llamada atendida":" llamadas atendidas"):"Sin llamadas atendidas todavía"}</em></div>`:""}
      <button class="btn ${mio?"pri":""} block" onclick="S.mSede='${s}';S.mSel=null;render();scrollTo(0,0)">${mio?(L.hechos.length?"Seguir con mi lista":"Empezar mi lista"):"Ver su lista"}</button></section>`; }).join("")}</div>
   ${mtClientes(mes,"")}`;
 }
-function mtEstadoHoy(p){ const t=today(); return p.etapa==="Ganado"?"Cliente nuevo":p.etapa==="Perdido"?"No le interesa":p.llamada_el===t&&p.etapa==="Llamada"?"Agendó llamada":p.etapa==="Llamada"&&p.proximo>t&&p.intentos===0?"Llamada "+fmtDate(p.proximo):"Contactado hoy"; }
+function mtEstadoHoy(p){ const t=today(), e=mtEvento(p); return p.etapa==="Ganado"?"Cliente nuevo":p.etapa==="Perdido"?"No le interesa":e&&e.tipo==="Llamada"&&e.fecha>t?"Llamada "+fmtDate(e.fecha):p.llamada_el===t?"Atendió":"Contactado hoy"; }
 function mtTag(p){
-  const t=today(), ev=mtEvento(p);
+  const t=today(), ev=mtCita(p);
   if(mtDiaDe(p.ultimo_contacto)===t) return `<span class="pill ok">${mtEstadoHoy(p)}</span>`;
-  if(p.etapa==="Llamada"&&p.proximo===t) return `<span class="pill info">Llamada hoy${ev&&ev.fecha===t&&ev.hora?" "+hhmm(ev.hora):""}</span>`;
+  if(ev) return `<span class="pill info">Llamada ${ev.fecha===t?"hoy":fmtDate(ev.fecha)}${ev.hora?" "+hhmm(ev.hora):""}</span>`;
   const n=Math.max(0,Math.round((parseYmd(t)-parseYmd(mtDiaDe(p.ultimo_contacto||p.actualizado)))/86400000));
   return `<span class="pill warn">${esc(ETAPA_CORTA[p.etapa])}${n?` hace ${n} día${n===1?"":"s"}`:""}</span>`;
 }
@@ -1820,18 +1826,20 @@ function mtVistaSede(sede){
   let card;
   if(!p) card=`<section class="card mt-fin">${icon("ok")}<h2>${L.hechos.length?"Lista de hoy terminada":"No hay seguimientos para hoy"}</h2><p>${L.hechos.length?`${L.hechos.length} seguimiento${L.hechos.length===1?"":"s"} hecho${L.hechos.length===1?"":"s"}.`:"Los prospectos vuelven a los 3 días sin respuesta."}</p>${L.quedan?`<button class="btn pri" onclick="S.mExtra=S.mExtra||{};S.mExtra['${sede}']=(S.mExtra['${sede}']||0)+5;render()">Seguir con ${Math.min(5,L.quedan)} más</button>`:`<a class="btn" href="#prospectos">Ver prospectos</a>`}</section>`;
   else {
-    const w=waNumber(p.whatsapp||""), ya=mtYaCli(p), act=activeProsp(p), ll=p.etapa==="Llamada", B=(ic,l,f)=>`<button type="button" class="btn" onclick="${f}">${ic?icon(ic):""}${l}</button>`, E=(ic,l,et)=>B(ic,l,`mtEtapa('${p.id}','${et}')`);
-    const no=E("","No le interesa","Perdido"), si=E("ok","Es cliente","Ganado"), dia=B("clock","Otro día",`mtOtroDia('${p.id}')`), ag=B("phone","Agendó llamada",`mtLlamada('${p.id}')`), hon=E("file","Envié honorarios","Honorarios enviados");
-    const acc={"Contactado":[ag,hon,dia,no],"Honorarios enviados":[ag,si,dia,no],"Llamada":[E("users","Pasó a reunión","Reunión"),si,B("clock","Reprogramar",`mtLlamada('${p.id}')`),B("phone","No atendió",`mtNoAtendio('${p.id}')`),hon,no],"Reunión":[E("clock","Lo está pensando","Pendiente avanzar"),si,dia,no],"Pendiente avanzar":[ag,si,dia,no]}[p.etapa]||[];
+    const w=waNumber(p.whatsapp||""), ya=mtYaCli(p), act=activeProsp(p), ll=["Contactado","Honorarios enviados"].includes(p.etapa)||!!mtCita(p), hecho=L.hechos.includes(p), B=(ic,l,f)=>`<button type="button" class="btn" onclick="${f}">${ic?icon(ic):""}${l}</button>`, E=(ic,l,et)=>B(ic,l,`mtEtapa('${p.id}','${et}')`);
+    const no=E("","No le interesa","Perdido"), si=E("ok","Es cliente","Ganado"), dia=B("clock","Otro día",`mtOtroDia('${p.id}')`), ag=B("cal","Agendar llamada",`mtLlamada('${p.id}')`), hon=E("file","Envié honorarios","Honorarios enviados");
+    const at=B("ok","Atendió",`mtAtendio('${p.id}')`), na=B("phone","No atendió",`mtNoAtendio('${p.id}')`);
+    const acc={"Contactado":[at,na,ag,hon,dia,no],"Honorarios enviados":[at,na,ag,si,dia,no],"Llamada":[hon,E("users","Pasó a reunión","Reunión"),si,ag,dia,no],"Reunión":[E("clock","Lo está pensando","Pendiente avanzar"),si,dia,no],"Pendiente avanzar":[ag,si,dia,no]}[p.etapa]||[];
     card=`<section class="card mt-card"><div class="mt-pos"><b>Prospecto ${i+1} de ${L.total}</b><div class="mt-pts" aria-hidden="true">${lista.length<=20?lista.map((x,k)=>`<i class="${k===i?"on":k<L.hechos.length?"ok":""}"></i>`).join(""):""}</div></div>
      <div class="mt-quien"><div class="avatar">${esc(initials(p.nombre))}</div><div><button type="button" class="mt-nom" onclick="formProspecto('${p.id}')" title="Ver la ficha">${esc(p.nombre)}</button><span>${esc(p.negocio||"Sin negocio cargado")}</span>${w?`<a class="mt-tel" href="tel:+${w}">${esc(p.whatsapp)}</a>`:""}</div>${mtTag(p)}</div>
      ${p.notas?`<p class="mt-notas">${esc(p.notas)}</p>`:""}
-     ${ya&&act?`<div class="mt-aviso">Ya figura en Clientes (${esc(ya.nombre)}, ${esc(ya.estado)}). Si ya cerró, tocá “Es cliente”.</div>`:act&&(p.intentos||0)>=3?`<div class="mt-aviso">Ya le escribieron ${p.intentos} veces. Si no contesta, pasalo a “No le interesa”.</div>`:""}
+     ${ya&&act?`<div class="mt-aviso">Ya figura en Clientes (${esc(ya.nombre)}, ${esc(ya.estado)}). Si ya cerró, tocá “Es cliente”.</div>`:act&&(p.intentos||0)>=3?`<div class="mt-aviso">Ya probaron ${p.intentos} veces. Si no contesta, pasalo a “No le interesa”.</div>`:""}
      ${act?`${S.mEdit===p.id?`<textarea id="mtTxt" class="mt-edit" aria-label="Mensaje" oninput="mtEscribe('${p.id}',this)">${esc(mtTexto(p))}</textarea><button type="button" class="mt-lk" onclick="mtEditar('${p.id}')">Listo</button>`:`<div class="mt-msj"><div>${esc(mtTexto(p))}</div><span><button type="button" class="mt-lk" onclick="mtOtro('${p.id}')">Otro mensaje</button><button type="button" class="mt-lk" onclick="mtEditar('${p.id}')">Editar</button></span></div>`}
      <div class="mt-env">${w?`${ll?`<a class="btn mt-llamar" href="tel:+${w}">${icon("phone")}Llamar</a>`:""}<a class="btn wa" id="mtWa" href="${esc(mtHref(p))}" target="_blank" rel="noopener" onclick="mtEnviado('${p.id}')">${icon("wa")}Enviar por WhatsApp</a>`:`<button type="button" class="btn" onclick="formProspecto('${p.id}')">${icon("edit")}No tiene número: cargarlo</button>`}</div>
-     <div class="mt-acc ${acc.length>4?"seis":""}">${acc.join("")}</div>`:`<div class="mt-aviso">${esc(mtEstadoHoy(p))}. Para cambiarlo, abrí la ficha.</div><button class="btn" onclick="formProspecto('${p.id}')">Abrir ficha</button>`}</section>`;
+     <div class="mt-acc ${acc.length>4?"seis":""}">${acc.join("")}</div>`:`<div class="mt-aviso">${esc(mtEstadoHoy(p))}. Para cambiarlo, abrí la ficha.</div><button class="btn" onclick="formProspecto('${p.id}')">Abrir ficha</button>`}
+     ${hecho&&L.ver.length?`<button type="button" class="btn block mt-sig" onclick="S.mSel=null;S.mEdit=null;render()">Siguiente prospecto</button>`:""}</section>`;
   }
-  const li=(x,k)=>{ const hecho=k<L.hechos.length, lla=hecho?/llamada/i.test(mtEstadoHoy(x)):x.etapa==="Llamada"; return `<button type="button" class="mt-li ${x===p?"on":""} ${hecho?"ok":""}" ${x===p?'aria-current="true"':""} onclick="S.mSel='${x.id}';S.mEdit=null;render();if(S.mobile)document.querySelector('.mt-card')?.scrollIntoView({block:'start',behavior:'smooth'})"><i>${hecho?icon("ok"):lla?icon("phone"):""}</i><b>${esc(x.nombre)}</b><span>${esc(hecho?mtEstadoHoy(x):ETAPA_CORTA[x.etapa])}</span></button>`; };
+  const li=(x,k)=>{ const hecho=k<L.hechos.length, lla=mtALlamar(x); return `<button type="button" class="mt-li ${x===p?"on":""} ${hecho?"ok":""}" ${x===p?'aria-current="true"':""} onclick="S.mSel='${x.id}';S.mEdit=null;render();if(S.mobile)document.querySelector('.mt-card')?.scrollIntoView({block:'start',behavior:'smooth'})"><i>${hecho?icon("ok"):lla?icon("phone"):""}</i><b>${esc(x.nombre)}</b><span>${esc(hecho?mtEstadoHoy(x):lla?"Llamar":ETAPA_CORTA[x.etapa])}</span></button>`; };
   return `${head}${mtProgreso(mes,sede)}
   <div class="mt-dos">${card}<section class="card mt-lista"><h2>Lista de hoy <span class="count">${L.hechos.length} de ${L.total}</span></h2>${lista.length?lista.map(li).join(""):`<p class="s">Sin seguimientos por ahora.</p>`}</section></div>
   ${mtClientes(mes,sede)}`;
@@ -1839,7 +1847,7 @@ function mtVistaSede(sede){
 
 function mtFormMeta(mes){
   const M=mtCfg().meses||{}, k=Object.keys(M).filter(x=>x<=mes).sort().pop(), m=M[k]||{}, nm=mtMesNom(mes);
-  openModal(`<h2>Meta de ${nm} ${mes.slice(0,4)}</h2><form onsubmit="mtSaveMeta(event,'${mes}')"><div class="mt-tab"><span></span><b>Clientes</b><b>Llamadas</b>${MT_SEDES.map((s,i)=>`<span><span class="sede-dot" style="--sc:${sedeColor(s)}"></span>${esc(s)}</span><input type="number" inputmode="numeric" min="0" max="99" id="mmC${i}" aria-label="Clientes ${esc(s)}" value="${Number((m.clientes||{})[s]||0)}"><input type="number" inputmode="numeric" min="0" max="999" id="mmL${i}" aria-label="Llamadas ${esc(s)}" value="${Number((m.llamadas||{})[s]||0)}">`).join("")}<span>Seguimientos por día, cada uno</span><input type="number" inputmode="numeric" min="1" max="50" id="mmD" aria-label="Seguimientos por día" value="${Number(mtCfg().dia)||10}"><span></span></div>
+  openModal(`<h2>Meta de ${nm} ${mes.slice(0,4)}</h2><form onsubmit="mtSaveMeta(event,'${mes}')"><div class="mt-tab"><span></span><b>Clientes</b><b>Llamadas atendidas</b>${MT_SEDES.map((s,i)=>`<span><span class="sede-dot" style="--sc:${sedeColor(s)}"></span>${esc(s)}</span><input type="number" inputmode="numeric" min="0" max="99" id="mmC${i}" aria-label="Clientes ${esc(s)}" value="${Number((m.clientes||{})[s]||0)}"><input type="number" inputmode="numeric" min="0" max="999" id="mmL${i}" aria-label="Llamadas ${esc(s)}" value="${Number((m.llamadas||{})[s]||0)}">`).join("")}<span>Seguimientos por día, cada uno</span><input type="number" inputmode="numeric" min="1" max="50" id="mmD" aria-label="Seguimientos por día" value="${Number(mtCfg().dia)||10}"><span></span></div>
     <p class="s">Los meses siguientes siguen con esta meta hasta que la cambies.</p><div class="form"><div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar meta</button></div></div></form>`);
 }
 const mtSaveCfg = (cambio,msg) => { const x=JSON.parse(JSON.stringify(mtCfg())); cambio(x); return run(sb.from("config").upsert({clave:"metas",valor:x,actualizado:new Date().toISOString()}),msg); };
