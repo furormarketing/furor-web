@@ -2263,3 +2263,8 @@ html.tab .dir-kpis .kpi.big{padding:10px 14px}
 .rs-t{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:8px 0 12px}.rs-t b{font:800 26px/1.1 var(--font-display)}.rs-t span{color:var(--muted);font-size:14px}.rs-m{display:flex;justify-content:space-between;gap:10px;border-left:4px solid var(--s);padding:5px 0 5px 11px;margin:7px 0;font-size:14.5px}.rs-m b{white-space:nowrap}
 @media(max-width:1000px){.rs-g{grid-template-columns:minmax(0,1fr)}}@media(max-width:400px){.rs-b{grid-template-columns:118px minmax(0,1fr) 24px;gap:8px}.rs-b.pc{gap:8px}}
 #main .rs-g .card h2{justify-content:flex-start;gap:10px}body:has(.rs-g) #fab{display:none!important}
+/* avisos de "sin datos" dentro de tablas en celular */
+@media(max-width:900px){#main table tr:has(>td[colspan] .empty){display:block!important;height:auto!important;padding:0!important}#main table tr>td[colspan]:has(.empty){display:block!important;position:static!important;width:100%!important;height:auto!important;padding:16px!important;text-align:left}#main table td[colspan] .empty{justify-content:flex-start}}
+.sede-cards.zocalo .sc-h{flex-wrap:nowrap}.sede-cards.zocalo .sc-h>*{flex:none}.sede-cards.zocalo .sc-h>b{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.card>h2:has(>.btn){justify-content:flex-start;gap:10px}.card>h2>.btn{margin-left:auto}
+@media(max-width:699px){#main .btn[style*="margin-left:auto"]:not(.ic){margin-left:0!important;flex:1 1 100%;justify-content:center}}

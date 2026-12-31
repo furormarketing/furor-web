@@ -579,7 +579,7 @@ function vInicio(){
       <section class="card">${cardH(`${myEv.length?"Mi agenda":"Agenda del equipo"}`, `<a href="#agenda">Ver agenda →</a>`)}
         <div class="list">${evs.length?evs.map(evRow).join(""):emptyMsg("Nada agendado por ahora.","cal")}</div></section>
       <section class="card">${cardH(`Publicar hoy <span class="count">${pend.length}</span>`, `<a href="#contenido">Calendario →</a>`)}
-        <div class="list">${pend.length?pend.slice(0,10).map(({c,f})=>`<div class="row"><div class="main"><div class="t">${esc(c.nombre)}</div><div class="s">${esc(f)}${c.instagram?" · "+esc(c.instagram):""}</div></div><button class="btn sm pri" onclick="togglePub('${c.id}','${t}','${f}')">${icon("ok")}Publicado</button></div>`).join(""):emptyMsg(pautaClients().length?"Todo publicado por hoy.":"Cargá la pauta de cada cliente para ver acá lo que toca subir.","grid")}</div></section>
+        <div class="list">${pend.length?pend.slice(0,10).map(({c,f})=>`<div class="row"><div class="main"><div class="t">${esc(c.nombre)}</div><div class="s">${esc(f)}${c.instagram?" · "+esc(c.instagram):""}</div></div><button class="btn sm pri" onclick="togglePub('${c.id}','${t}','${f}')">${icon("ok")}Publicado</button></div>`).join(""):emptyMsg(ferHoy.some(f=>!f.sede)?"Hoy es feriado: no hay nada para publicar.":pautaClients().length?"Todo publicado por hoy.":"Cargá la pauta de cada cliente para ver acá lo que toca subir.","grid")}</div></section>
 
     </div>
     <div class="grid">
@@ -1616,7 +1616,7 @@ function vDireccion(){
   if(window.DIR) return DIR.vista();
   if(!_dirCargando){
     _dirCargando=true;
-    const sc=document.createElement("script"); sc.src="direccion.js?v=67"; sc.onload=()=>render();
+    const sc=document.createElement("script"); sc.src="direccion.js?v=68"; sc.onload=()=>render();
     sc.onerror=()=>{ _dirCargando=false; toast("No se pudo abrir Dirección. Revisá la conexión."); };
     document.body.appendChild(sc);
   }
@@ -1872,7 +1872,7 @@ async function mtSaveMsj(e,et){ e.preventDefault(); const l=[0,1,2].map(i=>$("#m
 function mtInicio(){
   const mes=today().slice(0,7), sede=MT_SEDES.includes(S.me.sede)?S.me.sede:"", g=isAdmin()?"":sede, M=mtMeta(mes,g), n=mtClis(mes,g).length, L=sede?mtLista(sede):null;
   return `<section class="card">${cardH("Metas",`<a href="#metas">Ver metas →</a>`)}<div class="mt-ini"><div><b>${n}${M&&M.clientes?` de ${M.clientes}`:""}</b><span>cliente${(M&&M.clientes||n)===1?"":"s"} en ${mtMesNom(mes)}</span></div>${M&&M.clientes?mtBar(n,M.clientes):""}
-    ${L?(L.ver.length?`<a class="btn pri block" href="#metas-hoy">Seguimientos de hoy: ${L.hechos.length} de ${L.total}</a>`:`<p class="s">${L.hechos.length?"Seguimientos de hoy terminados.":"Sin seguimientos para hoy."}</p>`):""}</div></section>`;
+    ${L?(feriadosDe(today(),sede).length&&!L.hechos.length?`<p class="s">Hoy es feriado. Los seguimientos vuelven el próximo día hábil.</p>`:L.ver.length?`<a class="btn pri block" href="#metas-hoy">Seguimientos de hoy: ${L.hechos.length} de ${L.total}</a>`:`<p class="s">${L.hechos.length?"Seguimientos de hoy terminados.":"Sin seguimientos para hoy."}</p>`):""}</div></section>`;
 }
 
 /* ---------- Equipo ---------- */

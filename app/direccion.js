@@ -458,7 +458,7 @@ function vEquipo(){
     ${list.map(e=>`<tr class="${e.concepto==="Retiro"?"dim":""}"><td class="rt-cli"><b>${esc(e.persona)}</b>${e.notas&&e.notas!=="Importado de CAJA"?`<div class="s">${esc(e.notas)}</div>`:""}</td><td data-l="Concepto">${esc(e.concepto)}</td><td class="num" data-l="Monto"><b>${money(e.monto)}</b></td><td data-l="Estado"><span class="pill ${e.pagado?"ok":"warn"}">${e.pagado?"Pagado":"A pagar"}</span></td><td><button class="btn sm ghost" onclick="DIR.formPago('${e.id}')">Editar</button></td></tr>`).join("")||`<tr><td colspan="5">${emptyMsg("Sin pagos cargados este mes.","users")}</td></tr>`}
     ${list.length?`<tr class="tot"><td colspan="2"><b>Total equipo (sin retiro)</b></td><td class="num"><b>${money(tot)}</b></td><td colspan="2"></td></tr>`:""}
   </tbody></table></div>
-  <section class="card">${cardH("Acumulado "+y)}<div class="hbars">${anual.map(a=>`<div class="hb"><span>${esc(a.p)}</span><div><i style="width:${a.tot/Math.max(1,anual[0]?.tot||1)*100}%"></i></div><b>${moneyK(a.tot)}</b></div>`).join("")}</div></section></div>`;
+  <section class="card">${cardH("Acumulado "+y)}<div class="hbars">${anual.length?"":emptyMsg("Todavía no hay pagos en "+y+".","users")}${anual.map(a=>`<div class="hb"><span>${esc(a.p)}</span><div><i style="width:${a.tot/Math.max(1,anual[0]?.tot||1)*100}%"></i></div><b>${moneyK(a.tot)}</b></div>`).join("")}</div></section></div>`;
 }
 
 /* ---------- Visitas (producciones con clientes) ---------- */
@@ -527,14 +527,12 @@ function hecha(id,n){ const v=D.fin_visitas.find(x=>x.id===id); if(!v) return; c
 /* Comercial: prospectos, honorarios, llamadas y clientes nuevos salen solos de Prospectos
    desde el primer mes en que cada sede cargó prospectos en la app. Antes de eso, lo cargado a mano. */
 const SEDES3=["Tucumán","Salta","Santiago del Estero"];
-const ETAPA_ORD=["Contactado","Honorarios enviados","Llamada","Reunión","Pendiente avanzar","Ganado"];
 const mesLocal = ts => ts ? ymd(new Date(ts)).slice(0,7) : "";
 function autoDesde(sede){ const ms=S.prospectos.filter(p=>p.sede===sede).map(p=>mesLocal(p.creado)).filter(Boolean).sort(); return ms[0]||null; }
 function autoCamp(sede,mes){
   const d=autoDesde(sede); if(!d||mes<d||mes>today().slice(0,7)) return null;
   const pr=S.prospectos.filter(p=>p.sede===sede&&mesLocal(p.creado)===mes);
-  const lleg=e=>pr.filter(p=>ETAPA_ORD.indexOf(p.etapa)>=ETAPA_ORD.indexOf(e)).length;
-  return {prospectos:pr.length, pdf:lleg("Honorarios enviados"), llamadas:lleg("Llamada"), clientes_nuevos:lleg("Ganado"), pendientes:pr.filter(p=>p.etapa==="Pendiente avanzar").length, no_interesados:pr.filter(p=>p.etapa==="Perdido").length};
+  return {prospectos:pr.length, pdf:pr.filter(rsHonor).length, llamadas:pr.filter(rsAtendio).length, clientes_nuevos:pr.filter(p=>p.etapa==="Ganado").length, pendientes:pr.filter(p=>p.etapa==="Pendiente avanzar").length, no_interesados:pr.filter(p=>p.etapa==="Perdido").length};
 }
 function efectiva(sede,mes){
   const rec=D.fin_campanas.find(c=>c.sede===sede&&ym(c.mes)===mes)||null, a=autoCamp(sede,mes);
