@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('file://'+__dirname+'/historia.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:'hbg.png'});
+await p.setViewportSize({width:960,height:600});await p.setContent('<body style="margin:0;background:#000"><div style="width:960px;height:600px;border-radius:36px;background:#fff">');await p.screenshot({path:'hmask.png'});await b.close()})()
