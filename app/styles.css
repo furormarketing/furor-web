@@ -2303,10 +2303,10 @@ html.tab .dir-kpis .kpi.big{padding:10px 14px}
 .as-sel .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* ---------- Menú "Más" (celular): botones parejos y centrados ---------- */
-.more-sheet .sheet{grid-auto-rows:minmax(88px,auto);gap:9px}
-.more-sheet .sheet a,.more-sheet .sheet button{justify-content:center;gap:8px;padding:10px 6px;text-align:center;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.more-sheet .sheet{gap:9px}
+.more-sheet .sheet a,.more-sheet .sheet button{justify-content:center;gap:8px;min-height:88px;padding:10px 6px;text-align:center;line-height:1.2;-webkit-tap-highlight-color:transparent}
 .more-sheet .sheet a>span:not(.badge),.more-sheet .sheet button>span{text-wrap:balance}
 .more-sheet .sheet .ico{color:var(--accent)}
 .more-sheet .sheet a:active,.more-sheet .sheet a.on{background:var(--brand-soft);border-color:var(--accent)}
 .more-sheet .sheet .salir{background:none;color:var(--muted)}.more-sheet .sheet .salir .ico{color:var(--muted)}
-.more-sheet .sheet .salir:nth-child(3n+1){grid-column:1/-1;flex-direction:row;min-height:0;align-self:start;height:48px;margin-bottom:-40px}
+.more-sheet .sheet .salir:nth-child(3n+1){grid-column:1/-1;flex-direction:row;min-height:0;align-self:start;height:48px}
