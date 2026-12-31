@@ -160,3 +160,6 @@ Copiar `app/` a una carpeta aparte y, en esa copia de `index.html`, reemplazar e
 - Se carga antes que `app.js`. Dibuja los PDF con pdf.js 3.11.174 (jsdelivr, `isEvalSupported:false`). Las miniaturas quedan en `material.portada` y las genera dirección al entrar.
 - Envío: en celular/tablet comparte el archivo (`COPIA.entregar`); en compu manda un link `/p/?k=código`. El código vive en `material_links` (60 días) y lo resuelve la función pública `material`, que devuelve una URL firmada de 1 hora.
 - Tablas nuevas: en este proyecto NO reciben permisos solas; hay que hacer `grant` a `authenticated` (y a `service_role` si las usa una función).
+
+## Resumen de Prospectos (solo admin)
+- `vResumenProsp()` en app.js, pestaña visible solo con `isAdmin()`. Usa `llamada_el`, `honorarios_el` y `ganado_el` (los guarda el trigger). El valor promedio por cliente está en `fin_config` (`valor_cliente`).

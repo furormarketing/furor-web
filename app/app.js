@@ -325,7 +325,7 @@ function route(){
   else if(h==="metas"||h==="metas-hoy"||h==="novedades"){ S.view="metas"; S.cliId=null; S.tareaId=null; S.mSel=null; S.mSede=h==="metas-hoy"&&S.me&&SEDES.slice(0,3).includes(S.me.sede)?S.me.sede:null; }
   else if(h==="publicados"){ S.view="contenido"; S.ctTab="pub"; S.cliId=null; S.tareaId=null; }
   else if(h.startsWith("tarea-")){ S.view="tareas"; S.tareaId=h.slice(6); S.cliId=null; }
-  else { S.view = NAV.some(n=>n[0]===h) ? h : "inicio"; S.cliId=null; S.tareaId=null; if(h==="contenido") S.ctTab="cal"; }
+  else { if(h==="prospectos") S.pTab=""; S.view = NAV.some(n=>n[0]===h) ? h : "inicio"; S.cliId=null; S.tareaId=null; if(h==="contenido") S.ctTab="cal"; }
   if(S.view==="direccion" && S.me && !isAdmin()){ S.view="inicio"; }
   render(); window.scrollTo(0,0);
 }
@@ -1737,7 +1737,7 @@ const mtHabil = n => { let d=addDays(today(),n); while([0,6].includes(parseYmd(d
 
 async function mtGuardar(id, data, msg, seguir){
   const p=S.prospectos.find(x=>x.id===id); if(!p||S._mtBusy) return; S._mtBusy=true;
-  const prev={etapa:p.etapa,proximo:p.proximo||today(),contactos:p.contactos||0,intentos:p.intentos||0,ultimo_contacto:p.ultimo_contacto,actualizado:p.actualizado,llamada_el:p.llamada_el||null,ganado_el:p.ganado_el||null};
+  const prev={etapa:p.etapa,proximo:p.proximo||today(),contactos:p.contactos||0,intentos:p.intentos||0,ultimo_contacto:p.ultimo_contacto,actualizado:p.actualizado,llamada_el:p.llamada_el||null,honorarios_el:p.honorarios_el||null,ganado_el:p.ganado_el||null};
   const ev=mtCita(p);
   const ok=await run(sb.from("prospectos").update(Object.assign({actualizado:new Date().toISOString()},data)).eq("id",id)); S._mtBusy=false; if(!ok) return;
   if(ev) await run(sb.from("eventos").update({hecho:true}).eq("id",ev.id));
@@ -1930,7 +1930,49 @@ function prospRow(p){
     <div class="s">${esc([p.etapa, p.sede, p.setter?memName(p.setter):""].filter(Boolean).join(" · "))}</div></div>
     <button class="btn sm wa" onclick="usarPlantilla(null,'${p.id}')">${icon("wa")}Escribir</button></div>`;
 }
+/* ---------- Resumen de prospectos (solo dirección) ----------
+   Sigue a los prospectos cargados en el mes. Atendió y Honorarios salen de las fechas que guarda la base;
+   si todavía no hay fecha, se deduce de la etapa. El valor por cliente vive en fin_config (solo admin). */
+const RS={val:null,pide:false};
+const MOTIVOS_P=["Le pareció caro","No contesta más","Eligió a otra agencia","No era para él","Desconfianza","Más adelante"];
+const rsMotivo = m => { const n=norm(m); return !n.trim()?"":/no (responde|contesta)/.test(n)?"No contesta más":/agencia/.test(n)?"Eligió a otra agencia":/caro|precio/.test(n)?"Le pareció caro":m.trim()[0].toUpperCase()+m.trim().slice(1); };
+const rsAtendio = p => !!p.llamada_el||["Llamada","Reunión","Pendiente avanzar","Ganado"].includes(p.etapa);
+const rsHonor = p => !!p.honorarios_el||["Honorarios enviados","Pendiente avanzar","Ganado"].includes(p.etapa);
+const pTabs = () => isAdmin()?`<div class="tabs rs-tabs"><button class="${S.pTab!=="res"?"on":""}" onclick="S.pTab='';render()">Lista</button><button class="${S.pTab==="res"?"on":""}" onclick="S.pTab='res';render()">${icon("lock")}Resumen</button></div>`:"";
+async function rsCarga(){
+  if(RS.pide||!isAdmin()) return; RS.pide=true;
+  const {data,error}=await sb.from("fin_config").select("valor").eq("clave","valor_cliente").limit(1);
+  if(error){ RS.pide=false; return; } RS.val=data&&data[0]?Number(data[0].valor)||0:0; if(S.view==="prospectos"&&S.pTab==="res") render();
+}
+function rsFormVal(){
+  openModal(`<h2>Valor promedio por cliente</h2><form class="form" onsubmit="rsGuardaVal(event)"><label class="f full" for="rsV">Cuánto te paga un cliente por mes, en pesos<input type="text" inputmode="numeric" id="rsV" required value="${RS.val?RS.val.toLocaleString("es-AR"):""}" placeholder="Ej: 300.000"></label><div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);
+}
+async function rsGuardaVal(e){
+  e.preventDefault(); const n=parseInt(v("rsV").replace(/\D/g,""),10)||0; if(!n){ toast("Escribí un monto"); return; }
+  const {error}=await sb.from("fin_config").upsert({clave:"valor_cliente",valor:String(n)},{onConflict:"clave"});
+  if(error){ toast("No se pudo guardar: "+error.message); return; } RS.val=n; closeModal(); render(); toast("Valor guardado");
+}
+function vResumenProsp(){
+  if(RS.val==null) rsCarga();
+  const mesDe=p=>mtDiaDe(p.creado||p.actualizado).slice(0,7), hoy=today().slice(0,7), meses=[...new Set([hoy,...S.prospectos.map(mesDe)].filter(Boolean))].sort().reverse();
+  if(S.f.rsMes==null) S.f.rsMes=meses.find(m=>S.prospectos.some(p=>mesDe(p)===m))||hoy;
+  const m=S.f.rsMes, L=S.prospectos.filter(p=>!m||mesDe(p)===m), nm=x=>{ const t=mtMesNom(x); return t[0].toUpperCase()+t.slice(1)+" "+x.slice(0,4); };
+  const G=MT_SEDES.map(s=>{ const l=L.filter(p=>mtSede(p)===s); return {s,v:[["Cargados",l.length],["Atendieron",l.filter(rsAtendio).length],["Honorarios",l.filter(rsHonor).length],["Clientes",l.filter(p=>p.etapa==="Ganado").length]]}; }), mx=Math.max(1,...G.map(g=>g.v[0][1]));
+  const fila=(t,n,max,cls,pc)=>`<div class="rs-b ${cls||""}"><span>${esc(t)}</span><div><i style="width:${n?Math.max(n/max*100,2):0}%"></i></div><em>${n}</em>${pc!=null?`<small>${pc}</small>`:""}</div>`;
+  const gan=L.filter(p=>p.etapa==="Ganado").length, perd=L.filter(p=>p.etapa==="Perdido"), mot={}; perd.forEach(p=>{ const k=rsMotivo(p.motivo_perdida||""); if(k) mot[k]=(mot[k]||0)+1; });
+  const mo=Object.entries(mot).sort((a,b)=>b[1]-a[1]), sin=perd.length-mo.reduce((a,x)=>a+x[1],0);
+  const J=["Honorarios enviados","Llamada","Reunión","Pendiente avanzar"].map(e=>[e,S.prospectos.filter(p=>p.etapa===e).length]), jt=J.reduce((a,x)=>a+x[1],0);
+  return `<div class="head"><div><div class="eyebrow">Ventas</div><h1>Prospectos</h1></div><div class="acts"><select id="rsMes" aria-label="Mes" onchange="S.f.rsMes=this.value;render()">${meses.map(x=>`<option value="${x}" ${x===m?"selected":""}>${nm(x)}</option>`).join("")}<option value="" ${m?"":"selected"}>Todos los meses</option></select></div></div>
+  ${pTabs()}
+  <div class="rs-g"><section class="card"><h2>Resultado por sede</h2><p class="s">${L.length} prospecto${L.length===1?"":"s"} cargado${L.length===1?"":"s"}${m?" en "+mtMesNom(m):""} · ${gan} ya ${gan===1?"es cliente":"son clientes"}${L.length?` (${Math.round(gan/L.length*100)}%)`:""}</p>
+    ${G.map(g=>`<div class="rs-s" style="--s:${sedeColor(g.s)}"><b>${esc(g.s)}</b>${g.v.map(([t,n],i)=>fila(t,n,mx,"pc",i&&g.v[0][1]?Math.round(n/g.v[0][1]*100)+"%":"")).join("")}</div>`).join("")}</section>
+  <div class="rs-c"><section class="card"><h2>Monto en juego</h2>${RS.val==null?`<p class="s">Cargando…</p>`:!RS.val?`<p class="s">Cargá cuánto te paga en promedio un cliente por mes y calculo cuánto hay en cada etapa.</p><button class="btn pri" onclick="rsFormVal()">Cargar valor promedio</button>`
+      :`<div class="rs-t"><b>${pesos(jt*RS.val)}</b><span>por mes si cerraran los ${jt}</span></div>${J.map(([e,n])=>`<div class="rs-m" style="--s:${ETAPA_C[e]}"><span>${esc(ETAPA_CORTA[e])} · ${n}</span><b>${pesos(n*RS.val)}</b></div>`).join("")}<p class="s">Los abiertos de hoy de todos los meses, sin contar “Contactado”, a ${pesos(RS.val)} cada uno. <button type="button" class="mt-lk" onclick="rsFormVal()">Cambiar</button></p>`}</section>
+  <section class="card"><h2>Por qué se pierden</h2>${perd.length?`${mo.map(([t,n])=>fila(t,n,mo[0][1],"mo")).join("")}${sin?`<p class="s">${sin} de ${perd.length} no tiene${sin===1?"":"n"} motivo cargado. Se elige en la ficha del prospecto.</p>`:""}`:`<p class="s">No hay prospectos perdidos${m?" entre los cargados en "+mtMesNom(m):""}.</p>`}</section></div></div>`;
+}
+
 function vProspectos(){
+  if(S.pTab==="res"&&isAdmin()) return vResumenProsp();
   const t=today(), q=S.f.pQ.toLowerCase();
   let list=S.prospectos.slice();
   // cada setter entra directo a su provincia (una sola vez; después puede cambiarla)
@@ -1951,7 +1993,7 @@ function vProspectos(){
   const mesSel = `<select id="pMes" aria-label="Mes" onchange="S.f.pMes=this.value;render()"><option value="">Todos los meses</option>${meses.map(m=>`<option value="${m}" ${S.f.pMes===m?"selected":""}>${mesNom(m)}</option>`).join("")}</select>`;
   const body = rows.length ? grupos : `<div class="card">${emptyMsg(q||S.f.pSede||S.f.pMes?"No hay prospectos con ese filtro.":"Todavía no hay prospectos. Cargá el primero con “Nuevo prospecto”.","target")}</div>`;
   if(S.mobile){
-    return `<div class="m-head"><div><div class="eyebrow">Ventas</div><h1>Prospectos</h1></div><a class="btn sm" href="#plantillas">${icon("message")}Plantillas</a></div>
+    return `<div class="m-head"><div><div class="eyebrow">Ventas</div><h1>Prospectos</h1></div><a class="btn sm" href="#plantillas">${icon("message")}Plantillas</a></div>${pTabs()}
     <div class="p-fil"><div class="m-filters">
       <select id="pSedeM" aria-label="Sede" onchange="S.f.pSede=this.value;render()"><option value="">Todas las sedes</option>${SEDES.slice(0,3).map(x=>`<option ${S.f.pSede===x?"selected":""}>${x}</option>`).join("")}</select></div>
     <div class="p-mes">${mesSel}</div>
@@ -1959,7 +2001,7 @@ function vProspectos(){
     ${body}`;
   }
   return `${pageHead("Ventas","Prospectos","Los datos que ingresan de cada sede y en qué etapa está cada uno. Tocá la etapa para moverlo.",`<a class="btn" href="#plantillas">${icon("message")}Plantillas</a><button class="btn pri" onclick="formProspecto()">${icon("plus")}Nuevo prospecto</button>`)}
-  <div class="toolbar">
+  ${pTabs()}<div class="toolbar">
     
     <div class="seg">${["",...SEDES.slice(0,3)].map(s=>`<button class="${S.f.pSede===s?"on":""}" onclick="S.f.pSede='${s}';render()">${s||"Todas las sedes"}</button>`).join("")}</div>
     ${mesSel}
@@ -2010,9 +2052,10 @@ function formProspecto(id, ini){
     <label class="f" for="pRub">Rubro<input type="text" id="pRub" value="${esc(p.rubro)}"></label>
     <label class="f" for="pOri">Origen<select id="pOri"><option value="">—</option>${opts(ORIGENES,p.origen)}</select></label>
     <div class="sep">Seguimiento</div>
-    <label class="f" for="pEt">Etapa<select id="pEt">${ETAPAS.map(e=>`<option value="${e}" ${p.etapa===e?"selected":""}>${esc(etapaL(e))}</option>`).join("")}</select></label>
+    <label class="f" for="pEt">Etapa<select id="pEt" onchange="document.getElementById('pMotL').hidden=this.value!=='Perdido'">${ETAPAS.map(e=>`<option value="${e}" ${p.etapa===e?"selected":""}>${esc(etapaL(e))}</option>`).join("")}</select></label>
     <label class="f" for="pSede">Sede<select id="pSede"><option value="">—</option>${opts(SEDES,p.sede)}</select></label>
     <label class="f" for="pPlan">Plan de interés<select id="pPlan"><option value="">—</option>${opts(PLANES,p.plan)}</select></label>
+    <label class="f" for="pMot" id="pMotL" ${p.etapa==="Perdido"?"":"hidden"}>¿Por qué no avanzó?<select id="pMot"><option value="">—</option>${opts([...new Set([...MOTIVOS_P,...(p.motivo_perdida?[rsMotivo(p.motivo_perdida)]:[])])],rsMotivo(p.motivo_perdida||""))}</select></label>
     <label class="f full" for="pNot">Notas<textarea id="pNot" placeholder="Qué necesita, objeciones, presupuesto…">${esc(p.notas)}</textarea></label>
     <div class="f full fdup" id="pDup" hidden></div>
     ${id&&p.ultimo_contacto?`<p class="full s" style="margin:0">Último contacto: ${esc(new Date(p.ultimo_contacto).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))} · ${p.contactos} en total</p>`:""}
@@ -2021,7 +2064,7 @@ function formProspecto(id, ini){
 async function saveProspecto(e,id){
   e.preventDefault();
   const etapa=v("pEt");
-  const data={nombre:v("pNom"),negocio:v("pNeg"),rubro:v("pRub"),whatsapp:v("pWa"),origen:v("pOri"),etapa,sede:v("pSede"),plan:v("pPlan"),notas:v("pNot"),actualizado:new Date().toISOString()};
+  const data={nombre:v("pNom"),negocio:v("pNeg"),rubro:v("pRub"),whatsapp:v("pWa"),origen:v("pOri"),etapa,sede:v("pSede"),plan:v("pPlan"),notas:v("pNot"),motivo_perdida:etapa==="Perdido"?v("pMot"):"",actualizado:new Date().toISOString()};
   if(!id) data.setter=S.me.id; // quien lo carga queda como responsable (para el filtro "Míos")
   // aviso de repetido: mismo número de WhatsApp ya cargado (se puede cargar igual tocando de nuevo)
   const dig=String(data.whatsapp||"").replace(/\D/g,"").slice(-10);
