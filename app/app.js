@@ -341,7 +341,10 @@ const evFrom = from => S.eventos.filter(e=>e.fecha>=from).sort((a,b)=>(a.fecha+(
 const pubDone = (cid,fecha,f) => S.publicaciones.some(p=>p.cliente_id===cid&&p.fecha===fecha&&p.formato===f);
 const proxLunes = () => { const d=parseYmd(today()), w=d.getDay(); return addDays(today(), w===1?0:((8-w)%7||7)); };
 /* Pauta semanal + ajustes puntuales (pauta.aj): piezas movidas/quitadas de un día y piezas extra agregadas. */
+/* En feriado no hay contenido: ni piezas, ni botones, ni atrasos (si el feriado es de una sede, solo para sus clientes) */
+const ctFer = (c,fecha) => S.eventos.some(e=>esFer(e)&&e.fecha===fecha&&(!e.sede||e.sede===c.sede));
 function expected(c, fecha){
+  if(ctFer(c,fecha)) return [];
   const p=c.pauta||{}, aj=p.aj||{};
   let base=(c.pauta_desde && fecha<c.pauta_desde) ? [] : (Array.isArray(p[dayKey(fecha)]) ? p[dayKey(fecha)] : []);
   base=base.filter(f=>!(aj.quita||[]).includes(fecha+"|"+f));
@@ -765,6 +768,7 @@ function vCalendarioCont(){
   const late=lateThisWeek();
   const rows=list.map(c=>`<tr><td class="cli"><a href="#cliente-${c.id}" onclick="S.cliTab='pauta'" title="Abrir la ficha de ${esc(c.nombre)}">${esc(c.nombre)}</a></td>
     ${days.map(d=>{
+      if(ctFer(c,d)) return `<td class="ctfer ${d===t?"today":""}" title="Feriado"></td>`;
       const exp=expected(c,d).map(f=>pzChip(c,d,f,t)).join("");
       const ents=S.entregas.filter(e=>e.cliente_id===c.id&&e.fecha_pub===d).map(e=>`<button class="chip ent" onclick="formEntrega('${e.id}')" title="${esc(e.estado)}">${esc(e.titulo)}</button>`).join("");
       return `<td class="${d===t?"today":""}" ondragover="pzOver(event,'${c.id}','${d}')" ondragleave="this.classList.remove('drop')" ondrop="pzDrop(event,'${c.id}','${d}')">${exp}${ents}<button class="pz-add" onclick="pzAgregar('${c.id}','${d}')" title="Agregar publicación este día" aria-label="Agregar publicación">+</button></td>`;
@@ -774,7 +778,7 @@ function vCalendarioCont(){
     <div class="acts"><button class="btn" onclick="S.weekOff--;render()" aria-label="Semana anterior">‹</button><h2 style="min-width:170px;text-align:center">${fmtDate(days[0])} – ${fmtDate(days[4])}</h2><button class="btn" onclick="S.weekOff++;render()" aria-label="Semana siguiente">›</button><button class="btn" onclick="S.weekOff=0;render()">Esta semana</button></div></div>
   ${ctTabs()}<div class="toolbar">
     ${late?`<span class="pill bad">${late} publicaciones atrasadas esta semana</span>`:`<span class="pill ok">Semana al día</span>`}
-    <span class="s">Verde: publicado · Rojo: atrasado · Línea punteada: pieza programada</span></div>
+    <span class="s">Verde: publicado · Rojo: atrasado · Línea punteada: pieza programada${days.some(d=>feriadosDe(d).length)?" · Gris: feriado":""}</span></div>
   ${list.length&&innerWidth<700?ctMobile(list,days,t):list.length?`<div class="week"><table><thead><tr><th>Cuenta</th>${days.map((d,i)=>{ const f=feriadosDe(d); return `<th class="${d===t?"today":""} ${f.length?"ferth":""}">${DIAS[i]} ${parseYmd(d).getDate()}${d===t?`<i class="hoy-tag">Hoy</i>`:""}${f.length?`<span class="pill bad" title="${esc(f.map(x=>x.titulo+(x.sede?" ("+x.sede+")":"")).join(" · "))}">Feriado</span>`:""}</th>`; }).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`
     :`<div class="card"><div class="empty">Ninguna cuenta tiene pauta cargada. Entrá a un cliente → pestaña <b>Pauta</b> y marcá qué se publica cada día.</div></div>`}`;
 }
@@ -784,12 +788,12 @@ function ctMobile(list,days,t){
   const strip=`<div class="cdays">${days.map((x,i)=>{ const exp=list.reduce((a,c)=>a+expected(c,x).length,0), done=list.reduce((a,c)=>a+expected(c,x).filter(f=>pubDone(c.id,x,f)).length,0), late=x<t&&done<exp, fer=feriadosDe(x).length;
     return `<button class="${x===d?"on":""} ${x===t?"hoy":""} ${late?"late":""} ${fer?"fer":""}" onclick="S.ctDay='${x}';render()"><span>${DIAS[i]}</span><b>${parseYmd(x).getDate()}</b><i>${exp?done+"/"+exp:"–"}</i></button>`; }).join("")}</div>`;
   const fer=feriadosDe(d);
-  const cards=list.map(c=>{ const exp=expected(c,d); const ents=S.entregas.filter(e=>e.cliente_id===c.id&&e.fecha_pub===d);
+  const cards=list.map(c=>{ if(ctFer(c,d)) return ""; const exp=expected(c,d); const ents=S.entregas.filter(e=>e.cliente_id===c.id&&e.fecha_pub===d);
     if(!exp.length && !ents.length) return "";
     return `<div class="cday-card"><a href="#cliente-${c.id}" onclick="S.cliTab='pauta'"><b>${esc(c.nombre)}</b></a>
       <div class="cday-chips">${exp.map(f=>pzChip(c,d,f,t,true)).join("")}${ents.map(e=>`<button class="chip ent" onclick="formEntrega('${e.id}')">${esc(e.titulo)}</button>`).join("")}<button class="pz-add" onclick="pzAgregar('${c.id}','${d}')" aria-label="Agregar publicación">+</button></div></div>`; }).join("");
-  return `${strip}${fer.length?`<div class="note" style="margin-bottom:10px">${icon("cal")}<span><b>Feriado</b>${fer.some(f=>f.titulo&&f.titulo!=="Feriado")?": "+esc(fer.map(f=>f.titulo).join(" · ")):""}</span></div>`:""}
-    ${cards||`<div class="card"><div class="empty">No hay publicaciones para este día.</div></div>`}`;
+  return `${strip}${fer.length?`<div class="note" style="margin-bottom:10px">${icon("cal")}<span><b>Feriado</b>${fer.some(f=>f.titulo&&f.titulo!=="Feriado")?": "+esc(fer.map(f=>f.titulo).join(" · ")):""}${cards?"":" · No hay nada para publicar."}</span></div>`:""}
+    ${cards||(fer.length?"":`<div class="card"><div class="empty">No hay publicaciones para este día.</div></div>`)}`;
 }
 async function togglePub(cid,fecha,formato){
   const ex=S.publicaciones.find(p=>p.cliente_id===cid&&p.fecha===fecha&&p.formato===formato);
@@ -813,7 +817,7 @@ function pzMover(cid,d,f){
     <button type="button" class="btn danger pz-quitar" onclick="pzAplicar('${cid}','${d}','${f}',null)">${ex?"Borrar esta publicación":"No se hace esta vez"}</button>
     <p class="s" style="margin:6px 0 14px">${ex?"Era una publicación extra: se borra de ese día.":"Se quita solo de ese día. La pauta semanal del cliente no cambia."}</p>
     <h3 style="margin:0 0 8px;font-size:13px">O pasala a otro día</h3>
-    <div class="pz-dias">${pzDias(d).map(x=>pzBtnDia(x,`pzAplicar('${cid}','${d}','${f}','${x}')`)).join("")}</div>
+    <div class="pz-dias">${pzDias(d).filter(x=>!ctFer(c,x)).map(x=>pzBtnDia(x,`pzAplicar('${cid}','${d}','${f}','${x}')`)).join("")}</div>
     <label class="f full" style="margin-top:10px" for="pzOtra">Otra fecha<input type="date" id="pzOtra" onchange="if(this.value) pzAplicar('${cid}','${d}','${f}',this.value)"></label>
     <div class="actions pz-act"><div></div><button type="button" class="btn" onclick="closeModal()">Cancelar</button></div>`);
 }
@@ -836,6 +840,7 @@ function pzAgregar(cid,d){
 /* desde: día original (null si es extra nueva) · hacia: día nuevo (null = se quita) */
 async function pzAplicar(cid,desde,f,hacia){
   const c=cli(cid); if(!c) return;
+  if(hacia&&ctFer(c,hacia)){ toast("Ese día es feriado. Elegí otro."); return; }
   const prev=c.pauta, p=JSON.parse(JSON.stringify(c.pauta||{})), aj=p.aj=p.aj||{};
   aj.quita=aj.quita||[]; aj.extra=aj.extra||{};
   if(desde){
