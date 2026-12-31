@@ -1,4 +1,4 @@
-# Reel: ¿con qué agencia trabajar en 2027? (versión 3)
+# Reel: ¿con qué agencia trabajar en 2027? (versión 4)
 
 1920x1200, 30 fps, 67,2 s. Voz: Franco (ElevenLabs). Música propia, 124 BPM; los cortes principales caen en el pulso.
 
@@ -10,7 +10,7 @@
 | 13,4 | Respuesta, Furor Marketing, tarjeta de la web | Bueno: dejá de buscar. Se llama Furor Marketing. |
 | 19,3 | Mapa 3D | ¿Buscabas agencia para el 2027? ¡Llegaste al sitio correcto! Tucumán, Salta y Santiago del Estero. |
 | 26,8 | Logo, El arte de vender. | Convertimos tu publicidad en mensajes… ¡y en ventas! |
-| 29,9 | Trabajamos con tu rubro (cinco fotos) | Gastronomía, moda, tecnología, belleza, viajes: ¡trabajamos con tu rubro! |
+| 29,9 | Trabajamos con tu rubro (cinco vectores) | Gastronomía, moda, tecnología, belleza, viajes: ¡trabajamos con tu rubro! |
 | 34,8 | Muro 3D, +300 negocios activos, pasillo 3D | Más de trescientos negocios activos. |
 | 39,1 | Botones: anuncios, reels, diseño, atención, seguimiento | Anuncios en Meta, reels, diseño, atención y seguimiento. ¡Todo tu marketing en un mismo equipo! |
 | 45,3 | Celular | En Instagram… te ven. En WhatsApp… te escriben. Y en tu negocio… ¡te compran! |
@@ -19,8 +19,6 @@
 
 Diseño pegado al reel de referencia: fondo negro con luz azul suave, letra blanca sobria, sin efectos flotantes. No se nombran clientes.
 
-Fotos de los rubros: imágenes de muestra del repositorio de Material UI (originalmente de bancos de fotos). La de belleza sale de un reel de Furor.
+Licencias: samples de Sonic Pi (CC0), instrumentos FluidR3 de Frank Wen (MIT), íconos de rubros de Lucide (ISC), mapa con datos del IGN (argentina-map-react, MIT).
 
-Licencias: samples de Sonic Pi (CC0), instrumentos FluidR3 de Frank Wen (MIT), mapa con datos del IGN (argentina-map-react, MIT).
-
-Para rehacerlo, en `fuente/` (requiere fluidsynth, fluid-soundfont-gm, mido, scipy): `python3 warp.py`, `python3 audio.py`, normalizar `mix.wav` a `mixn.wav` (loudnorm I=-14, TP=-1.2), `python3 -m http.server 8124` y `bash go.sh`.
+Para rehacerlo, en `fuente/` (requiere fluidsynth, fluid-soundfont-gm, mido, scipy): `python3 warp.py`, `python3 audio.py`, normalizar `mix.wav` a `mixn.wav` (loudnorm I=-14, TP=-2.2, y limitador en 0.76), `python3 -m http.server 8124` y `bash go.sh`.
