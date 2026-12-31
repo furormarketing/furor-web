@@ -2301,3 +2301,12 @@ html.tab .dir-kpis .kpi.big{padding:10px 14px}
 @media(max-width:1250px){.es-d{grid-template-columns:260px minmax(0,1fr)}.es-p{grid-column:1/-1}}
 @media(max-width:699px){.es-f{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}.es-g{grid-template-columns:1fr 1fr;gap:10px}.es-c>div{padding:10px}.es-c p,.es-c .btn.ic{display:none}.es-c h3{font-size:15px;margin-bottom:10px;flex:1}.es-c .btn{font-size:13px;padding:10px 6px;white-space:normal}.es-d{grid-template-columns:1fr}.es-i{order:3}.es-dv{width:min(100%,250px);margin:0 auto}.es-s{grid-template-columns:1fr;gap:0}.es-p .es-a{flex-direction:column}.es-p .es-a .btn{min-height:46px;justify-content:center}}
 .as-sel .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- Menú "Más" (celular): botones parejos y centrados ---------- */
+.more-sheet .sheet{grid-auto-rows:minmax(88px,auto);gap:9px}
+.more-sheet .sheet a,.more-sheet .sheet button{justify-content:center;gap:8px;padding:10px 6px;text-align:center;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.more-sheet .sheet a>span:not(.badge),.more-sheet .sheet button>span{text-wrap:balance}
+.more-sheet .sheet .ico{color:var(--accent)}
+.more-sheet .sheet a:active,.more-sheet .sheet a.on{background:var(--brand-soft);border-color:var(--accent)}
+.more-sheet .sheet .salir{background:none;color:var(--muted)}.more-sheet .sheet .salir .ico{color:var(--muted)}
+.more-sheet .sheet .salir:nth-child(3n+1){grid-column:1/-1;flex-direction:row;min-height:0;align-self:start;height:48px;margin-bottom:-40px}

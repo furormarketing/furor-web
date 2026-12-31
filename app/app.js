@@ -19,6 +19,7 @@ const NAV = [
 const navItems = () => NAV.filter(n=>!["direccion","estilos"].includes(n[0])||isAdmin());
 const MOBILE_NAV = ["inicio","agenda","prospectos","chat"];
 const ICONS = {
+  salir:'<path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9"/>',
   film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/>',
   idea:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/>',
   star:'<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>',
@@ -472,7 +473,7 @@ function renderNav(){
   const inMore=!MOBILE_NAV.includes(S.view), moreBadge=navItems().filter(n=>!MOBILE_NAV.includes(n[0])).reduce((a,n)=>a+(b[n[0]]||0),0);
   $("#bnav").innerHTML=MOBILE_NAV.map(k=>{const n=NAV.find(x=>x[0]===k);return `<a href="#${k}" class="${S.view===k?"on":""}">${icon(n[2])}${n[1]}${b[k]?`<span class="badge">${b[k]}</span>`:""}</a>`;}).join("")+`<button class="${inMore?"on":""}" onclick="S.more=true;render()">${icon("more")}Más${moreBadge?`<span class="badge">${moreBadge}</span>`:""}</button>`;
   const mo=$("#more"); mo.classList.toggle("open",!!S.more);
-  mo.innerHTML=S.more?`<div class="sheet">${navItems().filter(n=>!MOBILE_NAV.includes(n[0])).map(([k,l,ic])=>`<a href="#${k}" onclick="S.more=false">${icon(ic)}${l}${b[k]?`<span class="badge" style="position:absolute;top:6px;right:8px">${b[k]}</span>`:""}</a>`).join("")}<button onclick="logout()">${icon("users")}Cerrar sesión</button></div>`:"";
+  mo.innerHTML=S.more?`<div class="sheet">${navItems().filter(n=>!MOBILE_NAV.includes(n[0])).map(([k,l,ic])=>`<a href="#${k}" class="${S.view===k?"on":""}" ${S.view===k?'aria-current="page"':""} onclick="S.more=false;if(S.view==='${k}')render()">${icon(ic)}<span>${l}</span>${b[k]?`<span class="badge" style="position:absolute;top:6px;right:8px">${b[k]}</span>`:""}</a>`).join("")}<button type="button" class="salir" onclick="logout()">${icon("salir")}<span>Cerrar sesión</span></button></div>`:"";
 }
 function renderLogin(){
   const m=S.authMode;
