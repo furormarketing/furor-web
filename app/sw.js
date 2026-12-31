@@ -1,7 +1,7 @@
 // Service worker mínimo: permite instalar la app y abre el "cascarón" sin conexión.
 // Los datos siempre vienen en vivo de Supabase (no se cachean).
-const CACHE = "furor-shell-v15";
-const SHELL = ["./", "index.html", "styles.css", "app.js", "material.js", "config.js", "manifest.webmanifest", "icons/icon-192.png", "img/logo-furor.png"];
+const CACHE = "furor-shell-v16";
+const SHELL = ["./", "index.html", "styles.css", "app.js", "material.js", "asistente.js", "config.js", "manifest.webmanifest", "icons/icon-192.png", "img/logo-furor.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -11,7 +11,7 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (e.request.method !== "GET" || url.origin !== self.location.origin || /\.mp4$/.test(url.pathname)) return;
   // Red primero; si no hay conexión, usa lo guardado.
   e.respondWith(
     fetch(e.request, {cache:"no-cache"}).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })

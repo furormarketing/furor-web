@@ -255,3 +255,8 @@ grant execute on function public.mi_id() to authenticated;
 insert into public.miembros (email, nombre, rol, sede)
 values (lower('MAIL_ADMIN'), 'Marcelo Carrizo', 'admin', 'Tucumán')
 on conflict (email) do update set rol = 'admin', activo = true;
+
+-- ---------- Asistente comercial y Estilos preview (31/12/2026) ----------
+-- Tablas planes, plan_ideas y estilos, columna clientes.comercial, bucket privado "estilos",
+-- función pública plan_ver(token) para /plan/ y aviso_planes() (cron furor-aviso-planes, día 27).
+-- Las definiciones completas están en las migraciones asistente_comercial_y_estilos y aviso_planes_cron.

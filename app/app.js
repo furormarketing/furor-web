@@ -11,14 +11,20 @@ const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY,
 });
 const NAV = [
   ["inicio","Inicio","home","Operación"],["agenda","Agenda","cal","Operación"],["tareas","Tareas","check","Operación"],["chat","Chat","chat","Operación"],
-  ["clientes","Clientes","briefcase","Cuentas"],["contenido","Contenido","grid","Cuentas"],["ads","Ads clientes","mega","Cuentas"],
+  ["clientes","Clientes","briefcase","Cuentas"],["contenido","Contenido","grid","Cuentas"],["asistente","Asistente comercial","idea","Cuentas"],["estilos","Estilos preview","film","Cuentas"],["ads","Ads clientes","mega","Cuentas"],
   ["prospectos","Prospectos","target","Ventas"],["plantillas","Plantillas","message","Ventas"],["material","Material","file","Ventas"],
   ["metas","Metas","meta","Equipo"],["equipo","Equipo","users","Equipo"],
   ["direccion","Dirección","lock","Privado"]
 ];
-const navItems = () => NAV.filter(n=>n[0]!=="direccion"||isAdmin());
+const navItems = () => NAV.filter(n=>!["direccion","estilos"].includes(n[0])||isAdmin());
 const MOBILE_NAV = ["inicio","agenda","prospectos","chat"];
 const ICONS = {
+  film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/>',
+  idea:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/>',
+  star:'<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>',
+  rot:'<path d="M20 11a8 8 0 0 0-14.500-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.500 4l2.500-2.500M21 20v-5.500h-5.500"/>',
+  mus:'<circle cx="6.500" cy="17.500" r="2.500"/><circle cx="17" cy="15.500" r="2.500"/><path d="M9 17.500V6l10.500-2v11.500"/>',
+  txt:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
   mega:'<path d="M3 10v4a1 1 0 0 0 1 1h3l6 4.5v-15L7 9H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
   home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
@@ -80,13 +86,13 @@ const DKEYS = ["lun","mar","mie","jue","vie","sab","dom"];
 const DIAS = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const MES_C = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-const TABLES = ["miembros","clientes","tareas","eventos","entregas","publicaciones","mensajes","config","material","plantillas","prospectos","publicados","lecturas","ads_campanas","ads_saldos","ads_reportes","notas_semana"];
+const TABLES = ["miembros","clientes","tareas","eventos","entregas","publicaciones","mensajes","config","material","plantillas","prospectos","publicados","lecturas","ads_campanas","ads_saldos","ads_reportes","notas_semana","planes","plan_ideas","estilos"];
 const MAX_MB = 50;
 
 /* ---------- Estado ---------- */
 const S = {
   session:null, me:null, loading:true, authMode:"entrar", authErr:"", authBusy:false,
-  miembros:[], clientes:[], tareas:[], eventos:[], entregas:[], publicaciones:[], mensajes:[], config:[], material:[], plantillas:[], prospectos:[], publicados:[], ads_campanas:[], ads_saldos:[], ads_reportes:[], notas_semana:[], nsOff:0, adsAll:false, adsQ:"", adsOpen:{}, adsTab:"cli", rep:null, adsHist:{}, selPub:{}, lecturas:[], rec:null,
+  miembros:[], clientes:[], tareas:[], eventos:[], entregas:[], publicaciones:[], mensajes:[], config:[], material:[], plantillas:[], prospectos:[], publicados:[], ads_campanas:[], ads_saldos:[], ads_reportes:[], notas_semana:[], planes:[], plan_ideas:[], estilos:[], nsOff:0, adsAll:false, adsQ:"", adsOpen:{}, adsTab:"cli", rep:null, adsHist:{}, selPub:{}, lecturas:[], rec:null,
   more:false, chatOpen:false, tEstM:'pendiente', pendAtt:{}, sending:false, tareaId:null, mobile:window.matchMedia('(max-width:900px)').matches, tab:false, pEtM:'',
   view:"inicio", cliId:null, cliTab:"resumen",
   f:{ cliQ:"", cliSede:"", cliEstado:"Activo", tScope:"todas", tArea:"", agSede:"", calSel:null, ctScope:"todas", chatQ:"", pScope:"todos", pSede:"", pQ:"", matCat:"", tplEt:"", pubEst:"pendientes", pubCli:"", pubQ:"" },
@@ -131,6 +137,10 @@ const ORDER = { mensajes:["creado",true], miembros:["nombre",true], clientes:["n
 async function loadTable(t){
   let q = sb.from(t).select("*");
   if(ORDER[t]) q = q.order(ORDER[t][0], {ascending:ORDER[t][1]});
+  if(t==="plan_ideas"){ // la base entrega de a 1000 filas: se piden por tramos
+    const T=[]; for(let i=0;i<20;i++){ const {data,error}=await sb.from(t).select("*").order("creado",{ascending:true}).order("id").range(i*1000,i*1000+999); if(error){ console.error(t,error); return false; } T.push(...(data||[])); if(!data||data.length<1000) break; }
+    S[t]=T; return true;
+  }
   if(t==="mensajes") q = sb.from(t).select("*").order("creado",{ascending:false}).limit(1500);
   if(t==="publicaciones") q = q.gte("fecha", addDays(today(),-60));
   if(t==="publicados") q = q.gte("fecha", addDays(today(),-120));
@@ -326,7 +336,7 @@ function route(){
   else if(h==="publicados"){ S.view="contenido"; S.ctTab="pub"; S.cliId=null; S.tareaId=null; }
   else if(h.startsWith("tarea-")){ S.view="tareas"; S.tareaId=h.slice(6); S.cliId=null; }
   else { if(h==="prospectos") S.pTab=""; S.view = NAV.some(n=>n[0]===h) ? h : "inicio"; S.cliId=null; S.tareaId=null; if(h==="contenido") S.ctTab="cal"; }
-  if(S.view==="direccion" && S.me && !isAdmin()){ S.view="inicio"; }
+  if(["direccion","estilos"].includes(S.view) && S.me && !isAdmin()){ S.view="inicio"; }
   render(); window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
@@ -422,11 +432,11 @@ function render(){
       <nav class="bottom-nav" id="bnav"></nav><button class="fab" id="fab" hidden></button><div class="more-sheet" id="more" onclick="if(event.target.id==='more'){S.more=false;render()}"></div>`;
   }
   renderNav();
-  const views={inicio:vInicio,agenda:vAgenda,contenido:vContenido,clientes:vClientes,tareas:vTareas,chat:vChat,metas:vMetas,equipo:vEquipo,prospectos:vProspectos,plantillas:vPlantillas,material:vMaterial,ads:vAds,direccion:vDireccion};
+  const views={inicio:vInicio,agenda:vAgenda,contenido:vContenido,clientes:vClientes,tareas:vTareas,chat:vChat,metas:vMetas,equipo:vEquipo,prospectos:vProspectos,plantillas:vPlantillas,material:vMaterial,ads:vAds,direccion:vDireccion,asistente:vAsistente,estilos:vEstilos};
   const HS=".table-wrap,.week,.etcells,.cdays,.tabs,.serv-tabs";
   const hsPrev=S.view===S._lastView?[...document.querySelectorAll("#main "+HS)].map(e=>e.scrollLeft):[];
   // cajas con desplazamiento propio (ej. la vista del contrato): se mantiene dónde estabas leyendo
-  const VS=".ctr-paper,.channels,.cpg-mlist,[data-keep-scroll]";
+  const VS=".ctr-paper,.channels,.as-cl,.cpg-mlist,[data-keep-scroll]";
   const vsPrev=S.view===S._lastView?[...document.querySelectorAll("#main "+VS)].map(e=>[e.id||e.className,e.scrollTop]):[];
   $("#main").innerHTML = views[S.view]();
   S._lastView=S.view;
