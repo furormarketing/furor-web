@@ -169,7 +169,7 @@ const ES = { rubro:"", sel:null, cli:"", otro:"", obj:"", ctx:"", url:{} };
 const ES_OBJ = ["Que escriban por WhatsApp","Mostrar un producto","Mostrar resultados","Dar a conocer el negocio","Anunciar una promo"];
 const ES_F = [["para","Para qué sirve","target"],["ritmo","Ritmo","clock"],["texto","Texto en pantalla","txt"],["sonido","Sonido","mus"],["filmar","Qué hay que filmar","image"]];
 const ES_RUB = ["Gastronomía","Peluquería y estética","Tecnología","Automotor","Indumentaria","Hogar y obra","Fábrica y máquinas","Turismo","Servicios"];
-const esLista = () => S.estilos.slice().sort((a,b)=>a.orden-b.orden||String(a.creado).localeCompare(String(b.creado)));
+const esLista = () => S.estilos.slice().sort((a,b)=>(!!a.demo)-(!!b.demo)||a.orden-b.orden||String(a.creado).localeCompare(String(b.creado)));
 const esPoster = s => s.demo?`estilos/${encodeURIComponent(s.demo)}.jpg`:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s.poster||"")?s.poster:"";
 function esSrc(s){
   if(s.video){ const u=ES.url[s.id]; if(u&&u.p===s.video.path&&u.t>Date.now()) return u.u; esFirma(s); return ""; }
@@ -181,13 +181,32 @@ async function esFirma(s){
   if(error||!data){ console.error(error); return; } ES.url[s.id]={u:data.signedUrl,p:s.video.path,t:Date.now()+3300000};
   document.querySelectorAll(`video[data-es="${s.id}"]`).forEach(x=>{ x.src=data.signedUrl; x.load(); });
 }
-const esVid = (s,g) => s.video||s.demo?`<video data-es="${s.id}" ${esSrc(s)?`src="${esc(esSrc(s))}"`:""} ${esPoster(s)?`poster="${esc(esPoster(s))}"`:""} ${g?"controls autoplay":""} muted loop playsinline preload="${g?"auto":esPoster(s)?"none":"metadata"}"></video>${s.demo&&!s.video?`<span class="es-ej">Ejemplo</span>`:""}`:`<span class="es-sin">${icon("film")}Falta el video</span>`;
+/* Link de referencia: Instagram, TikTok y YouTube se ven con su propio reproductor */
+function esLink(u){
+  let x; try{ x=new URL(/^https?:\/\//i.test(u)?u:"https://"+u); }catch(e){ return null; } if(!/^https?:$/.test(x.protocol)||!x.hostname.includes(".")) return null;
+  const h=x.hostname.replace(/^(www|m)\./,""), p=x.pathname, o={url:x.href,red:h,marco:"",foto:""}; let m;
+  if(h==="instagram.com"){ o.red="Instagram"; if((m=p.match(/\/(reels?|p|tv)\/([\w-]+)/))&&!/^\/share\//.test(p)) o.marco=`https://www.instagram.com/${m[1]==="p"?"p":"reel"}/${m[2]}/embed/`; }
+  else if(h.endsWith("tiktok.com")){ o.red="TikTok"; if(m=p.match(/\/video\/(\d+)/)) o.marco=`https://www.tiktok.com/player/v1/${m[1]}?rel=0&description=0`; }
+  else if(h==="youtu.be"||h==="youtube.com"){ o.red="YouTube"; m=h==="youtu.be"?p.match(/^\/([\w-]{11})/):p.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/)||x.search.match(/[?&]v=([\w-]{11})/); if(m){ o.marco=`https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0`; o.foto=`https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`; } }
+  return o;
+}
+const esPend = s => !!s.analizar||!String(s.prompt||"").trim();
+function esMarco(s,g){
+  const l=esLink(s.link), ig=l&&l.red==="Instagram", ft=esPoster(s)||(l&&l.foto);
+  if(!l) return `<span class="es-sin">${icon("film")}Falta el video</span>`;
+  if(!g&&ft) return `<img src="${esc(ft)}" alt="" loading="lazy">`;
+  if(!l.marco) return g?`<a class="es-sin" href="${esc(l.url)}" target="_blank" rel="noopener">${icon("play")}Ver en ${esc(l.red)}</a>`:`<span class="es-sin">${icon("film")}${esc(l.red)}</span>`;
+  return `<iframe class="${ig?"ig":""}" src="${esc(l.marco)}" title="Video de ${esc(l.red)}" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" ${g?"":'tabindex="-1" aria-hidden="true"'}></iframe>`;
+}
+const esVid = (s,g) => !s.video&&s.link?esMarco(s,g):esVideo(s,g);
+const esVideo = (s,g) => s.video||s.demo?`<video data-es="${s.id}" ${esSrc(s)?`src="${esc(esSrc(s))}"`:""} ${esPoster(s)?`poster="${esc(esPoster(s))}"`:""} ${g?"controls autoplay":""} muted loop playsinline preload="${g?"auto":esPoster(s)?"none":"metadata"}"></video>${s.demo&&!s.video?`<span class="es-ej">Ejemplo</span>`:""}`:`<span class="es-sin">${icon("film")}Falta el video</span>`;
 function vEstilos(){
   const L=esLista(), s=L.find(x=>x.id===ES.sel); if(s) return esDetalle(s);
-  const R=[...new Set(L.map(x=>x.rubro))], l=L.filter(x=>!ES.rubro||x.rubro===ES.rubro);
-  return `${pageHead("Cuentas","Estilos preview","Elegí un estilo de video, copiá el prompt y pegalo en Claude con los clips del cliente.",`<button class="btn pri" onclick="esForm()">${icon("plus")}Nuevo estilo</button>`)}
+  const pn=L.filter(esPend), R=[...new Set(L.map(x=>x.rubro))], l=L.filter(x=>!ES.rubro||x.rubro===ES.rubro);
+  return `${pageHead("Cuentas","Estilos preview","Guardá videos de referencia por rubro y usá su prompt para editar los de tus clientes.",`<button class="btn pri" onclick="esForm()">${icon("plus")}Nuevo estilo</button>`)}
+  ${pn.length?`<div class="as-falta">${icon("clock")}<span>${pn.length===1?"Hay 1 video sin analizar.":`Hay ${pn.length} videos sin analizar.`} Pasale el pedido a Claude y te arma el prompt.</span><button type="button" class="btn sm" onclick="esPedir()">Pedir el prompt</button></div>`:""}
   <div class="es-f" role="group" aria-label="Rubro">${["",...R].map(r=>`<button type="button" class="${ES.rubro===r?"on":""}" aria-pressed="${ES.rubro===r}" onclick="ES.rubro=${esc(JSON.stringify(r))};render()">${esc(r||"Todos")}</button>`).join("")}</div>
-  ${l.length?`<div class="es-g">${l.map(x=>`<article class="es-c"><button type="button" class="es-v" aria-label="Ver ${esc(x.titulo)}" onclick="esAbre('${x.id}')" onmouseenter="esPlay(this,1)" onmouseleave="esPlay(this,0)">${esVid(x)}<span class="es-pl">${icon("play")}</span></button><div><i>${esc(x.rubro)}</i><h3>${esc(x.titulo)}</h3><p>${esc(x.descripcion)}</p><div class="es-a"><button type="button" class="btn pri" onclick="esAbre('${x.id}')">Usar este estilo</button><button type="button" class="btn ic" title="Copiar el prompt" aria-label="Copiar el prompt de ${esc(x.titulo)}" onclick="esCopia('${x.id}',1)">${icon("copy")}</button></div></div></article>`).join("")}</div>`:`<div class="card">${emptyMsg("Todavía no hay estilos cargados.","film")}</div>`}`;
+  ${l.length?`<div class="es-g">${l.map(x=>`<article class="es-c"><button type="button" class="es-v" aria-label="Ver ${esc(x.titulo)}" onclick="esAbre('${x.id}')" onmouseenter="esPlay(this,1)" onmouseleave="esPlay(this,0)">${esVid(x)}<span class="es-pl">${icon("play")}</span></button><div><i>${esc(x.rubro)}</i><h3>${esc(x.titulo)}</h3><p>${esc(x.descripcion||x.busca)}</p><div class="es-a"><button type="button" class="btn ${esPend(x)?"es-fp":"pri"}" onclick="esAbre('${x.id}')">${esPend(x)?"Falta el prompt":"Usar este estilo"}</button><button type="button" class="btn ic" title="Cambiar el video o los datos" aria-label="Cambiar el video de ${esc(x.titulo)}" onclick="esForm('${x.id}')">${icon("edit")}</button></div></div></article>`).join("")}</div>`:`<div class="card">${emptyMsg("Todavía no hay estilos cargados.","film")}</div>`}`;
 }
 function esPlay(b,on){ const x=b.querySelector("video"); if(!x||S.mobile||S.tab) return; b.classList.toggle("play",!!on); if(on) x.play().catch(()=>{}); else { x.pause(); } }
 function esAbre(id){ ES.sel=id; render(); scrollTo(0,0); }
@@ -204,22 +223,24 @@ function esPrompt(s,vacio){
   if(d.o||vacio) L.push("Objetivo: "+(d.o||"[completar]")+".");
   if(d.x||vacio) L.push("Contexto de este video: "+(d.x||"[completar]")+(/[.!?]$/.test(d.x)?"":"."));
   if(d.col) L.push("Colores de la marca: "+d.col+".");
-  L.push("Te adjunto los clips"+(s.video?", el logo y el video de referencia. De la referencia tomá el estilo de edición, no el contenido.":" y el logo. Usá el logo original, sin modificarlo."));
+  const ref=s.video||s.link; L.push("Te adjunto los clips"+(ref?", el logo y el video de referencia. De la referencia tomá el estilo de edición, no el contenido.":" y el logo. Usá el logo original, sin modificarlo."));
   return L.join("\n")+"\n\n"+s.prompt.trim();
 }
 function esDetalle(s){
-  const f=s.ficha||{}, cs=S.clientes.filter(c=>c.estado!=="Baja").sort((a,b)=>a.nombre.localeCompare(b.nombre)), pl=ES.cli&&ES.cli!=="otro"&&asPlan(ES.cli,asMes());
+  const lk=s.link?esLink(s.link):null, pd=esPend(s), f=s.ficha||{}, cs=S.clientes.filter(c=>c.estado!=="Baja").sort((a,b)=>a.nombre.localeCompare(b.nombre)), pl=ES.cli&&ES.cli!=="otro"&&asPlan(ES.cli,asMes());
   return `<button type="button" class="es-back" onclick="esCierra()">← Estilos preview</button>
   <div class="es-d"><div class="es-dv">${esVid(s,true)}</div>
-  <section class="card es-i"><span class="es-r">${esc(s.rubro)}</span><h1>${esc(s.titulo)}</h1><p>${esc(s.descripcion)}</p>${ES_F.filter(x=>f[x[0]]).map(([k,l,ic])=>`<div>${icon(ic)}<span><b>${l}</b>${esc(f[k])}</span></div>`).join("")}<button type="button" class="btn sm" onclick="esForm('${s.id}')">${icon("edit")}Editar estilo</button></section>
-  <section class="card es-p"><div class="card-h"><h2>Prompt listo para Claude</h2></div>
+  <section class="card es-i"><span class="es-r">${esc(s.rubro)}</span><h1>${esc(s.titulo)}</h1>${s.descripcion?`<p>${esc(s.descripcion)}</p>`:""}${s.busca?`<div>${icon("star")}<span><b>Qué busco</b>${esc(s.busca)}</span></div>`:""}${ES_F.filter(x=>f[x[0]]).map(([k,l,ic])=>`<div>${icon(ic)}<span><b>${l}</b>${esc(f[k])}</span></div>`).join("")}<span class="es-ib"><button type="button" class="btn sm" onclick="esForm('${s.id}')">${icon("edit")}Cambiar video o datos</button>${lk?`<a class="btn sm" href="${esc(lk.url)}" target="_blank" rel="noopener">${icon("link")}Ver el original</a>`:""}</span></section>
+  ${pd?`<section class="card es-p"><div class="card-h"><h2>Falta armar el prompt</h2></div><ol class="es-ol"><li><b>Copiá el pedido</b> y pegalo en Claude.${s.video?" Lleva un link para que vea el video que subiste.":` Adjuntale la grabación de pantalla del video: ${esc(lk?lk.red:"la red")} no deja verlo solo con el link.`}</li><li><b>Claude lo analiza</b> y te devuelve el prompt.</li><li><b>Pegalo acá</b> y queda guardado para todos los clientes de ese rubro.</li></ol>
+    <div class="es-a"><button type="button" class="btn pri" onclick="esPedir('${s.id}')">${icon("copy")}Armar el pedido</button></div>
+    <form onsubmit="esPegaP(event,'${s.id}')"><label class="f" for="esPg">Prompt<textarea id="esPg" rows="8" required placeholder="Pegá acá la respuesta de Claude"></textarea></label><button class="btn">${icon("check")}Guardar prompt</button></form>${s.prompt?`<details class="es-de"><summary>Ver el prompt del video anterior</summary><pre>${esc(s.prompt)}</pre><button type="button" class="btn sm" onclick="esSigue('${s.id}')">Seguir usando este</button></details>`:""}</section></div>`:`<section class="card es-p"><div class="card-h"><h2>Prompt listo para Claude</h2></div>
     <div class="es-s"><label class="f" for="esCli">Cliente<select id="esCli" onchange="ES.cli=this.value;render()"><option value="">Elegir…</option><option value="otro" ${ES.cli==="otro"?"selected":""}>Otro (posible cliente)</option>${cs.map(c=>`<option value="${c.id}" ${ES.cli===c.id?"selected":""}>${esc(c.nombre)}</option>`).join("")}</select></label>
     <label class="f" for="esObj">Objetivo<select id="esObj" onchange="ES.obj=this.value;esPinta('${s.id}')">${opts(ES_OBJ,ES.obj||ES_OBJ[0])}</select></label></div>
     ${ES.cli==="otro"?`<label class="f" for="esOtro">Nombre del negocio<input type="text" id="esOtro" value="${esc(ES.otro)}" oninput="ES.otro=this.value;esPinta('${s.id}')"></label>`:""}
     <label class="f" for="esCtx">Contexto de este video<textarea id="esCtx" rows="2" placeholder="Ej: promo de martes, mostrar el local nuevo" oninput="ES.ctx=this.value;esPinta('${s.id}')">${esc(ES.ctx)}</textarea></label>
     ${pl&&pl.idea&&ES.ctx!==pl.idea?`<button type="button" class="mt-lk es-u" onclick="ES.ctx=S.planes.find(p=>p.id==='${pl.id}').idea;render()">Usar la idea de ${asNom(pl.mes)}: “${esc(pl.idea)}”</button>`:""}
     <div class="es-a"><button type="button" class="btn pri" onclick="esCopia('${s.id}')">${icon("copy")}Copiar prompt</button>${s.video?`<button type="button" class="btn" onclick="esBaja('${s.id}')">${icon("download")}Bajar la referencia</button>`:""}</div>
-    <pre id="esTx">${esc(esPrompt(s))}</pre></section></div>`;
+    <pre id="esTx">${esc(esPrompt(s))}</pre></section></div>`}`;
 }
 function esPinta(id){ const x=$("#esTx"), s=S.estilos.find(e=>e.id===id); if(x&&s) x.textContent=esPrompt(s); }
 async function esCopia(id,vacio){ const s=S.estilos.find(e=>e.id===id); try{ await navigator.clipboard.writeText(esPrompt(s,vacio)); toast("Prompt copiado. Pegalo en Claude con los clips"); }catch(e){ toast("No se pudo copiar"); } }
@@ -229,18 +250,38 @@ async function esBaja(id){
   if(maTactil()){ await COPIA.entregar(data,n,""); return; }
   const a=document.createElement("a"); a.href=URL.createObjectURL(data); a.download=n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),20000);
 }
-const ES_BASE = "Estructura\n1. \n2. \n3. \n\nRitmo\n\n\nTexto en pantalla\n\n\nColor y sonido\n\n\nNo hagas\nTransiciones con efectos, emojis ni voz robótica. No inventes precios ni promos: si falta un dato, preguntame.";
-function esForm(id){
-  const s=id?S.estilos.find(x=>x.id===id):{rubro:ES.rubro,prompt:ES_BASE}, f=s.ficha||{};
-  openModal(`<h2>${id?"Editar estilo":"Nuevo estilo"}</h2><form class="form" onsubmit="esSave(event,'${id||""}')">
-    <label class="f" for="efR">Rubro<input type="text" id="efR" required list="efRl" value="${esc(s.rubro)}"><datalist id="efRl">${[...new Set([...ES_RUB,...S.estilos.map(x=>x.rubro)])].map(r=>`<option value="${esc(r)}">`).join("")}</datalist></label>
-    <label class="f" for="efT">Nombre del estilo<input type="text" id="efT" required maxlength="60" value="${esc(s.titulo)}"></label>
-    <label class="f full" for="efV">Video de referencia (hasta ${MAX_MB} MB)${s.video?` <span class="s">Ya tiene uno. Elegí otro solo para reemplazarlo.</span>`:""}<input type="file" id="efV" accept="video/mp4,video/quicktime,video/webm"></label>
-    <label class="f full" for="efD">De qué trata<textarea id="efD" rows="2" maxlength="200">${esc(s.descripcion)}</textarea></label>
-    <label class="f full" for="efP">Prompt<textarea id="efP" required rows="10">${esc(s.prompt)}</textarea><span class="s">El cliente, el rubro y el contexto se agregan solos arriba.</span></label>
-    ${ES_F.map(([k,l])=>`<label class="f full" for="ef_${k}">${l}<input type="text" id="ef_${k}" maxlength="160" value="${esc(f[k])}"></label>`).join("")}
-    <div class="actions"><div>${id?`<button type="button" class="btn danger" onclick="esBorra('${id}')">Borrar</button>`:""}</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" id="efS">Guardar</button></div></div></form>`);
+/* Pedido para Claude: los videos subidos van con un link que vence en un día */
+async function esPedir(id){
+  const l=id?S.estilos.filter(x=>x.id===id):esLista().filter(esPend);
+  openModal(`<h2>Pedir el prompt</h2><p class="s">Preparando el pedido…</p>`); const B=[];
+  for(const s of l){ let v=""; if(s.video){ const {data}=await sb.storage.from("estilos").createSignedUrl(s.video.path,86400); v=data?data.signedUrl:""; }
+    B.push([`Estilo: ${s.titulo}`,`Rubro: ${s.rubro}`,s.busca?`Qué busco: ${s.busca}`:"",v?`Video para analizar: ${v}`:s.link?"Video para analizar: te adjunto la grabación de pantalla":"",s.link?`Publicación original: ${s.link}`:"",`Id en la app: ${s.id}`].filter(Boolean).join("\n")); }
+  ES.ped=`Analizá ${l.length===1?"este video":"estos videos"} de referencia y armame el prompt de edición de cada estilo, para después usarlo con los clips de mis clientes en Claude.\n\n${B.join("\n\n")}\n\nMirá el video de verdad: cómo arranca, cuánto duran los planos, cómo son los cortes, el texto en pantalla (letra, tamaño, lugar, cómo entra), el color y el sonido. Si no podés verlo, decímelo y no lo inventes.\n\nEl prompt tiene que describir la forma de editar, no el contenido, y servir para cualquier negocio de ese rubro. Usá estos títulos: Estructura, Ritmo, Texto en pantalla, Color y sonido, No hagas. En español rioplatense, claro y concreto. Aclarale que no invente precios ni promos y que use el logo original.\n\nSi en este chat tenés conectado el Supabase de la app de Furor, guardalo en la tabla estilos: en la fila de ese id completá prompt, descripcion y ficha (para, ritmo, texto, sonido, filmar) y poné analizar en false. Si no, pasame el prompt para pegarlo yo.`;
+  const f=l.filter(s=>!s.video).length;
+  openModal(`<h2>Pedir el prompt</h2><p>Copiá el pedido y pegalo en Claude.${f?` <b>Adjuntale también ${f===1&&l.length===1?"la grabación de pantalla del video":"la grabación de pantalla de los que cargaste con link"}</b>: con el link solo no lo puede ver.`:" Ya lleva el link para ver lo que subiste."}</p><pre class="es-pe">${esc(ES.ped)}</pre><div class="form"><div class="actions"><button type="button" class="btn" onclick="closeModal()">Cerrar</button><button type="button" class="btn pri" onclick="copyText(ES.ped)">${icon("copy")}Copiar el pedido</button></div></div>`);
 }
+async function esPegaP(e,id){ e.preventDefault(); const b=e.submitter; if(b) b.disabled=true; if(!await run(sb.from("estilos").update({prompt:v("esPg"),analizar:false,actualizado:new Date().toISOString()}).eq("id",id),"Prompt guardado")&&b) b.disabled=false; else render(); }
+const esSigue = id => run(sb.from("estilos").update({analizar:false}).eq("id",id),"Listo, queda ese prompt");
+function esForm(id){
+  const s=id?S.estilos.find(x=>x.id===id):{rubro:ES.rubro}, f=s.ficha||{}; ES.modo=s.video&&!s.link?"video":"link";
+  openModal(`<h2>${id?"Cambiar video o datos":"Nuevo estilo"}</h2><form class="form" onsubmit="esSave(event,'${id||""}')">
+    <div class="full"><div class="seg es-seg" role="group" aria-label="Cómo cargar el video"><button type="button" data-m="link" onclick="esModo('link')">${icon("link")}Pegar link</button><button type="button" data-m="video" onclick="esModo('video')">${icon("film")}Subir video</button></div></div>
+    <label class="f full" for="efL" data-f="link">Link de Instagram, TikTok o YouTube<input type="text" id="efL" inputmode="url" autocapitalize="off" autocomplete="off" value="${esc(s.link)}" placeholder="https://www.instagram.com/reel/…"></label>
+    <label class="f full" for="efV" data-f="video">Video del celular o la compu (hasta ${MAX_MB} MB)<input type="file" id="efV" accept="video/mp4,video/quicktime,video/webm">${s.video?`<span class="s">Ya tiene uno: ${esc(s.video.nombre)}. Elegí otro solo para reemplazarlo.</span>`:""}</label>
+    <label class="f" for="efR">Rubro<input type="text" id="efR" required list="efRl" value="${esc(s.rubro)}"><datalist id="efRl">${[...new Set([...ES_RUB,...S.estilos.map(x=>x.rubro)])].map(r=>`<option value="${esc(r)}">`).join("")}</datalist></label>
+    <label class="f" for="efT">Nombre (opcional)<input type="text" id="efT" maxlength="60" value="${esc(s.titulo)}" placeholder="Ej: Primer bocado"></label>
+    <label class="f full" for="efB">Qué te gusta o qué buscás<textarea id="efB" rows="2" maxlength="400" placeholder="Ej: cómo entran los textos, que se vea premium">${esc(s.busca)}</textarea></label>
+    <details class="full es-de"><summary>Más datos: prompt, descripción y portada</summary><div class="form">
+    <label class="f full" for="efP">Prompt<textarea id="efP" rows="9" placeholder="Lo arma Claude cuando analiza el video">${esc(s.prompt)}</textarea><span class="s">El cliente, el rubro y el contexto se agregan solos arriba.</span></label>
+    <label class="f full" for="efD">De qué trata<textarea id="efD" rows="2" maxlength="200">${esc(s.descripcion)}</textarea></label>
+    <label class="f full" for="efI">Portada (solo si no aparece sola)<input type="file" id="efI" accept="image/*"></label>
+    ${ES_F.map(([k,l])=>`<label class="f full" for="ef_${k}">${l}<input type="text" id="ef_${k}" maxlength="160" value="${esc(f[k])}"></label>`).join("")}</div></details>
+    <div class="actions"><div>${id?`<button type="button" class="btn danger" onclick="esBorra('${id}')">Borrar</button>`:""}</div><div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" id="efS">Guardar</button></div></div></form>`);
+  esModo(ES.modo);
+}
+function esModo(m){ ES.modo=m; document.querySelectorAll("#modal .es-seg button").forEach(b=>{ const on=b.dataset.m===m; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); }); document.querySelectorAll("#modal [data-f]").forEach(x=>{ x.hidden=x.dataset.f!==m; }); }
+/* Achica una imagen para usarla de portada */
+async function esFoto(f){ try{ const b=await createImageBitmap(f), e=Math.min(1,360/b.width), c=document.createElement("canvas"); c.width=Math.round(b.width*e); c.height=Math.round(b.height*e); c.getContext("2d").drawImage(b,0,0,c.width,c.height); return c.toDataURL("image/jpeg",.75); }catch(e){ return null; } }
 /* Foto de portada sacada del propio video */
 function esCuadro(f){
   return new Promise(ok=>{ const x=document.createElement("video"), u=URL.createObjectURL(f), fin=r=>{ clearTimeout(t); URL.revokeObjectURL(u); ok(r); }, t=setTimeout(()=>fin(null),8000);
@@ -248,14 +289,22 @@ function esCuadro(f){
     x.onseeked=()=>{ try{ const e=360/Math.max(1,x.videoWidth), c=document.createElement("canvas"); c.width=360; c.height=Math.round(x.videoHeight*e); c.getContext("2d").drawImage(x,0,0,c.width,c.height); const d=c.toDataURL("image/jpeg",.72); fin(d.length<140000?d:c.toDataURL("image/jpeg",.45)); }catch(_){ fin(null); } }; x.src=u; });
 }
 async function esSave(e,id){
-  e.preventDefault(); const s=id?S.estilos.find(x=>x.id===id):{}, f=$("#efV").files[0], b=$("#efS"), ficha={}; ES_F.forEach(([k])=>{ const t=v("ef_"+k); if(t) ficha[k]=t; });
-  if(f&&f.size>MAX_MB*1048576){ toast(`El video pesa más de ${MAX_MB} MB. Recortalo o bajale la calidad.`); return; }
-  const d={rubro:v("efR"),titulo:v("efT"),descripcion:v("efD"),prompt:v("efP"),ficha,actualizado:new Date().toISOString()}; b.disabled=true;
-  let viejo=null;
+  e.preventDefault(); const s=id?S.estilos.find(x=>x.id===id):{}, f=ES.modo==="video"?$("#efV").files[0]:null, im=$("#efI").files[0], b=$("#efS"), ficha={}; ES_F.forEach(([k])=>{ const t=v("ef_"+k); if(t) ficha[k]=t; });
+  let link=s.link||""; if(ES.modo==="link"){ const t=v("efL"); link=""; if(t){ const l=esLink(t); if(!l){ toast("Ese link no es válido. Copialo desde Compartir."); return; } link=l.url.replace(/[?&](igsh|igshid|utm_[a-z]+|_r|_t|si)=[^&#]*/g,"").replace(/\?$/,""); } }
+  if(!link&&!f&&!s.video&&!s.demo){ toast(ES.modo==="link"?"Pegá el link del video.":"Elegí el video."); return; }
+  if(f&&f.size>MAX_MB*1048576){ toast(`El video pesa más de ${MAX_MB} MB. Recortalo o grabá menos tiempo.`); return; }
+  const rubro=v("efR"), prompt=v("efP"), nuevo=!!f||link!==(s.link||"")&&!!link, tocado=prompt!==String(s.prompt||"").trim();
+  const d={rubro,titulo:v("efT")||`${rubro} ${S.estilos.filter(x=>norm(x.rubro)===norm(rubro)).length+(id?0:1)}`,descripcion:v("efD"),busca:v("efB"),prompt,ficha,link,actualizado:new Date().toISOString()};
+  // video nuevo con el prompt de antes: queda marcado para analizar
+  if(!prompt||(nuevo&&!tocado)) d.analizar=true; else if(tocado) d.analizar=false;
+  if(nuevo){ d.demo=null; d.poster=null; if(s.demo&&!tocado){ if(d.descripcion===s.descripcion) d.descripcion=""; if(JSON.stringify(ficha)===JSON.stringify(s.ficha||{})||Object.keys(ficha).every(k=>ficha[k]===(s.ficha||{})[k])) d.ficha={}; } }
+  b.disabled=true; let viejo=null;
   if(f){ b.textContent="Subiendo video…"; const ext=(f.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,""), path=`${Date.now()}_${maToken().slice(0,8)}.${ext}`, tipo=f.type||(ext==="mov"?"video/quicktime":"video/mp4");
     const poster=await esCuadro(f), up=await sb.storage.from("estilos").upload(path,f,{contentType:tipo}); if(up.error){ toast("No se pudo subir: "+up.error.message); b.disabled=false; b.textContent="Guardar"; return; }
-    viejo=s.video&&s.video.path; Object.assign(d,{video:{path,nombre:f.name,tipo,tam:f.size},poster,demo:null}); }
-  const ok=id?await run(sb.from("estilos").update(d).eq("id",id),"Estilo guardado"):await run(sb.from("estilos").insert(Object.assign({orden:S.estilos.length+1},d)),"Estilo sumado");
+    viejo=s.video&&s.video.path; Object.assign(d,{video:{path,nombre:f.name,tipo,tam:f.size},poster}); }
+  else if(nuevo&&s.video){ viejo=s.video.path; d.video=null; }
+  if(im){ const p=await esFoto(im); if(p) d.poster=p; }
+  const ok=id?await run(sb.from("estilos").update(d).eq("id",id),"Guardado"):await run(sb.from("estilos").insert(Object.assign({orden:S.estilos.length+1},d)),"Estilo sumado");
   if(ok){ if(viejo) sb.storage.from("estilos").remove([viejo]); closeModal(); } else { b.disabled=false; b.textContent="Guardar"; }
 }
 function esBorra(id){ const s=S.estilos.find(x=>x.id===id); openModal(`<h2>¿Borrar “${esc(s.titulo)}”?</h2><p>Se borran el video y el prompt. No se puede deshacer.</p><div class="form"><div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn danger" onclick="esBorraYa('${id}')">Borrar</button></div></div>`); }
