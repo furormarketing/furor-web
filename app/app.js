@@ -453,7 +453,7 @@ function render(){
   if(S.view==="tareas" && S.tareaId) markSeen("t-"+S.tareaId);
   renderFab();
   document.body.dataset.v=S.view;
-  ajustarCal();
+  ajustarCal(); document.querySelectorAll("#main textarea.ns-in").forEach(nsAlto);
   hidratarImagenes();
 }
 function navBadges(){
@@ -1435,9 +1435,10 @@ function vTareas(){
 /* ---------- Mi semana (pizarra personal, solo admin) ---------- */
 const NS_DIAS=[["lun","Lun"],["mar","Mar"],["mie","Mié"],["jue","Jue"],["vie","Vie"]];
 function notasDe(sem,dia){ return S.notas_semana.filter(n=>n.semana===sem&&n.dia===dia&&n.miembro_id===S.me.id&&!n.hecho).sort((a,b)=>(a.orden-b.orden)||String(a.creado).localeCompare(String(b.creado))); }
+const nsAlto = e => { e.style.height="auto"; e.style.height=e.scrollHeight+"px"; };
 function nsRow(n){
   return `<div class="ns-row">
-    <input type="text" id="ns-${n.id}" class="ns-in" value="${esc(n.texto)}" title="${esc(n.texto)}" oninput="nsEdit('${n.id}',this.value)" onchange="nsBlur('${n.id}',this.value)" onkeydown="nsKey(event,'${n.id}','${n.dia}')" aria-label="Nota"><button type="button" class="ns-x" onclick="nsBlur('${n.id}','')" title="Borrar" aria-label="Borrar nota">✕</button></div>`;
+    <textarea rows="1" id="ns-${n.id}" class="ns-in" oninput="nsAlto(this);nsEdit('${n.id}',this.value)" onchange="nsBlur('${n.id}',this.value)" onkeydown="nsKey(event,'${n.id}','${n.dia}')" aria-label="Nota">${esc(n.texto)}</textarea><button type="button" class="ns-x" onclick="nsBlur('${n.id}','')" title="Borrar" aria-label="Borrar nota">✕</button></div>`;
 }
 function nsCol(sem,dia,lbl,fecha){
   const t=today(), fer=fecha?feriadosDe(fecha,S.me.sede):[];
@@ -1627,7 +1628,7 @@ function vDireccion(){
   if(window.DIR) return DIR.vista();
   if(!_dirCargando){
     _dirCargando=true;
-    const sc=document.createElement("script"); sc.src="direccion.js?v=68"; sc.onload=()=>render();
+    const sc=document.createElement("script"); sc.src="direccion.js?v=69"; sc.onload=()=>render();
     sc.onerror=()=>{ _dirCargando=false; toast("No se pudo abrir Dirección. Revisá la conexión."); };
     document.body.appendChild(sc);
   }
@@ -1648,11 +1649,11 @@ window.matchMedia('(max-width:1250px)').addEventListener("change",()=>render());
 /* Tablet: de 700 px para arriba en pantallas chicas, o táctil hasta 1400 px (iPad acostado) */
 function medirTab(){ const w=innerWidth; S.tab = w>=700 && (w<=900 || (w<=1400 && matchMedia("(pointer:coarse)").matches)); document.documentElement.classList.toggle("tab",S.tab); return S.tab; }
 medirTab();
-let _tmr; window.addEventListener("resize",()=>{ clearTimeout(_tmr); _tmr=setTimeout(()=>{ const a=S.tab, w=S._ancho; S._ancho=innerWidth; if(medirTab()!==a||(S.tab&&w!==innerWidth)) render(); else ajustarCal(); },120); });
+let _tmr; window.addEventListener("resize",()=>{ clearTimeout(_tmr); _tmr=setTimeout(()=>{ const a=S.tab, w=S._ancho; S._ancho=innerWidth; if(medirTab()!==a||(S.tab&&w!==innerWidth)) render(); else { ajustarCal(); document.querySelectorAll("#main textarea.ns-in").forEach(nsAlto); } },120); });
 /* Agenda en tablet: el mes entero entra en la pantalla; lo que no entra en un día queda como "+N más" */
 function ajustarCal(){
-  const c=document.querySelector("#main .cal"); if(!c||!S.tab) return;
-  const filas=c.querySelectorAll(".day").length/5, cab=c.querySelector(".dow").offsetHeight, nav=S.mobile?($("#bnav").offsetHeight+12):16;
+  const c=document.querySelector("#main .cal"); if(!c||(S.mobile&&!S.tab)) return;
+  const filas=c.querySelectorAll(".day").length/5, cab=c.querySelector(".dow").offsetHeight, nav=S.mobile?($("#bnav").offsetHeight+12):parseFloat(getComputedStyle($("#main")).paddingBottom)||16;
   const libre=innerHeight-(c.getBoundingClientRect().top+scrollY)-nav;
   c.style.height=Math.max(cab+filas*74,libre)+"px"; c.style.gridTemplateRows=`auto repeat(${filas},minmax(0,1fr))`;
   c.querySelectorAll(".day").forEach(d=>{
@@ -1904,8 +1905,8 @@ function vEquipo(){
   ${isAdmin()?`<div class="note">${icon("users")}<span>Al sumar a alguien, avisale que entre al link del panel, toque <b>"Crear mi acceso"</b> con ese mismo mail y elija su contraseña. Si lo desactivás, pierde el acceso al instante.</span></div>`:""}
   <div class="people">${list.map(m=>{ const ab=openTasks().filter(t=>t.asignado===m.id), v=overdue(ab).length, cuentas=S.clientes.filter(c=>c.responsable===m.id&&c.estado!=="Baja").length;
     return `<div class="card" style="display:flex;gap:12px;${m.activo?"":"opacity:.55"}"><div class="avatar">${esc(initials(m.nombre||m.email))}</div><div style="min-width:0;flex:1">
-      <b>${esc(m.nombre||m.email)}</b><div class="s">${esc(ROLES[m.rol]||m.rol)}${m.sede?" · "+esc(m.sede):""}</div><div class="s">${esc(m.email)}</div>
-      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="pill">${ab.length} tareas</span>${v?`<span class="pill bad">${v} vencidas</span>`:""}${cuentas?`<span class="pill info">${cuentas} cuentas</span>`:""}${!m.user_id?`<span class="pill warn">No ingresó aún</span>`:""}${!m.activo?`<span class="pill bad">Desactivado</span>`:""}</div>
+      <b>${esc(m.nombre||m.email)}</b><div class="s">${esc(ROLES[m.rol]||m.rol)}${m.sede?" · "+esc(m.sede):""}</div><div class="s pe-mail" title="${esc(m.email)}">${esc(m.email)}</div>
+      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="pill">${ab.length} tarea${ab.length===1?"":"s"}</span>${v?`<span class="pill bad">${v} vencida${v===1?"":"s"}</span>`:""}${cuentas?`<span class="pill info">${cuentas} cuenta${cuentas===1?"":"s"}</span>`:""}${!m.user_id?`<span class="pill warn">No ingresó aún</span>`:""}${!m.activo?`<span class="pill bad">Desactivado</span>`:""}</div>
       ${isAdmin()?`<div class="s" style="margin-top:6px">${avisoEstado(m.id)}</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="formMiembro('${m.id}')">Editar</button>${m.user_id?`<button class="btn sm" onclick="probarA('${m.id}')">${icon("bell")}Probar aviso</button>`:""}</div>`:""}</div></div>`; }).join("")}</div>`;
 }
 function formMiembro(id){
@@ -2000,7 +2001,8 @@ function vProspectos(){
   const rows = list.slice().sort((a,b)=> String(a.creado||"").localeCompare(String(b.creado||"")));
   const mesNom = m => { const [y,mm]=m.split("-"), n=MESES[+mm-1]||mm; return `${n[0].toUpperCase()+n.slice(1)} ${y}`; };
   const grupos = meses.filter(m=>rows.some(p=>mesDe(p)===m)).map(m=>{ const all=list.filter(p=>mesDe(p)===m), r=rows.filter(p=>mesDe(p)===m), g=all.filter(p=>p.etapa==="Ganado").length;
-    return `<div class="pmes"><div class="pmes-h"><h2>${mesNom(m)}</h2><span class="pill">${all.length} prospecto${all.length!==1?"s":""}</span>${g?`<span class="pill ok">${g} cliente${g>1?"s":""} nuevo${g>1?"s":""} · ${Math.round(g/all.length*100)}%</span>`:""}${r.length!==all.length?`<span class="s">Mostrando ${r.length}</span>`:""}</div><div class="plist">${r.map(pRow).join("")}</div></div>`; }).join("");
+    const ab=!!q||!!S.f.pMes||(S.pAbre&&m in S.pAbre?S.pAbre[m]:m===meses.find(x=>rows.some(p=>mesDe(p)===x)));
+    return `<div class="pmes"><div class="pmes-h"><h2>${mesNom(m)}</h2><span class="pill">${all.length} prospecto${all.length!==1?"s":""}</span>${g?`<span class="pill ok">${g} cliente${g>1?"s":""} nuevo${g>1?"s":""} · ${Math.round(g/all.length*100)}%</span>`:""}${r.length!==all.length?`<span class="s">Mostrando ${r.length}</span>`:""}${q||S.f.pMes?"":`<button type="button" class="btn sm pmes-b" aria-expanded="${ab}" onclick="(S.pAbre=S.pAbre||{})['${m}']=${!ab};render()">${ab?"Ocultar":"Ver "+(r.length===1?"el prospecto":"los "+r.length)}</button>`}</div>${ab?`<div class="plist">${r.map(pRow).join("")}</div>`:""}</div>`; }).join("");
   const mesSel = `<select id="pMes" aria-label="Mes" onchange="S.f.pMes=this.value;render()"><option value="">Todos los meses</option>${meses.map(m=>`<option value="${m}" ${S.f.pMes===m?"selected":""}>${mesNom(m)}</option>`).join("")}</select>`;
   const body = rows.length ? grupos : `<div class="card">${emptyMsg(q||S.f.pSede||S.f.pMes?"No hay prospectos con ese filtro.":"Todavía no hay prospectos. Cargá el primero con “Nuevo prospecto”.","target")}</div>`;
   if(S.mobile){
@@ -2023,7 +2025,7 @@ function vProspectos(){
 const ETAPA_CORTA = {"Contactado":"Contactado","Honorarios enviados":"Honorarios","Llamada":"Llamada","Reunión":"Reunión","Pendiente avanzar":"Pend. avanzar","Ganado":"Cliente nuevo","Perdido":"Perdido"};
 function pRow(p){
   const wa=waNumber(p.whatsapp||""), idx=ETAPAS.indexOf(p.etapa);
-  const steps=ETAPAS.map((e,i)=>`<button type="button" class="${e===p.etapa?"on":""} ${e!=="Perdido"&&i<idx&&p.etapa!=="Perdido"?"done":""} ${e==="Perdido"?"lost":""}" style="--c:${ETAPA_C[e]}" title="${e===p.etapa?"Etapa actual":"Mover a "+e}" onclick="moverEtapa('${p.id}','${e}')">${ETAPA_CORTA[e]}</button>`).join("");
+  const steps=ETAPAS.map((e,i)=>`<button type="button" class="${e===p.etapa?"on":""} ${e!=="Perdido"&&i<idx&&p.etapa!=="Perdido"?"done":""} ${e==="Perdido"?"lost":""}" style="--c:${ETAPA_C[e]}" title="${e===p.etapa?"Etapa actual":"Mover a "+etapaL(e)}" onclick="moverEtapa('${p.id}','${e}')">${ETAPA_CORTA[e]}</button>`).join("");
   return `<div class="prow3">
     <div class="pr3-id"><button type="button" class="pr3-nom" onclick="formProspecto('${p.id}')" title="Ver / editar">${esc(p.nombre)}</button>
     <span class="pr3-neg" title="${esc([p.negocio,p.rubro].filter(Boolean).join(" · "))}">${p.negocio?esc(p.negocio):`<span class="nodata">Sin negocio</span>`}</span></div>
@@ -2563,7 +2565,7 @@ function vAds(){
     .filter(c=>!q||[c.nombre,c.contacto].join(" ").toLowerCase().includes(q))
     .sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const seg=`<div class="seg ads-fil"><button class="${fil==="activas"?"on":""}" onclick="S.adsFil='activas';render()">Activas</button><button class="${fil==="poco"?"on":""}" onclick="S.adsFil='poco';render()">Por agotarse${pocos.length?` (${pocos.length})`:""}</button><button class="${fil==="todos"?"on":""}" onclick="S.adsFil='todos';render()">Todas</button></div>`;
-  return `<div class="ads-top"><h1>Ads clientes</h1>${seg}${S.mobile?"":`<button class="btn sm ghost ads-nueva" onclick="formCampAds()">${icon("plus")}Nueva campaña</button>`}</div>
+  return `<div class="eyebrow">Cuentas</div><div class="ads-top"><h1>Ads clientes</h1>${seg}${S.mobile?"":`<button class="btn sm ghost ads-nueva" onclick="formCampAds()">${icon("plus")}Nueva campaña</button>`}</div>
   ${cids.length?(S.mobile||innerWidth<=1250?adsMovil(cids,fil):adsTabla(cids,fil)):`<div class="card">${emptyMsg(fil==="poco"?"Ningún cliente está por quedarse sin saldo.":fil==="todos"?"Todavía no hay campañas cargadas.":"No hay campañas activas. Tocá “Nueva campaña” para cargar la primera.","mega")}</div>`}`;
 }
 

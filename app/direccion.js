@@ -549,8 +549,8 @@ function vComercial(){
   if(D.camMes==null) D.camMes = meses.includes(D.mes) ? D.mes : (meses[0]||"");
   const sel=D.camMes, sub=sel?efs.filter(c=>ym(c.mes)===sel):efs;
   const agg=list=>{ const t={prospectos:0,llamadas:0,pdf:0,clientes_nuevos:0,inversion:0,ingresos:0}; list.forEach(c=>Object.keys(t).forEach(k=>t[k]+=Number(c[k])||0)); return t; };
-  const mets=c=>{ const conv=c.prospectos&&c.clientes_nuevos!=null?Math.round(c.clientes_nuevos/c.prospectos*1000)/10+"%":"—", cpp=c.prospectos&&c.inversion?money(c.inversion/c.prospectos):"—", roas=c.inversion&&c.ingresos?(c.ingresos/c.inversion).toFixed(1)+"x":"—";
-    return [["Prospectos",f(c.prospectos)],["Llamadas",f(c.llamadas)],["Honorarios enviados",f(c.pdf)],["Clientes nuevos",f(c.clientes_nuevos),true],["Conversión",conv,true],["Inversión ads",c.inversion?money(c.inversion):"—"],["Costo x prospecto",cpp],["Ingresos",c.ingresos?money(c.ingresos):"—",true],["ROAS",roas,true]]; };
+  const mets=c=>{ const conv=c.prospectos&&c.clientes_nuevos!=null?String(Math.round(c.clientes_nuevos/c.prospectos*1000)/10).replace(".",",")+"%":"—", cpp=c.prospectos&&c.inversion?money(c.inversion/c.prospectos):"—", roas=c.inversion&&c.ingresos?(c.ingresos/c.inversion).toFixed(1).replace(".",",")+"x":"—";
+    return [["Prospectos",f(c.prospectos)],["Llamadas",f(c.llamadas)],["Honorarios enviados",f(c.pdf)],["Clientes nuevos",f(c.clientes_nuevos),true],["Conversión",conv,true],["Inversión ads",c.inversion?money(c.inversion):"—"],["Costo por prospecto",cpp],["Ingresos",c.ingresos?money(c.ingresos):"—",true],["ROAS",roas,true]]; };
   const tagAuto=`<span class="pill auto-tag" title="Prospectos, llamadas, honorarios y clientes nuevos se calculan solos desde Prospectos">Auto</span>`;
   const edBtn=(c,sd)=>`<button class="btn sm ghost ic" style="margin-left:auto" onclick="DIR.formCampana('${c&&c._rec?c._rec.id:""}','${sd}','${sel}')" title="${c&&c._auto?"Cargar inversión e ingresos":"Editar"}" aria-label="Editar">${icon("edit")}</button>`;
   const cards = sel
